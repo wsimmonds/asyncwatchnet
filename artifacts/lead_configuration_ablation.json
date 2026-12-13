@@ -1,0 +1,144 @@
+{
+  "experiment": "ptbxl_lead_configuration_ablation",
+  "gpu": "Tesla T4 (15.6 GB VRAM)",
+  "dataset": "PhysioNet PTB-XL v1.0.3 (100 Hz) + PhysioNet MIT-BIH NSTDB (em, ma, bw)",
+  "splits": {
+    "total": 21799,
+    "train_folds_1_8": 17418,
+    "train_mi": 3226,
+    "cal_fold_9": 2183,
+    "cal_mi": 400,
+    "test_fold_10": 2198,
+    "test_mi": 404
+  },
+  "conformal_calibration_fold9": {
+    "active_leads": [
+      "I",
+      "III",
+      "V2"
+    ],
+    "sqi_min": 0.72,
+    "alpha_mi": 0.05,
+    "alpha_neg": 0.06,
+    "p_safe_normal": 0.219,
+    "p_high_alert": 0.725
+  },
+  "clean_fold10_benchmark": {
+    "Full 12-Lead Hospital": {
+      "auroc": 0.9219,
+      "sens_90spec": 77.2,
+      "anterior": 84.9,
+      "inferior": 66.4,
+      "lateral": 78.8,
+      "posterior": 66.7,
+      "mimic_fpr": 26.2
+    },
+    "1-Lead Smartwatch (I)": {
+      "auroc": 0.7855,
+      "sens_90spec": 46.5,
+      "anterior": 55.3,
+      "inferior": 25.2,
+      "lateral": 62.4,
+      "posterior": 33.3,
+      "mimic_fpr": 31.3
+    },
+    "Direct 3-Lead JACC27 (I,III,V2)": {
+      "auroc": 0.9203,
+      "sens_90spec": 75.2,
+      "anterior": 86.6,
+      "inferior": 64.1,
+      "lateral": 70.6,
+      "posterior": 55.6,
+      "mimic_fpr": 23.9
+    },
+    "Direct 3-Lead WearECG (II,V1,V5)": {
+      "auroc": 0.8946,
+      "sens_90spec": 66.1,
+      "anterior": 74.9,
+      "inferior": 55.0,
+      "lateral": 68.2,
+      "posterior": 33.3,
+      "mimic_fpr": 23.6
+    },
+    "Direct 3-Lead Optimal (II,V3,V6)": {
+      "auroc": 0.9084,
+      "sens_90spec": 73.3,
+      "anterior": 81.6,
+      "inferior": 58.0,
+      "lateral": 81.2,
+      "posterior": 55.6,
+      "mimic_fpr": 25.6
+    },
+    "Deep 1D-UNet 3->12 Recon (I,III,V2)": {
+      "auroc": 0.9204,
+      "sens_90spec": 76.5,
+      "anterior": 88.3,
+      "inferior": 64.9,
+      "lateral": 71.8,
+      "posterior": 55.6,
+      "mimic_fpr": 25.6
+    }
+  },
+  "real_nstdb_stress_test_fold10": {
+    "Clean": {
+      "unet12_auroc": 0.9204,
+      "unet12_fpr": 11.8,
+      "unet12_fnr": 21.0,
+      "direct3_auroc": 0.9203,
+      "direct3_fpr": 13.3,
+      "direct3_fnr": 20.3,
+      "conformal_1step_cov": 77.2,
+      "conformal_1step_fpr": 8.3,
+      "conformal_1step_fnr": 10.1,
+      "safe_npv": 97.8,
+      "conformal_2step_cov": 77.2,
+      "conformal_2step_fpr": 8.3,
+      "conformal_2step_fnr": 10.1
+    },
+    "12dB_NSTDB": {
+      "unet12_auroc": 0.9192,
+      "unet12_fpr": 11.5,
+      "unet12_fnr": 20.5,
+      "direct3_auroc": 0.9189,
+      "direct3_fpr": 13.8,
+      "direct3_fnr": 19.8,
+      "conformal_1step_cov": 74.5,
+      "conformal_1step_fpr": 7.9,
+      "conformal_1step_fnr": 9.1,
+      "safe_npv": 98.0,
+      "conformal_2step_cov": 78.2,
+      "conformal_2step_fpr": 8.6,
+      "conformal_2step_fnr": 10.6
+    },
+    "6dB_NSTDB": {
+      "unet12_auroc": 0.911,
+      "unet12_fpr": 11.8,
+      "unet12_fnr": 20.8,
+      "direct3_auroc": 0.91,
+      "direct3_fpr": 14.5,
+      "direct3_fnr": 20.8,
+      "conformal_1step_cov": 70.9,
+      "conformal_1step_fpr": 9.0,
+      "conformal_1step_fnr": 10.3,
+      "safe_npv": 97.8,
+      "conformal_2step_cov": 79.6,
+      "conformal_2step_fpr": 9.5,
+      "conformal_2step_fnr": 11.4
+    },
+    "0dB_Heavy_NSTDB": {
+      "unet12_auroc": 0.8901,
+      "unet12_fpr": 15.0,
+      "unet12_fnr": 23.5,
+      "direct3_auroc": 0.8843,
+      "direct3_fpr": 17.9,
+      "direct3_fnr": 20.8,
+      "conformal_1step_cov": 47.1,
+      "conformal_1step_fpr": 10.7,
+      "conformal_1step_fnr": 8.6,
+      "safe_npv": 97.9,
+      "conformal_2step_cov": 77.4,
+      "conformal_2step_fpr": 10.5,
+      "conformal_2step_fnr": 10.4
+    }
+  }
+}

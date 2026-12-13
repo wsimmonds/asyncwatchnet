@@ -1,0 +1,27 @@
+{
+  "n_fold10_ecgs": 2198,
+  "n_unique_patients": 1904,
+  "reproduced_12lead_auroc": 0.9267,
+  "reproduced_12lead_auroc_ci95": [
+    0.9121,
+    0.9401
+  ],
+  "reproduced_12lead_auprc": 0.7728,
+  "flagship_cr2_auroc": 0.9206,
+  "flagship_cr2_auprc": 0.7671,
+  "paired_delta_auroc_cr2_minus_12lead": -0.0061,
+  "paired_delta_auroc_ci95_width_half": 0.0114,
+  "paired_delta_auroc_ci95": [
+    -0.0172,
+    0.0056
+  ],
+  "paired_delta_auprc_ci95": [
+    -0.0341,
+    0.0229
+  ],
+  "somers_dxy_retention_pct_vs_table1_09219": 99.7,
+  "paired_somers_dxy_retention_pct_ci95": [
+    96.0,
+    101.3
+  ]
+}

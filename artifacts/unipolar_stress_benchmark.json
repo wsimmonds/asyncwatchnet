@@ -1,0 +1,101 @@
+{
+  "experiment": "asyncwatchnet_unipolar_250hz_stress_benchmark",
+  "gpu": "NVIDIA L4 (24 GB VRAM, bf16)",
+  "model": "AsyncWatchNet-Unipolar (3-seed ensemble, 250 Hz, I/III/V2)",
+  "fold9_seed_aurocs": [
+    0.9325,
+    0.9286,
+    0.9334
+  ],
+  "conformal_fold9": {
+    "sqi_min": 0.72,
+    "p_safe_normal": 0.202,
+    "p_high_alert": 0.757
+  },
+  "fold10_stress_benchmark": {
+    "0_clean_baseline": {
+      "auroc": 0.9259,
+      "sens90": 74.3,
+      "conf1_cov": 77.2,
+      "conf1_fpr": 5.7,
+      "conf1_fnr": 10.0,
+      "npv": 98.0
+    },
+    "1_sequential_async_watch": {
+      "auroc": 0.9259,
+      "sens90": 74.8,
+      "conf1_cov": 76.5,
+      "conf1_fpr": 6.0,
+      "conf1_fnr": 9.3,
+      "npv": 98.2
+    },
+    "2a_chest_drift_v2_to_v1": {
+      "auroc": 0.9003,
+      "sens90": 67.8,
+      "conf1_cov": 74.2,
+      "conf1_fpr": 11.1,
+      "conf1_fnr": 9.5,
+      "npv": 97.9
+    },
+    "2b_chest_drift_v2_to_v3": {
+      "auroc": 0.9077,
+      "sens90": 70.8,
+      "conf1_cov": 77.0,
+      "conf1_fpr": 4.7,
+      "conf1_fnr": 17.2,
+      "npv": 96.9
+    },
+    "3_dry_hum_and_dropout": {
+      "auroc": 0.9174,
+      "sens90": 75.2,
+      "conf1_cov": 65.4,
+      "conf1_fpr": 6.3,
+      "conf1_fnr": 9.2,
+      "npv": 98.2,
+      "conf2_cov": 79.6,
+      "conf2_fpr": 6.8,
+      "conf2_fnr": 10.2
+    },
+    "4_async_0db_heavy_nstdb": {
+      "auroc": 0.8936,
+      "sens90": 67.1,
+      "conf1_cov": 29.0,
+      "conf1_fpr": 9.0,
+      "conf1_fnr": 4.8,
+      "npv": 99.0,
+      "conf2_cov": 72.4,
+      "conf2_fpr": 6.8,
+      "conf2_fnr": 9.5
+    },
+    "5_combo_async_v3_6db_nstdb": {
+      "auroc": 0.8981,
+      "sens90": 68.1,
+      "conf1_cov": 63.5,
+      "conf1_fpr": 5.1,
+      "conf1_fnr": 14.8,
+      "npv": 97.3,
+      "conf2_cov": 77.8,
+      "conf2_fpr": 5.5,
+      "conf2_fnr": 17.2
+    }
+  },
+  "acute_vs_chronic_mi_fold10": {
+    "acute_subacute_mi": {
+      "n": 39,
+      "sens90": 74.4,
+      "auroc": 0.9204
+    },
+    "old_chronic_mi": {
+      "n": 365,
+      "sens90": 74.8,
+      "auroc": 0.9264
+    },
+    "territories_sens90": {
+      "anterior": 80.4,
+      "inferior": 67.2,
+      "lateral": 76.5,
+      "posterior": 55.6,
+      "mimic_fpr": 25.1
+    }
+  }
+}
