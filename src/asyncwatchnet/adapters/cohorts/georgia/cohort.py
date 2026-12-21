@@ -324,7 +324,7 @@ class GeorgiaCohortAdapter(CohortSource):
 
     name = "georgia"
 
-    def ensure_cached(self, cache_dir: str) -> Dict[str, object]:
+    def ensure_cached(self, cache_dir: str) -> Tuple[Dict[str, np.ndarray], Dict[str, str]]:
         return ensure_georgia_10k_8lead_250hz(cache_dir)
 
     def build_labels(self, metadata_df: object) -> Tuple[np.ndarray, np.ndarray]:

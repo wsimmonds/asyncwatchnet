@@ -29,6 +29,7 @@ import struct
 import tempfile
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 import zlib
@@ -206,7 +207,7 @@ def _stream_mimic_part_once(
     chunk_bytes: int,
 ) -> Optional[str]:
     """Perform one HTTP (Range-resumable) download attempt into `part_path`; return inline SHA-256 hex if computed."""
-    mirror_host = urllib.request.urlparse(url).netloc
+    mirror_host = urllib.parse.urlparse(url).netloc
     resume_offset = os.path.getsize(part_path) if os.path.exists(part_path) else 0
     if expected_bytes is not None and resume_offset > expected_bytes:
         os.remove(part_path)
@@ -300,7 +301,7 @@ def ensure_mimic_iv_ecg_zip(
             return reused
 
         for url in urls:
-            mirror_host = urllib.request.urlparse(url).netloc
+            mirror_host = urllib.parse.urlparse(url).netloc
             for attempt in range(1, 6):
                 try:
                     inline_digest = _stream_mimic_part_once(

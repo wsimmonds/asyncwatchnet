@@ -199,7 +199,7 @@ class ChapmanCohortAdapter(CohortSource):
 
     name = "chapman"
 
-    def ensure_cached(self, cache_dir: str) -> Dict[str, object]:
+    def ensure_cached(self, cache_dir: str) -> Tuple[Dict[str, np.ndarray], pd.DataFrame]:
         return ensure_chapman_45k_dual_3l4l_250hz(cache_dir)
 
     def build_labels(self, metadata_df: object) -> Tuple[np.ndarray, np.ndarray]:
