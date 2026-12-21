@@ -44,9 +44,12 @@ jobs:
 
       - name: Publish coverage summary
         run: |
-          uv run --frozen python -c '
-          import json, os
-          data = json.load(open("coverage.json", encoding="utf-8"))
+          uv run --frozen python - <<'PY'
+          import json
+          import os
+
+          with open("coverage.json", encoding="utf-8") as fh:
+              data = json.load(fh)
           total = data["totals"]
           tot_stmts = total["num_statements"]
           tot_cov = total["covered_lines"]
@@ -66,7 +69,7 @@ jobs:
           ]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
               fh.write("\n".join(lines))
-          '
+          PY
 
       - name: Upload coverage report (Cobertura XML)
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -89,7 +92,7 @@ jobs:
           uv build --wheel --out-dir dist
           uv venv /tmp/wheel-smoke
           uv export --frozen --no-emit-project --no-dev -o /tmp/wheel-reqs.txt
-          uv pip install --python /tmp/wheel-smoke/bin/python --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/wheel-reqs.txt
+          uv pip install --python /tmp/wheel-smoke/bin/python --extra-index-url https://download.pytorch.org/whl/cpu --index-strategy unsafe-best-match --require-hashes -r /tmp/wheel-reqs.txt
           uv pip install --python /tmp/wheel-smoke/bin/python --no-deps dist/*.whl
           (cd /tmp && /tmp/wheel-smoke/bin/asyncwatchnet --help > /dev/null && /tmp/wheel-smoke/bin/python -c "import asyncwatchnet; from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical; print(f'[OK] Wheel smoke test passed (v{asyncwatchnet.__version__})')")
 
