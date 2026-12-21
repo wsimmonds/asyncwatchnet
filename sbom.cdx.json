@@ -3,11 +3,11 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-21T14:57:40Z",
+    "timestamp": "2026-12-21T15:41:00Z",
     "component": {
       "type": "application",
       "name": "asyncwatchnet",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "description": "Pre-clinical research software for automated acute myocardial injury triage from sequential smartwatch ECGs.",
       "licenses": [
         {
@@ -19,7 +19,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "7df1ff3e206bf6a46bcea3af38dbd836af36bacf2305725ec5d2cff59ce343b4"
+          "content": "b17f4999bae1d271c97b4a6225a648d1754ac8182f6b245ecdd51ead1aed5d79"
         }
       ]
     }

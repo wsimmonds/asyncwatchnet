@@ -12,7 +12,7 @@
 # (e.g., `make train-gcp GPU=A100`).
 # =============================================================================
 
-IMAGE      ?= asyncwatchnet:0.1.0
+IMAGE      ?= asyncwatchnet:0.1.1
 ENV_FILE   ?= $(CURDIR)/.env
 _ENV_PROV  := $(shell [ -f "$(ENV_FILE)" ] && grep -E '^[[:space:]]*PROVIDER[[:space:]]*=' "$(ENV_FILE)" | head -n 1 | cut -d= -f2- | cut -d'\#' -f1 | tr -d '[:space:]"'\''')
 PROVIDER   ?= $(if $(strip $(_ENV_PROV)),$(_ENV_PROV),local)
