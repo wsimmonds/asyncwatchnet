@@ -45,6 +45,15 @@ jobs:
       - name: Verify CLI command auto-discovery
         run: uv run --frozen asyncwatchnet --help
 
+      - name: Build wheel and smoke-test clean install
+        run: |
+          uv build --wheel --out-dir dist
+          uv venv /tmp/wheel-smoke
+          uv export --frozen --no-emit-project --no-dev -o /tmp/wheel-reqs.txt
+          uv pip install --python /tmp/wheel-smoke/bin/python -r /tmp/wheel-reqs.txt
+          uv pip install --python /tmp/wheel-smoke/bin/python --no-deps dist/*.whl
+          (cd /tmp && /tmp/wheel-smoke/bin/asyncwatchnet --help > /dev/null && /tmp/wheel-smoke/bin/python -c "import asyncwatchnet; from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical; print(f'[OK] Wheel smoke test passed (v{asyncwatchnet.__version__})')")
+
   security:
     name: Security Scan (SAST & Dependency CVEs)
     runs-on: ubuntu-latest
