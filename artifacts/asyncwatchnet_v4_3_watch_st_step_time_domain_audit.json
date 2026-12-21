@@ -1,0 +1,755 @@
+{
+  "dataset": "PhysioNet g59m-vn30 (METRON PS-440 Patient Simulator, 250 Hz resampled)",
+  "note_on_sub_05hz_support": {
+    "applewatch_serie9": {
+      "n_recordings_all": 180,
+      "n_recordings_non_st_holdout": 100,
+      "lowest_coherent_freq_hz": 0.4883,
+      "knot_freqs_hz": [
+        0.0,
+        0.5493,
+        0.9155,
+        1.2207,
+        1.9531,
+        3.0518,
+        5.8594,
+        11.8408,
+        19.165,
+        26.9775,
+        125.0
+      ],
+      "knot_gains_all": [
+        0.0,
+        0.6492,
+        1.0104,
+        1.0102,
+        1.0167,
+        1.0108,
+        1.0048,
+        0.9772,
+        0.9992,
+        0.9781,
+        0.9781
+      ],
+      "knot_gains_holdout_st": [
+        0.0,
+        0.6492,
+        0.9892,
+        1.0237,
+        1.0208,
+        1.0161,
+        1.0056,
+        0.98,
+        0.9962,
+        0.979,
+        0.979
+      ]
+    },
+    "samsunggalaxy6": {
+      "n_recordings_all": 180,
+      "n_recordings_non_st_holdout": 100,
+      "lowest_coherent_freq_hz": 0.4883,
+      "knot_freqs_hz": [
+        0.0,
+        0.5493,
+        0.9155,
+        1.2207,
+        1.9531,
+        3.0518,
+        5.8594,
+        11.8408,
+        19.165,
+        26.9775,
+        125.0
+      ],
+      "knot_gains_all": [
+        0.0,
+        0.8209,
+        1.0142,
+        1.031,
+        1.0152,
+        1.0109,
+        1.0143,
+        0.9646,
+        0.8241,
+        0.6715,
+        0.6715
+      ],
+      "knot_gains_holdout_st": [
+        0.0,
+        0.8209,
+        1.0155,
+        1.0292,
+        1.0305,
+        1.0224,
+        1.0208,
+        0.9607,
+        0.8098,
+        0.6544,
+        0.6544
+      ]
+    },
+    "fitbitsense2": {
+      "n_recordings_all": 180,
+      "n_recordings_non_st_holdout": 100,
+      "lowest_coherent_freq_hz": 0.4883,
+      "knot_freqs_hz": [
+        0.0,
+        0.5493,
+        0.9155,
+        1.2207,
+        1.9531,
+        3.0518,
+        5.8594,
+        11.8408,
+        19.165,
+        26.9775,
+        125.0
+      ],
+      "knot_gains_all": [
+        0.0,
+        0.2845,
+        0.7341,
+        0.8564,
+        0.963,
+        0.991,
+        1.0072,
+        0.9964,
+        0.9588,
+        0.8317,
+        0.8317
+      ],
+      "knot_gains_holdout_st": [
+        0.0,
+        0.2845,
+        0.7293,
+        0.8796,
+        0.9617,
+        0.9999,
+        1.0079,
+        0.9936,
+        0.9477,
+        0.806,
+        0.806
+      ]
+    },
+    "withingsscanwatch": {
+      "n_recordings_all": 180,
+      "n_recordings_non_st_holdout": 100,
+      "lowest_coherent_freq_hz": 0.4883,
+      "knot_freqs_hz": [
+        0.0,
+        0.5493,
+        0.9155,
+        1.2207,
+        1.9531,
+        3.0518,
+        5.8594,
+        11.8408,
+        19.165,
+        26.9775,
+        125.0
+      ],
+      "knot_gains_all": [
+        0.0,
+        0.8961,
+        0.4661,
+        0.938,
+        0.8447,
+        1.0082,
+        1.0218,
+        0.9457,
+        0.8818,
+        0.913,
+        0.913
+      ],
+      "knot_gains_holdout_st": [
+        0.0,
+        0.8961,
+        0.9325,
+        0.9806,
+        0.8456,
+        1.0193,
+        1.016,
+        0.955,
+        0.8728,
+        0.9227,
+        0.9227
+      ]
+    }
+  },
+  "watches": {
+    "applewatch_serie9": {
+      "display_name": "Apple Watch Series 9",
+      "n_st_levels": 16,
+      "st60_pearson_r_real_vs_min_phase": 0.99857,
+      "st60_slope_vs_tc30_real_watch": 1.0365,
+      "st60_slope_vs_tc30_min_phase_pred": 0.6983,
+      "st60_slope_vs_tc30_zero_phase_pred": 1.0245,
+      "st60_mae_mm_per_1mv_r_min_phase": 1.413,
+      "st60_mae_mm_per_1mv_r_zero_phase": 0.142,
+      "st60_mae_mm_per_1mv_r_unfiltered_tc30": 0.15,
+      "median_stt_waveform_corr_min_phase": 0.9734,
+      "median_stt_waveform_corr_zero_phase": 0.998,
+      "per_level": [
+        {
+          "level": "st-m8",
+          "nominal_mv": -0.8,
+          "tc30_st_over_r": -0.7606,
+          "watch_real_st_over_r": -0.763,
+          "min_phase_pred_st_over_r": -0.6211,
+          "zero_phase_pred_st_over_r": -0.7848
+        },
+        {
+          "level": "st-m7",
+          "nominal_mv": -0.7,
+          "tc30_st_over_r": -0.6614,
+          "watch_real_st_over_r": -0.6667,
+          "min_phase_pred_st_over_r": -0.5463,
+          "zero_phase_pred_st_over_r": -0.68
+        },
+        {
+          "level": "st-m6",
+          "nominal_mv": -0.6,
+          "tc30_st_over_r": -0.5676,
+          "watch_real_st_over_r": -0.5711,
+          "min_phase_pred_st_over_r": -0.4762,
+          "zero_phase_pred_st_over_r": -0.586
+        },
+        {
+          "level": "st-m5",
+          "nominal_mv": -0.5,
+          "tc30_st_over_r": -0.4818,
+          "watch_real_st_over_r": -0.4928,
+          "min_phase_pred_st_over_r": -0.4162,
+          "zero_phase_pred_st_over_r": -0.4983
+        },
+        {
+          "level": "st-m4",
+          "nominal_mv": -0.4,
+          "tc30_st_over_r": -0.3891,
+          "watch_real_st_over_r": -0.4047,
+          "min_phase_pred_st_over_r": -0.3471,
+          "zero_phase_pred_st_over_r": -0.4002
+        },
+        {
+          "level": "st-m3",
+          "nominal_mv": -0.3,
+          "tc30_st_over_r": -0.3054,
+          "watch_real_st_over_r": -0.3083,
+          "min_phase_pred_st_over_r": -0.2871,
+          "zero_phase_pred_st_over_r": -0.3149
+        },
+        {
+          "level": "st-m2",
+          "nominal_mv": -0.2,
+          "tc30_st_over_r": -0.2231,
+          "watch_real_st_over_r": -0.2131,
+          "min_phase_pred_st_over_r": -0.2245,
+          "zero_phase_pred_st_over_r": -0.2301
+        },
+        {
+          "level": "st-m1",
+          "nominal_mv": -0.1,
+          "tc30_st_over_r": -0.0977,
+          "watch_real_st_over_r": -0.0989,
+          "min_phase_pred_st_over_r": -0.1291,
+          "zero_phase_pred_st_over_r": -0.1007
+        },
+        {
+          "level": "st-p1",
+          "nominal_mv": 0.1,
+          "tc30_st_over_r": 0.0872,
+          "watch_real_st_over_r": 0.0932,
+          "min_phase_pred_st_over_r": 0.0006,
+          "zero_phase_pred_st_over_r": 0.0869
+        },
+        {
+          "level": "st-p2",
+          "nominal_mv": 0.2,
+          "tc30_st_over_r": 0.156,
+          "watch_real_st_over_r": 0.1654,
+          "min_phase_pred_st_over_r": 0.0473,
+          "zero_phase_pred_st_over_r": 0.1569
+        },
+        {
+          "level": "st-p3",
+          "nominal_mv": 0.3,
+          "tc30_st_over_r": 0.2368,
+          "watch_real_st_over_r": 0.2399,
+          "min_phase_pred_st_over_r": 0.1006,
+          "zero_phase_pred_st_over_r": 0.2409
+        },
+        {
+          "level": "st-p4",
+          "nominal_mv": 0.4,
+          "tc30_st_over_r": 0.3564,
+          "watch_real_st_over_r": 0.3666,
+          "min_phase_pred_st_over_r": 0.1749,
+          "zero_phase_pred_st_over_r": 0.3616
+        },
+        {
+          "level": "st-p5",
+          "nominal_mv": 0.5,
+          "tc30_st_over_r": 0.4353,
+          "watch_real_st_over_r": 0.4542,
+          "min_phase_pred_st_over_r": 0.2245,
+          "zero_phase_pred_st_over_r": 0.4433
+        },
+        {
+          "level": "st-p6",
+          "nominal_mv": 0.6,
+          "tc30_st_over_r": 0.5197,
+          "watch_real_st_over_r": 0.55,
+          "min_phase_pred_st_over_r": 0.2823,
+          "zero_phase_pred_st_over_r": 0.5291
+        },
+        {
+          "level": "st-p7",
+          "nominal_mv": 0.7,
+          "tc30_st_over_r": 0.5693,
+          "watch_real_st_over_r": 0.6228,
+          "min_phase_pred_st_over_r": 0.3141,
+          "zero_phase_pred_st_over_r": 0.579
+        },
+        {
+          "level": "st-p8",
+          "nominal_mv": 0.8,
+          "tc30_st_over_r": 0.6756,
+          "watch_real_st_over_r": 0.7322,
+          "min_phase_pred_st_over_r": 0.3737,
+          "zero_phase_pred_st_over_r": 0.6873
+        }
+      ]
+    },
+    "samsunggalaxy6": {
+      "display_name": "Samsung Galaxy Watch 6",
+      "n_st_levels": 16,
+      "st60_pearson_r_real_vs_min_phase": 0.99936,
+      "st60_slope_vs_tc30_real_watch": 1.1193,
+      "st60_slope_vs_tc30_min_phase_pred": 0.8737,
+      "st60_slope_vs_tc30_zero_phase_pred": 1.1432,
+      "st60_mae_mm_per_1mv_r_min_phase": 1.118,
+      "st60_mae_mm_per_1mv_r_zero_phase": 0.165,
+      "st60_mae_mm_per_1mv_r_unfiltered_tc30": 0.475,
+      "median_stt_waveform_corr_min_phase": 0.9793,
+      "median_stt_waveform_corr_zero_phase": 0.9967,
+      "per_level": [
+        {
+          "level": "st-m8",
+          "nominal_mv": -0.8,
+          "tc30_st_over_r": -0.7606,
+          "watch_real_st_over_r": -0.8654,
+          "min_phase_pred_st_over_r": -0.7543,
+          "zero_phase_pred_st_over_r": -0.8706
+        },
+        {
+          "level": "st-m7",
+          "nominal_mv": -0.7,
+          "tc30_st_over_r": -0.6614,
+          "watch_real_st_over_r": -0.7083,
+          "min_phase_pred_st_over_r": -0.6621,
+          "zero_phase_pred_st_over_r": -0.7563
+        },
+        {
+          "level": "st-m6",
+          "nominal_mv": -0.6,
+          "tc30_st_over_r": -0.5676,
+          "watch_real_st_over_r": -0.6452,
+          "min_phase_pred_st_over_r": -0.5801,
+          "zero_phase_pred_st_over_r": -0.6534
+        },
+        {
+          "level": "st-m5",
+          "nominal_mv": -0.5,
+          "tc30_st_over_r": -0.4818,
+          "watch_real_st_over_r": -0.5425,
+          "min_phase_pred_st_over_r": -0.4972,
+          "zero_phase_pred_st_over_r": -0.5511
+        },
+        {
+          "level": "st-m4",
+          "nominal_mv": -0.4,
+          "tc30_st_over_r": -0.3891,
+          "watch_real_st_over_r": -0.4404,
+          "min_phase_pred_st_over_r": -0.414,
+          "zero_phase_pred_st_over_r": -0.4453
+        },
+        {
+          "level": "st-m3",
+          "nominal_mv": -0.3,
+          "tc30_st_over_r": -0.3054,
+          "watch_real_st_over_r": -0.3203,
+          "min_phase_pred_st_over_r": -0.3368,
+          "zero_phase_pred_st_over_r": -0.3502
+        },
+        {
+          "level": "st-m2",
+          "nominal_mv": -0.2,
+          "tc30_st_over_r": -0.2231,
+          "watch_real_st_over_r": -0.2105,
+          "min_phase_pred_st_over_r": -0.2592,
+          "zero_phase_pred_st_over_r": -0.2521
+        },
+        {
+          "level": "st-m1",
+          "nominal_mv": -0.1,
+          "tc30_st_over_r": -0.0977,
+          "watch_real_st_over_r": -0.0949,
+          "min_phase_pred_st_over_r": -0.1428,
+          "zero_phase_pred_st_over_r": -0.1106
+        },
+        {
+          "level": "st-p1",
+          "nominal_mv": 0.1,
+          "tc30_st_over_r": 0.0872,
+          "watch_real_st_over_r": 0.1049,
+          "min_phase_pred_st_over_r": 0.0137,
+          "zero_phase_pred_st_over_r": 0.1012
+        },
+        {
+          "level": "st-p2",
+          "nominal_mv": 0.2,
+          "tc30_st_over_r": 0.156,
+          "watch_real_st_over_r": 0.1744,
+          "min_phase_pred_st_over_r": 0.073,
+          "zero_phase_pred_st_over_r": 0.1799
+        },
+        {
+          "level": "st-p3",
+          "nominal_mv": 0.3,
+          "tc30_st_over_r": 0.2368,
+          "watch_real_st_over_r": 0.2683,
+          "min_phase_pred_st_over_r": 0.1397,
+          "zero_phase_pred_st_over_r": 0.2753
+        },
+        {
+          "level": "st-p4",
+          "nominal_mv": 0.4,
+          "tc30_st_over_r": 0.3564,
+          "watch_real_st_over_r": 0.3781,
+          "min_phase_pred_st_over_r": 0.2315,
+          "zero_phase_pred_st_over_r": 0.4094
+        },
+        {
+          "level": "st-p5",
+          "nominal_mv": 0.5,
+          "tc30_st_over_r": 0.4353,
+          "watch_real_st_over_r": 0.4853,
+          "min_phase_pred_st_over_r": 0.294,
+          "zero_phase_pred_st_over_r": 0.4988
+        },
+        {
+          "level": "st-p6",
+          "nominal_mv": 0.6,
+          "tc30_st_over_r": 0.5197,
+          "watch_real_st_over_r": 0.5807,
+          "min_phase_pred_st_over_r": 0.3662,
+          "zero_phase_pred_st_over_r": 0.5931
+        },
+        {
+          "level": "st-p7",
+          "nominal_mv": 0.7,
+          "tc30_st_over_r": 0.5693,
+          "watch_real_st_over_r": 0.6757,
+          "min_phase_pred_st_over_r": 0.4165,
+          "zero_phase_pred_st_over_r": 0.6523
+        },
+        {
+          "level": "st-p8",
+          "nominal_mv": 0.8,
+          "tc30_st_over_r": 0.6756,
+          "watch_real_st_over_r": 0.7573,
+          "min_phase_pred_st_over_r": 0.5079,
+          "zero_phase_pred_st_over_r": 0.7628
+        }
+      ]
+    },
+    "fitbitsense2": {
+      "display_name": "Fitbit Sense 2",
+      "n_st_levels": 16,
+      "st60_pearson_r_real_vs_min_phase": 0.99778,
+      "st60_slope_vs_tc30_real_watch": 0.9258,
+      "st60_slope_vs_tc30_min_phase_pred": 0.5213,
+      "st60_slope_vs_tc30_zero_phase_pred": 0.9947,
+      "st60_mae_mm_per_1mv_r_min_phase": 1.657,
+      "st60_mae_mm_per_1mv_r_zero_phase": 0.34,
+      "st60_mae_mm_per_1mv_r_unfiltered_tc30": 0.34,
+      "median_stt_waveform_corr_min_phase": 0.9683,
+      "median_stt_waveform_corr_zero_phase": 0.9938,
+      "per_level": [
+        {
+          "level": "st-m8",
+          "nominal_mv": -0.8,
+          "tc30_st_over_r": -0.7606,
+          "watch_real_st_over_r": -0.7221,
+          "min_phase_pred_st_over_r": -0.5164,
+          "zero_phase_pred_st_over_r": -0.7423
+        },
+        {
+          "level": "st-m7",
+          "nominal_mv": -0.7,
+          "tc30_st_over_r": -0.6614,
+          "watch_real_st_over_r": -0.6344,
+          "min_phase_pred_st_over_r": -0.4553,
+          "zero_phase_pred_st_over_r": -0.6484
+        },
+        {
+          "level": "st-m6",
+          "nominal_mv": -0.6,
+          "tc30_st_over_r": -0.5676,
+          "watch_real_st_over_r": -0.5478,
+          "min_phase_pred_st_over_r": -0.4021,
+          "zero_phase_pred_st_over_r": -0.5588
+        },
+        {
+          "level": "st-m5",
+          "nominal_mv": -0.5,
+          "tc30_st_over_r": -0.4818,
+          "watch_real_st_over_r": -0.4704,
+          "min_phase_pred_st_over_r": -0.3546,
+          "zero_phase_pred_st_over_r": -0.4698
+        },
+        {
+          "level": "st-m4",
+          "nominal_mv": -0.4,
+          "tc30_st_over_r": -0.3891,
+          "watch_real_st_over_r": -0.3937,
+          "min_phase_pred_st_over_r": -0.3036,
+          "zero_phase_pred_st_over_r": -0.3842
+        },
+        {
+          "level": "st-m3",
+          "nominal_mv": -0.3,
+          "tc30_st_over_r": -0.3054,
+          "watch_real_st_over_r": -0.3115,
+          "min_phase_pred_st_over_r": -0.2546,
+          "zero_phase_pred_st_over_r": -0.3021
+        },
+        {
+          "level": "st-m2",
+          "nominal_mv": -0.2,
+          "tc30_st_over_r": -0.2231,
+          "watch_real_st_over_r": -0.2264,
+          "min_phase_pred_st_over_r": -0.2066,
+          "zero_phase_pred_st_over_r": -0.2183
+        },
+        {
+          "level": "st-m1",
+          "nominal_mv": -0.1,
+          "tc30_st_over_r": -0.0977,
+          "watch_real_st_over_r": -0.1128,
+          "min_phase_pred_st_over_r": -0.1276,
+          "zero_phase_pred_st_over_r": -0.0945
+        },
+        {
+          "level": "st-p1",
+          "nominal_mv": 0.1,
+          "tc30_st_over_r": 0.0872,
+          "watch_real_st_over_r": 0.0566,
+          "min_phase_pred_st_over_r": -0.0282,
+          "zero_phase_pred_st_over_r": 0.0916
+        },
+        {
+          "level": "st-p2",
+          "nominal_mv": 0.2,
+          "tc30_st_over_r": 0.156,
+          "watch_real_st_over_r": 0.1173,
+          "min_phase_pred_st_over_r": 0.0023,
+          "zero_phase_pred_st_over_r": 0.1559
+        },
+        {
+          "level": "st-p3",
+          "nominal_mv": 0.3,
+          "tc30_st_over_r": 0.2368,
+          "watch_real_st_over_r": 0.1933,
+          "min_phase_pred_st_over_r": 0.0413,
+          "zero_phase_pred_st_over_r": 0.2402
+        },
+        {
+          "level": "st-p4",
+          "nominal_mv": 0.4,
+          "tc30_st_over_r": 0.3564,
+          "watch_real_st_over_r": 0.296,
+          "min_phase_pred_st_over_r": 0.0833,
+          "zero_phase_pred_st_over_r": 0.3556
+        },
+        {
+          "level": "st-p5",
+          "nominal_mv": 0.5,
+          "tc30_st_over_r": 0.4353,
+          "watch_real_st_over_r": 0.3765,
+          "min_phase_pred_st_over_r": 0.1197,
+          "zero_phase_pred_st_over_r": 0.4378
+        },
+        {
+          "level": "st-p6",
+          "nominal_mv": 0.6,
+          "tc30_st_over_r": 0.5197,
+          "watch_real_st_over_r": 0.4641,
+          "min_phase_pred_st_over_r": 0.1634,
+          "zero_phase_pred_st_over_r": 0.5257
+        },
+        {
+          "level": "st-p7",
+          "nominal_mv": 0.7,
+          "tc30_st_over_r": 0.5693,
+          "watch_real_st_over_r": 0.5227,
+          "min_phase_pred_st_over_r": 0.1875,
+          "zero_phase_pred_st_over_r": 0.5814
+        },
+        {
+          "level": "st-p8",
+          "nominal_mv": 0.8,
+          "tc30_st_over_r": 0.6756,
+          "watch_real_st_over_r": 0.5918,
+          "min_phase_pred_st_over_r": 0.2247,
+          "zero_phase_pred_st_over_r": 0.683
+        }
+      ]
+    },
+    "withingsscanwatch": {
+      "display_name": "Withings ScanWatch",
+      "n_st_levels": 16,
+      "st60_pearson_r_real_vs_min_phase": 0.9988,
+      "st60_slope_vs_tc30_real_watch": 0.8114,
+      "st60_slope_vs_tc30_min_phase_pred": 0.7425,
+      "st60_slope_vs_tc30_zero_phase_pred": 0.9692,
+      "st60_mae_mm_per_1mv_r_min_phase": 0.428,
+      "st60_mae_mm_per_1mv_r_zero_phase": 0.708,
+      "st60_mae_mm_per_1mv_r_unfiltered_tc30": 0.831,
+      "median_stt_waveform_corr_min_phase": 0.9904,
+      "median_stt_waveform_corr_zero_phase": 0.9784,
+      "per_level": [
+        {
+          "level": "st-m8",
+          "nominal_mv": -0.8,
+          "tc30_st_over_r": -0.7606,
+          "watch_real_st_over_r": -0.6728,
+          "min_phase_pred_st_over_r": -0.6478,
+          "zero_phase_pred_st_over_r": -0.7152
+        },
+        {
+          "level": "st-m7",
+          "nominal_mv": -0.7,
+          "tc30_st_over_r": -0.6614,
+          "watch_real_st_over_r": -0.5852,
+          "min_phase_pred_st_over_r": -0.5652,
+          "zero_phase_pred_st_over_r": -0.6223
+        },
+        {
+          "level": "st-m6",
+          "nominal_mv": -0.6,
+          "tc30_st_over_r": -0.5676,
+          "watch_real_st_over_r": -0.5007,
+          "min_phase_pred_st_over_r": -0.4957,
+          "zero_phase_pred_st_over_r": -0.5379
+        },
+        {
+          "level": "st-m5",
+          "nominal_mv": -0.5,
+          "tc30_st_over_r": -0.4818,
+          "watch_real_st_over_r": -0.4182,
+          "min_phase_pred_st_over_r": -0.429,
+          "zero_phase_pred_st_over_r": -0.4554
+        },
+        {
+          "level": "st-m4",
+          "nominal_mv": -0.4,
+          "tc30_st_over_r": -0.3891,
+          "watch_real_st_over_r": -0.3367,
+          "min_phase_pred_st_over_r": -0.3577,
+          "zero_phase_pred_st_over_r": -0.3675
+        },
+        {
+          "level": "st-m3",
+          "nominal_mv": -0.3,
+          "tc30_st_over_r": -0.3054,
+          "watch_real_st_over_r": -0.2551,
+          "min_phase_pred_st_over_r": -0.2934,
+          "zero_phase_pred_st_over_r": -0.2892
+        },
+        {
+          "level": "st-m2",
+          "nominal_mv": -0.2,
+          "tc30_st_over_r": -0.2231,
+          "watch_real_st_over_r": -0.1815,
+          "min_phase_pred_st_over_r": -0.2272,
+          "zero_phase_pred_st_over_r": -0.2077
+        },
+        {
+          "level": "st-m1",
+          "nominal_mv": -0.1,
+          "tc30_st_over_r": -0.0977,
+          "watch_real_st_over_r": -0.0708,
+          "min_phase_pred_st_over_r": -0.1261,
+          "zero_phase_pred_st_over_r": -0.0861
+        },
+        {
+          "level": "st-p1",
+          "nominal_mv": 0.1,
+          "tc30_st_over_r": 0.0872,
+          "watch_real_st_over_r": 0.0482,
+          "min_phase_pred_st_over_r": 0.0115,
+          "zero_phase_pred_st_over_r": 0.0927
+        },
+        {
+          "level": "st-p2",
+          "nominal_mv": 0.2,
+          "tc30_st_over_r": 0.156,
+          "watch_real_st_over_r": 0.081,
+          "min_phase_pred_st_over_r": 0.0594,
+          "zero_phase_pred_st_over_r": 0.1593
+        },
+        {
+          "level": "st-p3",
+          "nominal_mv": 0.3,
+          "tc30_st_over_r": 0.2368,
+          "watch_real_st_over_r": 0.1525,
+          "min_phase_pred_st_over_r": 0.1172,
+          "zero_phase_pred_st_over_r": 0.2401
+        },
+        {
+          "level": "st-p4",
+          "nominal_mv": 0.4,
+          "tc30_st_over_r": 0.3564,
+          "watch_real_st_over_r": 0.2249,
+          "min_phase_pred_st_over_r": 0.1977,
+          "zero_phase_pred_st_over_r": 0.3567
+        },
+        {
+          "level": "st-p5",
+          "nominal_mv": 0.5,
+          "tc30_st_over_r": 0.4353,
+          "watch_real_st_over_r": 0.3186,
+          "min_phase_pred_st_over_r": 0.2513,
+          "zero_phase_pred_st_over_r": 0.4359
+        },
+        {
+          "level": "st-p6",
+          "nominal_mv": 0.6,
+          "tc30_st_over_r": 0.5197,
+          "watch_real_st_over_r": 0.387,
+          "min_phase_pred_st_over_r": 0.3127,
+          "zero_phase_pred_st_over_r": 0.5189
+        },
+        {
+          "level": "st-p7",
+          "nominal_mv": 0.7,
+          "tc30_st_over_r": 0.5693,
+          "watch_real_st_over_r": 0.4444,
+          "min_phase_pred_st_over_r": 0.3467,
+          "zero_phase_pred_st_over_r": 0.5681
+        },
+        {
+          "level": "st-p8",
+          "nominal_mv": 0.8,
+          "tc30_st_over_r": 0.6756,
+          "watch_real_st_over_r": 0.5156,
+          "min_phase_pred_st_over_r": 0.4127,
+          "zero_phase_pred_st_over_r": 0.6734
+        }
+      ]
+    }
+  }
+}

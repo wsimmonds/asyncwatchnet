@@ -18,10 +18,11 @@ WORKDIR /app
 COPY pyproject.toml uv.lock /app/
 RUN uv sync --frozen --no-cache --no-install-project
 
-COPY README.md LICENSE /app/
+COPY README.md LICENSE SHA256SUMS.txt sbom.cdx.json /app/
+COPY docs /app/docs
 COPY src /app/src
-COPY tests /app/tests
-COPY weights /app/weights
+COPY scripts /app/scripts
+COPY weights.v43 /app/weights.v43
 COPY artifacts/*.json /app/artifacts/
 
 RUN uv sync --frozen --no-cache && \
@@ -31,5 +32,4 @@ RUN uv sync --frozen --no-cache && \
 
 USER runner
 
-ENTRYPOINT ["asyncwatchnet"]
-CMD ["verify-weights", "--weights-dir", "/app/weights"]
+CMD ["python", "scripts/verify_release.py"]

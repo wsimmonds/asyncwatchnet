@@ -1,87 +1,265 @@
-IMAGE      ?= asyncwatchnet:1.0.0
+# =============================================================================
+# AsyncWatchNet v4.3 — Unified Provider-Agnostic Makefile (local | modal | gcp)
+# =============================================================================
+# Usage examples:
+#   make verify                                     # Verify SHA-256, SBOM, weights, tests
+#   make docker-verify                              # Run full verification inside Docker
+#   make train PROVIDER=modal GPU=B200              # Train from scratch on Modal B200
+#   make train PROVIDER=gcp GPU=A100 SPOT=1         # Train from scratch on GCP Spot A100
+#   make eval PROVIDER=local                        # Zero-shot clinical validation locally
+#
+# Shorthand suffixes (`-native`, `-modal`, `-gcp`) forward to any target below
+# (e.g., `make train-gcp GPU=A100`).
+# =============================================================================
+
+IMAGE      ?= asyncwatchnet:0.1.0
+ENV_FILE   ?= $(CURDIR)/.env
+_ENV_PROV  := $(shell [ -f "$(ENV_FILE)" ] && grep -E '^[[:space:]]*PROVIDER[[:space:]]*=' "$(ENV_FILE)" | head -n 1 | cut -d= -f2- | cut -d'\#' -f1 | tr -d '[:space:]"'\''')
+PROVIDER   ?= $(if $(strip $(_ENV_PROV)),$(_ENV_PROV),local)
+GPU        ?=
+SPOT       ?= 0
+NO_RESUME  ?= 0
 CACHE_DIR  ?= $(CURDIR)/.cache
 OUT_DIR    ?= $(CURDIR)/artifacts
-ENV_FILE   ?= $(CURDIR)/.env
-MODAL_GPU  ?= L4
-NO_RESUME  ?= 0
 UV         ?= uv
-HOST_UID   := $(shell id -u)
-HOST_GID   := $(shell id -g)
+RUFF_VERSION      ?= 0.17.8
+PIP_AUDIT_VERSION ?= 2.10.1
 DOCKER_TTY := $(shell [ -t 1 ] && echo "-t")
-RESUME_FLAG := $(if $(filter 1 true yes,$(NO_RESUME)),--no-resume,)
 
-.PHONY: help build test verify reproduce reproduce-fast report report-native train reproduce-native train-native train-modal train-modal-parallel test-native
+# Release & experiment checkpoint directories
+WEIGHTS_DIR     ?= $(CURDIR)/weights.v43
+EXP_WEIGHTS_DIR ?= $(CURDIR)/weights.v43_experiments
+
+# Data ingestion & training hyperparameters
+DATASET              ?= all
+INGEST_WORKERS       ?= 16
+INGEST_MAX_RECORDS   ?=
+INGEST_OVERWRITE     ?= 0
+MIN_EPOCHS           ?= 14
+MAX_EPOCHS           ?= 28
+BATCH_SIZE           ?= 0
+COMPILE_MODE         ?= auto
+MIMIC_POOL_CAP       ?= 0
+EPOCH_BUDGET         ?= 0
+PTBXL_WEIGHT         ?= 4.0
+BER_HARD_NEG_WEIGHT  ?= 4.5
+PERIC_HARD_NEG_WEIGHT ?= 3.5
+CONDUCTION_POS_BOOST ?= 2.2
+LOGIT_L2_WEIGHT      ?= 0.00015
+SLAB_AB_DROP_PROB    ?= 0.15
+BEST_SQI_TRAIN_PROB  ?= 0.70
+HPF_PROB             ?= 0.60
+DRY_WANDER_PROB      ?= 0.70
+LEAD_GAIN_LO         ?= 0.72
+LEAD_GAIN_HI         ?= 1.42
+EXP_EPOCHS           ?= 16
+EXP_BATCH_SIZE       ?= 512
+EXP_SUBSET           ?=
+
+# Shared provider & flag builders (DRY across local | modal | gcp)
+UV_EXTRA             := $(if $(filter modal,$(PROVIDER)),--extra modal,)
+RUN_AWN              := $(UV) run --frozen $(UV_EXTRA) asyncwatchnet
+PROVIDER_BASE_ARGS    = --provider "$(PROVIDER)" $(if $(filter local,$(PROVIDER)),--cache-dir "$(CACHE_DIR)",--env-file "$(ENV_FILE)") $(if $(filter 1 true yes,$(SPOT)),--spot,)
+PROVIDER_GPU_ARGS     = $(PROVIDER_BASE_ARGS) $(if $(strip $(GPU)),--gpu "$(GPU)",)
+RESUME_FLAG          := $(if $(filter 1 true yes,$(NO_RESUME)),--no-resume,)
+SPLIT_CONFOUNDER_HEAD ?= 1
+SPLIT_CONFOUNDER_FLAG := $(if $(filter 1 true yes,$(SPLIT_CONFOUNDER_HEAD)),--split-confounder-head,)
+INGEST_CAP_FLAG       := $(if $(strip $(INGEST_MAX_RECORDS)),--max-records "$(INGEST_MAX_RECORDS)",)
+INGEST_OVERWRITE_FLAG := $(if $(filter 1 true yes,$(INGEST_OVERWRITE)),--overwrite,)
+
+.PHONY: help build verify docker-verify sbom docs test test-native lint security licenses \
+        ingest ingest-lateral ingest-census \
+        train eval virtual-trial eval-supplement retrain-all \
+        audit wearables \
+        pareto baselines ablations \
+        recalibrate window-benchmark pull-modal
 
 help:
-	@echo "Targets:"
-	@echo "  make reproduce            Build Docker image, verify SHA-256 weights, and reproduce ALL evidence (PTB-XL + smartwatches + sync controls + 45,150 Chapman ECGs)"
-	@echo "  make reproduce-fast       Reproduce PTB-XL internal validation, smartwatch Bode suite, and matched 250 Hz synchronous controls in Docker (skips 2.5 GB Chapman download)"
-	@echo "  make report               Render all 6 manuscript tables (MD/CSV), 4 SVG figures, and traceability_manifest.json from artifacts/ in Docker"
-	@echo "  make report-native        Render all tables, figures, and traceability manifest natively via uv"
-	@echo "  make test                 Run unit test suite and SHA-256 checkpoint verification inside Docker"
-	@echo "  make train                Retrain all model checkpoints from scratch inside Docker -> ./weights.retrained"
-	@echo "  make reproduce-native     Run full reproduction natively via uv (uses Apple MPS or NVIDIA CUDA when available)"
-	@echo "  make train-native         Retrain all model checkpoints natively via uv on host GPU / Apple MPS -> ./weights.retrained"
-	@echo "  make train-modal          Retrain all model checkpoints sequentially on 1x Modal GPU (default MODAL_GPU=L4) -> ./weights.retrained"
-	@echo "  make train-modal-parallel Fan out all 8 seeds across parallel Modal GPUs (default MODAL_GPU=L4) -> ./weights.retrained"
-	@echo "                            (Pass NO_RESUME=1 to any train* target to ignore cached checkpoints and retrain from epoch 1)"
+	@echo "AsyncWatchNet — Unified Targets (PROVIDER=local|modal|gcp, GPU=L4|A100|A100-80GB|H100|B200, SPOT=1):"
+	@echo ""
+	@echo "  Testing, Linting, Verification & Supply Chain:"
+	@echo "    make test            Run all co-located unit & invariant tests locally (requires uv)"
+	@echo "    make lint            Run Ruff static analysis & complexity checks (src/ and scripts/)"
+	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
+	@echo "    make licenses        Verify all installed dependencies use Apache-2.0-compatible licenses"
+	@echo "    make verify          Verify SHA-256 checksums, SBOM, frozen weights, and all tests"
+	@echo "    make docker-verify   Run the same verification inside Docker"
+	@echo "    make sbom            Regenerate sbom.cdx.json from uv.lock"
+	@echo "    make docs            Regenerate docs/commands.md from the live CLI registry"
+	@echo ""
+	@echo "  Clinical Benchmarks & From-Scratch Training:"
+	@echo "    make eval | make virtual-trial | make eval-supplement | make audit | make wearables"
+	@echo "    make train [PROVIDER=gcp|modal|local] [GPU=B200] [SPOT=1]"
+	@echo "    make pareto | make baselines | make ablations"
+	@echo "    make recalibrate | make window-benchmark | make pull-modal"
+	@echo ""
+	@echo "  Data Ingestion & Preprocessing (CPU):"
+	@echo "    make ingest [DATASET=all|ptbxl|georgia|chapman|mimic|nstdb|smartwatches]"
+	@echo "    make ingest-lateral [DATASET=all|mimic|ptbxl|georgia]"
+	@echo "    make ingest-census   Extract lossless MIMIC cart-statement census (parser verification)"
+	@echo ""
+	@echo "  Shorthand Suffixes:"
+	@echo "    make <target>-gcp | make <target>-modal | make <target>-native"
+
+# =============================================================================
+# Clinical Training, Validation, & Audit Targets (`PROVIDER=local|modal|gcp`)
+# =============================================================================
+
+train:
+	@mkdir -p "$(CACHE_DIR)" "$(WEIGHTS_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) train $(PROVIDER_GPU_ARGS) \
+		--out-weights-dir "$(WEIGHTS_DIR)" --out-dir "$(OUT_DIR)" \
+		--min-epochs "$(MIN_EPOCHS)" --max-epochs "$(MAX_EPOCHS)" \
+		--batch-size "$(BATCH_SIZE)" --compile-mode "$(COMPILE_MODE)" \
+		--mimic-pool-cap "$(MIMIC_POOL_CAP)" --epoch-budget "$(EPOCH_BUDGET)" \
+		--ptbxl-weight "$(PTBXL_WEIGHT)" \
+		--ber-hard-neg-weight "$(BER_HARD_NEG_WEIGHT)" \
+		--peric-hard-neg-weight "$(PERIC_HARD_NEG_WEIGHT)" \
+		--conduction-pos-boost "$(CONDUCTION_POS_BOOST)" \
+		--logit-l2-weight "$(LOGIT_L2_WEIGHT)" \
+		--slab-ab-drop-prob "$(SLAB_AB_DROP_PROB)" \
+		--best-sqi-train-prob "$(BEST_SQI_TRAIN_PROB)" \
+		--hpf-prob "$(HPF_PROB)" \
+		--dry-wander-prob "$(DRY_WANDER_PROB)" \
+		--lead-gain-lo "$(LEAD_GAIN_LO)" \
+		--lead-gain-hi "$(LEAD_GAIN_HI)" $(SPLIT_CONFOUNDER_FLAG) $(RESUME_FLAG)
+
+eval:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) eval $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-dir "$(OUT_DIR)"
+
+virtual-trial:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) virtual-trial $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-dir "$(OUT_DIR)" --allow-downloads
+
+eval-supplement:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) eval-supplement $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-dir "$(OUT_DIR)"
+
+retrain-all: train eval eval-supplement
+
+audit:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) audit $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-dir "$(OUT_DIR)" --allow-downloads
+
+wearables:
+	@mkdir -p "$(CACHE_DIR)/wearable_audits" "$(OUT_DIR)"
+	$(UV) run --frozen python scripts/run_real_wearable_and_polarity_audit.py \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--pg-ckpt "$(WEIGHTS_DIR)/asyncwatchnet_polarity_guard.pt" \
+		--cache-dir "$(CACHE_DIR)/wearable_audits" \
+		--out-json "$(OUT_DIR)/asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json"
+
+pareto:
+	@mkdir -p "$(CACHE_DIR)" "$(EXP_WEIGHTS_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) pareto $(PROVIDER_GPU_ARGS) \
+		--out-weights-dir "$(EXP_WEIGHTS_DIR)" --out-dir "$(OUT_DIR)" \
+		--epochs "$(EXP_EPOCHS)" --batch-size "$(EXP_BATCH_SIZE)" \
+		--mimic-pool-cap "$(MIMIC_POOL_CAP)" \
+		$(if $(strip $(EXP_SUBSET)),--subset "$(EXP_SUBSET)",) $(RESUME_FLAG)
+
+baselines:
+	@mkdir -p "$(CACHE_DIR)" "$(EXP_WEIGHTS_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) baselines $(PROVIDER_GPU_ARGS) \
+		--out-weights-dir "$(EXP_WEIGHTS_DIR)" --out-dir "$(OUT_DIR)" \
+		--epochs "$(EXP_EPOCHS)" --batch-size "$(EXP_BATCH_SIZE)" \
+		--mimic-pool-cap "$(MIMIC_POOL_CAP)" \
+		$(if $(strip $(EXP_SUBSET)),--subset "$(EXP_SUBSET)",) $(RESUME_FLAG)
+
+ablations:
+	@mkdir -p "$(CACHE_DIR)" "$(EXP_WEIGHTS_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) ablations $(PROVIDER_GPU_ARGS) \
+		--out-weights-dir "$(EXP_WEIGHTS_DIR)" --out-dir "$(OUT_DIR)" \
+		--epochs "$(EXP_EPOCHS)" --batch-size "$(EXP_BATCH_SIZE)" \
+		--mimic-pool-cap "$(MIMIC_POOL_CAP)" \
+		$(if $(strip $(EXP_SUBSET)),--subset "$(EXP_SUBSET)",) $(RESUME_FLAG)
+
+recalibrate:
+	@mkdir -p "$(CACHE_DIR)" "$(WEIGHTS_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) recalibrate $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-weights-dir "$(WEIGHTS_DIR)" --out-dir "$(OUT_DIR)"
+
+window-benchmark:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) window-benchmark $(PROVIDER_GPU_ARGS) \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--out-dir "$(OUT_DIR)"
+
+pull-modal:
+	@mkdir -p "$(OUT_DIR)"
+	$(UV) run --frozen --extra modal python -c 'from asyncwatchnet.adapters.providers.modal import pull_artifacts_from_modal; pull_artifacts_from_modal("$(OUT_DIR)", "$(ENV_FILE)")'
+
+# =============================================================================
+# Data Ingestion & Preprocessing (CPU)
+# =============================================================================
+
+ingest:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) ingest $(PROVIDER_BASE_ARGS) --dataset "$(DATASET)" \
+		--num-workers "$(INGEST_WORKERS)" --out-dir "$(OUT_DIR)" $(INGEST_CAP_FLAG) $(INGEST_OVERWRITE_FLAG)
+
+ingest-lateral:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) ingest $(PROVIDER_BASE_ARGS) --dataset "$(DATASET)" --lateral \
+		--num-workers "$(INGEST_WORKERS)" --out-dir "$(OUT_DIR)" $(INGEST_OVERWRITE_FLAG)
+
+ingest-census:
+	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
+	$(RUN_AWN) ingest $(PROVIDER_BASE_ARGS) --dataset mimic --census --out-dir "$(OUT_DIR)"
+
+# =============================================================================
+# Provider Shorthand Pattern Rules
+# =============================================================================
+
+%-modal:
+	@$(MAKE) --no-print-directory $* PROVIDER=modal
+
+%-gcp:
+	@$(MAKE) --no-print-directory $* PROVIDER=gcp
+
+%-native:
+	@$(MAKE) --no-print-directory $* PROVIDER=local
+
+# =============================================================================
+# Reproducible Verification, Docker, & Supply Chain
+# =============================================================================
 
 build:
 	docker build -t $(IMAGE) .
 
-verify: build
-	docker run --rm --init $(DOCKER_TTY) $(IMAGE) verify-weights --weights-dir /app/weights
+verify:
+	$(UV) run --frozen python scripts/verify_release.py
 
-test: build
-	docker run --rm --init $(DOCKER_TTY) --entrypoint pytest $(IMAGE) -v -o cache_dir=/tmp/pytest_cache /app/tests
-	docker run --rm --init $(DOCKER_TTY) $(IMAGE) verify-weights --weights-dir /app/weights
+docker-verify: build
+	docker run --rm --init $(DOCKER_TTY) $(IMAGE)
 
-reproduce-fast: build
-	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
-	docker run --rm --init $(DOCKER_TTY) --user $(HOST_UID):$(HOST_GID) \
-		-v "$(CACHE_DIR):/cache" \
-		-v "$(OUT_DIR):/out" \
-		$(IMAGE) reproduce --suite fast --cache-dir /cache --weights-dir /app/weights --out-dir /out
+sbom:
+	$(UV) run --frozen python scripts/generate_sbom.py
 
-reproduce: build
-	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
-	docker run --rm --init $(DOCKER_TTY) --user $(HOST_UID):$(HOST_GID) \
-		-v "$(CACHE_DIR):/cache" \
-		-v "$(OUT_DIR):/out" \
-		$(IMAGE) reproduce --suite all --cache-dir /cache --weights-dir /app/weights --out-dir /out
+docs:
+	$(UV) run --frozen python scripts/generate_commands_doc.py
 
-report: build
-	@mkdir -p "$(OUT_DIR)"
-	docker run --rm --init $(DOCKER_TTY) --user $(HOST_UID):$(HOST_GID) \
-		-v "$(OUT_DIR):/out" \
-		$(IMAGE) report --artifacts-dir /out --out-dir /out/report
+test:
+	$(UV) run --frozen pytest -v
 
-report-native:
-	$(UV) run --frozen asyncwatchnet report --artifacts-dir "$(OUT_DIR)" --out-dir "$(OUT_DIR)/report"
+test-native: test
 
-train: build
-	@mkdir -p "$(CACHE_DIR)" "$(CURDIR)/weights.retrained"
-	docker run --rm --init $(DOCKER_TTY) --user $(HOST_UID):$(HOST_GID) \
-		-v "$(CACHE_DIR):/cache" \
-		-v "$(CURDIR)/weights.retrained:/out" \
-		$(IMAGE) train --provider local --target all --cache-dir /cache --out-dir /out $(RESUME_FLAG)
+lint:
+	$(UV)x ruff==$(RUFF_VERSION) check src scripts
 
-test-native:
-	$(UV) run --frozen pytest -v tests
-	$(UV) run --frozen asyncwatchnet verify-weights --weights-dir weights
+licenses:
+	$(UV) run --frozen --all-extras python scripts/check_licenses.py --list
 
-reproduce-native:
-	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
-	$(UV) run --frozen asyncwatchnet reproduce --suite all --cache-dir "$(CACHE_DIR)" --weights-dir weights --out-dir "$(OUT_DIR)"
-
-train-native:
-	@mkdir -p "$(CACHE_DIR)" "$(CURDIR)/weights.retrained"
-	$(UV) run --frozen asyncwatchnet train --provider local --target all --cache-dir "$(CACHE_DIR)" --out-dir "$(CURDIR)/weights.retrained" $(RESUME_FLAG)
-
-train-modal:
-	@mkdir -p "$(CURDIR)/weights.retrained"
-	$(UV) run --frozen --extra modal asyncwatchnet train --provider modal --gpu "$(MODAL_GPU)" --env-file "$(ENV_FILE)" --target all --out-dir "$(CURDIR)/weights.retrained" $(RESUME_FLAG)
-
-train-modal-parallel:
-	@mkdir -p "$(CURDIR)/weights.retrained"
-	$(UV) run --frozen --extra modal asyncwatchnet train --provider modal --parallel --gpu "$(MODAL_GPU)" --env-file "$(ENV_FILE)" --target all --out-dir "$(CURDIR)/weights.retrained" $(RESUME_FLAG)
+security:
+	$(UV) run --frozen --all-extras python scripts/check_licenses.py
+	$(UV)x ruff==$(RUFF_VERSION) check --select S --ignore S101,S108,S110,S301,S310,S314,S603 --per-file-ignores "**/test_*.py:S105" src scripts
+	$(UV) export --frozen --no-emit-project --all-extras | $(UV)x pip-audit==$(PIP_AUDIT_VERSION) --require-hashes --disable-pip -r /dev/stdin

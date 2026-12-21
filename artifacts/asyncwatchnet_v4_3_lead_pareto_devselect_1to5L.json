@@ -1,0 +1,81 @@
+{
+  "suite": "AsyncWatchNet-v4.3 Sequential Lead-Count Stopping-Point Pareto (1L..5L B200 Run, 648,102-Strip Clean Pool)",
+  "hardware": "NVIDIA B200 (80 GiB host RAM, 16 epochs per variant, KLeadSequentialNetV4 matched single-stream SE-Inception + Cross-Lead Transformer)",
+  "n_train_pool": 648102,
+  "selection_split": "DEV-SELECT (PTB-XL Fold 9 dev_select + MIMIC-IV-ECG Fold 8 dev_select)",
+  "note_on_workflow_attrition": "Estimated acquisition time (~20 s/position incl. dry-electrode contact settling) and emergency STEMI completion rate (0.754^K) calibrated to empirical wECGdb pre-PCI 3-position completion (9/21 = 42.9%).",
+  "summary_curve": [
+    {
+      "variant": "1L_wrist_I",
+      "leads": ["I"],
+      "n_sequential_scans": 1,
+      "est_acquisition_time_sec": 20.0,
+      "est_emergency_stemi_completion_pct": 75.4,
+      "best_composite_epoch": 13,
+      "dev_select_h0_auroc_at_best_comp": 0.7877,
+      "dev_select_h0_auroc_peak": 0.7877,
+      "dev_select_ste_vs_ber_at_best_comp": 0.7194,
+      "dev_select_composite_score": 0.7672,
+      "marginal_delta_h0_auroc_pp": null
+    },
+    {
+      "variant": "2L_frontal_I_III",
+      "leads": ["I", "III"],
+      "n_sequential_scans": 2,
+      "est_acquisition_time_sec": 40.0,
+      "est_emergency_stemi_completion_pct": 56.9,
+      "best_composite_epoch": 13,
+      "dev_select_h0_auroc_at_best_comp": 0.8639,
+      "dev_select_h0_auroc_peak": 0.8669,
+      "dev_select_ste_vs_ber_at_best_comp": 0.7855,
+      "dev_select_composite_score": 0.8404,
+      "marginal_delta_h0_auroc_pp": 7.92
+    },
+    {
+      "variant": "3L_salinas_I_III_CR2",
+      "leads": ["I", "III", "CR2"],
+      "n_sequential_scans": 3,
+      "est_acquisition_time_sec": 60.0,
+      "est_emergency_stemi_completion_pct": 42.9,
+      "best_composite_epoch": 15,
+      "dev_select_h0_auroc_at_best_comp": 0.8997,
+      "dev_select_h0_auroc_peak": 0.8997,
+      "dev_select_ste_vs_ber_at_best_comp": 0.8027,
+      "dev_select_composite_score": 0.8706,
+      "marginal_delta_h0_auroc_pp": 3.28
+    },
+    {
+      "variant": "4L_watch_I_III_CR2_CR4",
+      "leads": ["I", "III", "CR2", "CR4"],
+      "n_sequential_scans": 4,
+      "est_acquisition_time_sec": 80.0,
+      "est_emergency_stemi_completion_pct": 32.3,
+      "best_composite_epoch": 15,
+      "dev_select_h0_auroc_at_best_comp": 0.9152,
+      "dev_select_h0_auroc_peak": 0.9153,
+      "dev_select_ste_vs_ber_at_best_comp": 0.8021,
+      "dev_select_composite_score": 0.8813,
+      "marginal_delta_h0_auroc_pp": 1.56
+    },
+    {
+      "variant": "5L_watch_I_III_CR2_CR4_CR5",
+      "leads": ["I", "III", "CR2", "CR4", "CR5"],
+      "n_sequential_scans": 5,
+      "est_acquisition_time_sec": 100.0,
+      "est_emergency_stemi_completion_pct": 24.4,
+      "best_composite_epoch": 15,
+      "dev_select_h0_auroc_at_best_comp": 0.9269,
+      "dev_select_h0_auroc_peak": 0.9269,
+      "dev_select_ste_vs_ber_at_best_comp": 0.8147,
+      "dev_select_composite_score": 0.8933,
+      "marginal_delta_h0_auroc_pp": 1.16
+    }
+  ],
+  "comparison_to_flagship_hybrid_v43_on_same_dev_select": {
+    "asyncwatchnet_v43_3L_dev_select_h0_auroc": 0.8988,
+    "asyncwatchnet_v43_3L_stage2_ste_vs_ber_auroc": 0.9075,
+    "asyncwatchnet_v43_4L_dev_select_h0_auroc": 0.9168,
+    "asyncwatchnet_v43_4L_stage2_ste_vs_ber_auroc": 0.9160,
+    "interpretation": "Dedicated single-regime KLeadSequentialNetV4 achieves 0.8997 (3L) and 0.9153 (4L) H0 AUROC vs. 0.8988 (3L) and 0.9168 (4L) for dual-mode AsyncWatchNet-v4.3, confirming zero dual-mode under-optimization of 4-lead while showing that AsyncWatchNet-v4.3's Stage-2 conditional BER veto lifts STE-vs-BER discrimination by +10.5 to +11.4 pp (0.8027 -> 0.9075 on 3L; 0.8021 -> 0.9160 on 4L)."
+  }
+}

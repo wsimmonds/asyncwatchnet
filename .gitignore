@@ -5,7 +5,11 @@
 .cache/
 data_cache/
 weights.retrained/
+weights.v*/
+!weights.v43/
 artifacts/report/
+artifacts/mimic_unique_reports.tsv.gz
+artifacts_*/
 __pycache__/
 *.py[cod]
 *.egg-info/
@@ -13,3 +17,5 @@ build/
 dist/
 .pytest_cache/
 .DS_Store
+.agents
+.research/

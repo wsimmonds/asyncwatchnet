@@ -9,7 +9,7 @@
     "memory": "8gb",
     "storage": "32gb"
   },
-  "postCreateCommand": "pipx install uv==0.10.2 && uv sync --frozen && uv pip install ipykernel && uv run --no-sync asyncwatchnet verify-weights --weights-dir weights",
+  "postCreateCommand": "pipx install uv==0.10.2 && uv sync --frozen && uv pip install ipykernel && uv run --no-sync python scripts/verify_release.py",
   "customizations": {
     "vscode": {
       "extensions": [
