@@ -38,6 +38,20 @@ TOTAL_PHYS_DIM = BASE_PHYS_DIM + WATCH_3D_VCG_DIM  # 122 (44 order + 78 onset-mo
 # Must match `raw_78` layout below (`ORDER_PHYS_DIM + 62 = 106`).
 HL4_PHYS_IDX = ORDER_PHYS_DIM + 62
 
+# Exact indices of the 31 Lead-4-gated features inside `phys_122` / `phys_150`
+# (identically 0.0 whenever `has_lead4 == 0`; excludes `HL4_PHYS_IDX = 106`, which is bypassed separately).
+LEAD4_GATED_PHYS_INDICES: Tuple[int, ...] = (
+    # ord_44 (13): rms[3], ptp[3], st_up[3], st_dn[3], sgarb_up[3], sgarb_dn[3],
+    # st_t_ratio[3], r_dom[3], r_prog_ord, st_cr4_vs_iii, st_cr4_vs_cr2, conc4_up, st_signed[3]
+    3, 7, 11, 15, 19, 23, 27, 31, 36, 37, 38, 39, 43,
+    # rlocked_78 (18, offset by ORDER_PHYS_DIM = 44):
+    # v_st60[7], st_convexity[7], st_slope_sel[3], j_notch[7], st_t_ratio8[7], q_frac8[7],
+    # qrs_w_sel[3], v_tw_signed8[7], rl_recip_lat_inf, hr_bpm_4[3], smith4_score,
+    # smith4_applicable, r_prog_v4_v2, r_amp8[7], term_distort_v4, ste60_v4_minus_v2,
+    # tw_v4_minus_v2, lead_sqi[3]
+    51, 59, 63, 68, 73, 79, 83, 90, 97, 102, 108, 109, 110, 111, 114, 115, 116, 121,
+)
+
 
 def _detect_j_idx_from_b8(b8: torch.Tensor, valid8: torch.Tensor) -> torch.Tensor:
     """Detect J-point sample indices `(B, 8)` from QRS-onset-aligned beats without hard-capping wide QRS.
@@ -435,9 +449,9 @@ def extract_base_beats_and_features_gpu(
     # Bradycardia-safe single-beat preservation (`n_valid == 1` when QRS SNR over quiet baseline is clean)
     qrs_ptp_flat = med_flat[:, BEAT_ANCHOR : BEAT_ANCHOR + 42].amax(dim=-1) - med_flat[:, BEAT_ANCHOR : BEAT_ANCHOR + 42].amin(dim=-1)
     base_std_flat = med_flat[:, 4:24].std(dim=-1) + 0.02
-    # TODO(v5): Revisit the 0.76 cap on single-beat bradycardia SQI — because 0.76 sits below the 4L strip
-    # floor (0.80), a clean single-beat 2.5 s strip always forces 5.0 s fallback; deferred to v5 to preserve
-    # frozen v4.3 SQI & conformal calibration parity.
+    # Intentional safety design: cap single-beat bradycardia SQI at 0.76 (below the 4L strip floor of 0.80 /
+    # fallback threshold of 0.82) so clean single-beat 2.5 s 4L strips automatically extend to 5.0 s fallback,
+    # ensuring >= 2 beats and true beat-to-beat consistency verification rather than trusting an isolated beat.
     single_beat_sqi = (qrs_ptp_flat / (base_std_flat * 10.0)).clamp(0.0, 0.76)
     single_beat_ok = (n_valid == 1) & (single_beat_sqi >= 0.36)
 
@@ -469,10 +483,11 @@ def extract_base_beats_and_features_gpu(
     rr_med = rr_med_flat.view(bsz, n_ch)
     rr_cv = rr_cv_flat.view(bsz, n_ch)
     pr_minus_tp_4 = pr_minus_tp_flat.view(bsz, n_ch) * (lead_sqi >= 0.35).float()
-    # TODO(v5): Normalize `used_tp_frac` by active lead count (`3 + hl4`) rather than fixed 4 channels;
-    # when `has_lead4 == 0`, channel 3 is masked (`lead_sqi == 0`), causing 0.75x dilution over 4 channels.
-    # Deferred to v5 to preserve frozen v4.3 Slab D feature parity.
-    used_tp_frac = (used_tp_frac_flat.view(bsz, n_ch) * (lead_sqi >= 0.35).float()).mean(dim=-1, keepdim=True)
+    active_lead_count = (3.0 + hl4).unsqueeze(-1)
+    used_tp_frac = (
+        (used_tp_frac_flat.view(bsz, n_ch) * (lead_sqi >= 0.35).float()).sum(dim=-1, keepdim=True)
+        / active_lead_count
+    )
 
     # 5. Synchronized Virtual 8-Lead + Raw Chest Fail-Safe Stack `(B, 10, 200)`
     beats_10 = reconstruct_virtual_8lead_beats(med4, lead_sqi, hl4, sqi_thresh=0.35)

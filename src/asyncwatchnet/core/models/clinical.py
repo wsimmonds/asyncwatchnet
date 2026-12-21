@@ -212,7 +212,7 @@ class AsyncWatchNetClinical(nn.Module):
             b10, lsqi, phi = precomputed_beats, precomputed_sqi, precomputed_phys
 
         z_beat = self.beat_encoder(b10.to(x4.dtype), lsqi.to(x4.dtype))
-        z_phys = self.phys_mlp(phi.to(x4.dtype))
+        z_phys = self.phys_mlp(phi.to(x4.dtype), has_lead4=hl4)
         return torch.cat([z_trunk, z_recip, z_beat, z_phys], dim=-1)
 
     def forward(

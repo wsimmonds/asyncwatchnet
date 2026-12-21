@@ -504,3 +504,34 @@ def test_j_point_sentinel_allows_wide_qrs_and_matches_hl4_index() -> None:
     assert torch.allclose(phi_3l[:, HL4_PHYS_IDX], torch.zeros(2), atol=1e-6)
 
 
+def test_lead4_gated_phys_indices_zero_in_3l_and_used_tp_frac_uses_active_lead_count() -> None:
+    """All 31 LEAD4_GATED_PHYS_INDICES must be 0.0 in 3L mode, and used_tp_frac must normalize by (3 + hl4)."""
+    from asyncwatchnet.core.signal.beats import (
+        HL4_PHYS_IDX,
+        LEAD4_GATED_PHYS_INDICES,
+        ORDER_PHYS_DIM,
+        extract_base_beats_and_features_gpu,
+    )
+
+    # Wide-QRS (140 ms) periodic strip forces TP-plateau fallback on every active lead (`used_tp_frac == 1.0`)
+    li = _synth_periodic_lead(SEG_LEN, hr_bpm=70.0, qrs_peak_ms=36.0, m_notch_ms=92.0, qrs_sigma_ms=18.0, r_amp_mv=1.4)
+    l3 = _synth_periodic_lead(SEG_LEN, hr_bpm=70.0, qrs_peak_ms=36.0, m_notch_ms=92.0, qrs_sigma_ms=18.0, r_amp_mv=1.1)
+    v2 = _synth_periodic_lead(SEG_LEN, hr_bpm=70.0, qrs_peak_ms=36.0, m_notch_ms=92.0, qrs_sigma_ms=18.0, r_amp_mv=1.5)
+    v4 = _synth_periodic_lead(SEG_LEN, hr_bpm=70.0, qrs_peak_ms=36.0, m_notch_ms=92.0, qrs_sigma_ms=18.0, r_amp_mv=1.3)
+    x4 = _pack_bipolar_4lead(li, l3, v2, v4)
+
+    _, _, phi_3l = extract_base_beats_and_features_gpu(x4, has_lead4=torch.tensor([0.0]))
+    _, _, phi_4l = extract_base_beats_and_features_gpu(x4, has_lead4=torch.tensor([1.0]))
+
+    # Every Lead-4-gated index + HL4_PHYS_IDX must be identically 0.0 in 3L mode
+    gated_all = [*LEAD4_GATED_PHYS_INDICES, HL4_PHYS_IDX]
+    assert float(phi_3l[:, gated_all].abs().max().item()) == 0.0
+    assert len(LEAD4_GATED_PHYS_INDICES) == 31
+
+    # used_tp_frac is slot 73 inside rlocked_78 -> ORDER_PHYS_DIM + 73 = 117
+    used_tp_idx = ORDER_PHYS_DIM + 73
+    assert torch.allclose(phi_3l[:, used_tp_idx], phi_4l[:, used_tp_idx], atol=1e-5)
+    assert float(phi_3l[0, used_tp_idx].item()) > math.log1p(3.0 * 0.90)
+
+
+

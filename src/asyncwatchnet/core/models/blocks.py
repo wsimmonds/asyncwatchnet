@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import math
+from typing import Optional
 
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 
-from ..signal.beats import BASE_PHYS_DIM, HL4_PHYS_IDX, VIRTUAL_BEAT_CHANNELS
+from ..signal.beats import BASE_PHYS_DIM, HL4_PHYS_IDX, LEAD4_GATED_PHYS_INDICES, VIRTUAL_BEAT_CHANNELS
 
 
 class InceptionBlock1D(nn.Module):
@@ -255,21 +256,76 @@ class RMSBalancedPhysEncoder(nn.Module):
             nn.SiLU(),
         )
         self.rms_gain = nn.Parameter(torch.ones(out_dim))
+        lead4_mask = torch.zeros(in_dim, dtype=torch.bool)
+        for idx in LEAD4_GATED_PHYS_INDICES:
+            if idx < in_dim:
+                lead4_mask[idx] = True
+        self._lead4_gated_mask: torch.Tensor
+        self.register_buffer("_lead4_gated_mask", lead4_mask, persistent=False)
 
-    def forward(self, phi: torch.Tensor) -> torch.Tensor:
-        # BatchNorm1d requires batch_size > 1 during training; skip BN stat update cleanly on singleton batches
-        if self.training and phi.shape[0] > 1:
-            x = self.in_bn(phi.float()).to(phi.dtype)
+    def forward(self, phi: torch.Tensor, has_lead4: Optional[torch.Tensor] = None) -> torch.Tensor:
+        pf = phi.float()
+        if has_lead4 is not None:
+            hl4_f = (has_lead4.float().view(-1, 1) > 0.5).float()
+        elif pf.shape[-1] > HL4_PHYS_IDX:
+            hl4_f = (pf[:, HL4_PHYS_IDX : HL4_PHYS_IDX + 1] > 0.5).float()
         else:
-            x = F.batch_norm(
-                phi.float(),
+            hl4_f = torch.ones((pf.shape[0], 1), dtype=torch.float32, device=pf.device)
+
+        m4 = self._lead4_gated_mask
+        assert self.in_bn.running_mean is not None and self.in_bn.running_var is not None
+        assert self.in_bn.weight is not None and self.in_bn.bias is not None
+
+        # BatchNorm1d requires batch_size > 1 during training; skip BN stat update cleanly on singleton batches.
+        # Lead-4-gated channels update running stats ONLY on active 4L rows and emit `bias` on 3L rows so
+        # pure ALL_3L training batches never dilute Lead-4 stats or create train/eval shifts.
+        if self.training and pf.shape[0] > 1:
+            old_rm = self.in_bn.running_mean.detach().clone()
+            old_rv = self.in_bn.running_var.detach().clone()
+            x_all = F.batch_norm(
+                pf, None, None, self.in_bn.weight, self.in_bn.bias, training=True, eps=self.in_bn.eps
+            )
+
+            n4 = hl4_f.sum()
+            has_stats4 = n4 > 1.5
+            denom4 = n4.clamp(min=1.0)
+            mu4 = (pf * hl4_f).sum(dim=0) / denom4
+            diff4 = (pf - mu4.unsqueeze(0)) * hl4_f
+            var4_b = (diff4 * diff4).sum(dim=0) / denom4
+            var4_u = (diff4 * diff4).sum(dim=0) / (n4 - 1.0).clamp(min=1.0)
+
+            with torch.no_grad():
+                mom = float(self.in_bn.momentum) if self.in_bn.momentum is not None else 0.1
+                pf_d = pf.detach()
+                mu_all = pf_d.mean(dim=0)
+                var_all_u = pf_d.var(dim=0, unbiased=True)
+                new_rm_all = (1.0 - mom) * old_rm + mom * mu_all
+                new_rv_all = (1.0 - mom) * old_rv + mom * var_all_u
+                new_rm4 = torch.where(has_stats4, (1.0 - mom) * old_rm + mom * mu4.detach(), old_rm)
+                new_rv4 = torch.where(has_stats4, (1.0 - mom) * old_rv + mom * var4_u.detach(), old_rv)
+                self.in_bn.running_mean.copy_(torch.where(m4, new_rm4, new_rm_all))
+                self.in_bn.running_var.copy_(torch.where(m4, new_rv4, new_rv_all))
+                if self.in_bn.num_batches_tracked is not None:
+                    self.in_bn.num_batches_tracked.add_(1)
+
+            use_rm4 = torch.where(has_stats4, mu4, old_rm)
+            use_rv4 = torch.where(has_stats4, var4_b, old_rv)
+            x4_norm = ((pf - use_rm4.unsqueeze(0)) / torch.sqrt(use_rv4.unsqueeze(0) + self.in_bn.eps)) * hl4_f
+            x4_aff = x4_norm * self.in_bn.weight.unsqueeze(0) + self.in_bn.bias.unsqueeze(0)
+            x = torch.where(m4.unsqueeze(0), x4_aff, x_all).to(phi.dtype)
+        else:
+            x_all = F.batch_norm(
+                pf,
                 self.in_bn.running_mean,
                 self.in_bn.running_var,
                 self.in_bn.weight,
                 self.in_bn.bias,
                 training=False,
                 eps=self.in_bn.eps,
-            ).to(phi.dtype)
+            )
+            mask_3l_ch = m4.unsqueeze(0) & (hl4_f <= 0.5)
+            x = torch.where(mask_3l_ch, self.in_bn.bias.unsqueeze(0), x_all).to(phi.dtype)
+
         # Bypass BatchNorm1d on binary `hl4` indicator (index 106 = log1p(hl4*3)) so pure ALL_3L/ALL_4L
         # training batches can never collapse running_var[106] to subnormal ~5.6e-45.
         if phi.shape[-1] > HL4_PHYS_IDX:
@@ -337,7 +393,8 @@ class Virtual8LeadBeatEncoder(nn.Module):
             ],
             dim=-1,
         )
-        h = self.proj(pooled)
+        # Apply RMS equilibration before Dropout so dropped zeros do not skew the norm.
+        h = self.proj[2](self.proj[1](self.proj[0](pooled)))
         rms = torch.sqrt((h * h).mean(dim=-1, keepdim=True) + 1e-5)
-        return (h / rms) * self.rms_gain.to(h.dtype)
+        return self.proj[3]((h / rms) * self.rms_gain.to(h.dtype))
 

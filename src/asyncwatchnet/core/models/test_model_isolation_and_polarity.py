@@ -536,4 +536,73 @@ def test_reciprocal_block_rms_equilibration_matches_unit_scale() -> None:
     assert torch.allclose(rms, torch.ones_like(rms), atol=1e-2)
 
 
+def test_phys_encoder_pure_3lead_batches_preserve_lead4_bn_stats_and_3l_eval_parity() -> None:
+    """Pure ALL_3L batches must leave Lead-4 BN stats untouched and match 3L eval regardless of 4L stats."""
+    import math
+
+    from asyncwatchnet.core.models.blocks import RMSBalancedPhysEncoder
+    from asyncwatchnet.core.signal.beats import HL4_PHYS_IDX, LEAD4_GATED_PHYS_INDICES, TOTAL_PHYS_DIM
+
+    torch.manual_seed(11)
+    enc = RMSBalancedPhysEncoder(in_dim=TOTAL_PHYS_DIM, out_dim=128, drop=0.0)
+    assert "_lead4_gated_mask" not in enc.state_dict()
+    l4_idx = list(LEAD4_GATED_PHYS_INDICES)
+
+    # Warm up on pure 4L batches with strong positive mean on Lead-4 channels
+    enc.train()
+    for _ in range(10):
+        phi_4l = torch.randn(32, TOTAL_PHYS_DIM)
+        phi_4l[:, l4_idx] = 1.5 + 0.15 * torch.randn(32, len(l4_idx))
+        phi_4l[:, HL4_PHYS_IDX] = math.log1p(3.0)
+        _ = enc(phi_4l, has_lead4=torch.ones(32))
+
+    assert enc.in_bn.running_mean is not None and enc.in_bn.running_var is not None
+    rm_before = enc.in_bn.running_mean[l4_idx].clone()
+    rv_before = enc.in_bn.running_var[l4_idx].clone()
+
+    # Pure 3L training batch: Lead-4 channels are identically 0.0 and must NOT mutate Lead-4 running stats
+    phi_3l = torch.randn(32, TOTAL_PHYS_DIM)
+    phi_3l[:, l4_idx] = 0.0
+    phi_3l[:, HL4_PHYS_IDX] = 0.0
+    _ = enc(phi_3l, has_lead4=torch.zeros(32))
+
+    assert torch.equal(enc.in_bn.running_mean[l4_idx], rm_before)
+    assert torch.equal(enc.in_bn.running_var[l4_idx], rv_before)
+
+    # In eval mode, 3L output must be invariant to arbitrary 4L running_mean/running_var values
+    enc.eval()
+    with torch.no_grad():
+        out_3l_a = enc(phi_3l[:4], has_lead4=torch.zeros(4))
+        enc.in_bn.running_mean[l4_idx] += 50.0
+        enc.in_bn.running_var[l4_idx] = 0.001
+        out_3l_b = enc(phi_3l[:4], has_lead4=torch.zeros(4))
+    assert torch.equal(out_3l_a, out_3l_b)
+
+
+def test_beat_encoder_rms_equilibration_precedes_dropout() -> None:
+    """Slab-C Virtual8LeadBeatEncoder must preserve expected activation scale between train(drop=0.18) and eval."""
+    from asyncwatchnet.core.models.blocks import Virtual8LeadBeatEncoder
+    from asyncwatchnet.core.signal.beats import BEAT_LEN, VIRTUAL_BEAT_CHANNELS
+
+    torch.manual_seed(19)
+    enc = Virtual8LeadBeatEncoder(in_ch=VIRTUAL_BEAT_CHANNELS, out_dim=192, drop=0.18)
+    beats = torch.randn(1, VIRTUAL_BEAT_CHANNELS, BEAT_LEN)
+    sqi = torch.full((1, 4), 0.95)
+
+    enc.eval()
+    with torch.no_grad():
+        z_eval = enc(beats, sqi)
+
+    enc.train()
+    beats_rep = beats.expand(2048, -1, -1)
+    sqi_rep = sqi.expand(2048, -1)
+    with torch.no_grad():
+        z_train_mean = enc(beats_rep, sqi_rep).mean(dim=0, keepdim=True)
+
+    # Exact inverted dropout after RMS equilibration keeps E[z_train] == z_eval (no 0.9055x shrinkage)
+    ratio = float((z_train_mean * z_eval).sum() / (z_eval * z_eval).sum())
+    assert abs(ratio - 1.0) < 0.02, f"Expected train/eval scale ratio ~1.0, got {ratio:.4f}"
+
+
+
 
