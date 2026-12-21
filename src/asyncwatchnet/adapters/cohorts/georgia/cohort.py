@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import concurrent.futures
+import contextlib
 import hashlib
 import io
 import math
@@ -140,8 +141,9 @@ def parse_georgia_header_and_signal(
     elif abs(fs_in - 250.0) < 1.0:
         s250 = mv5
     else:
-        g = math.gcd(250, int(round(fs_in)))
-        s250 = resample_poly(mv5, 250 // g, int(round(fs_in)) // g, axis=1).astype(np.float32)
+        fs_int = round(fs_in)
+        g = math.gcd(250, fs_int)
+        s250 = resample_poly(mv5, 250 // g, fs_int // g, axis=1).astype(np.float32)
 
     return {
         "rec_id": os.path.basename(rec_id),
@@ -220,22 +222,18 @@ def _try_load_georgia_from_parquet_mirror(
                                     fallback_idx=fallback_idx,
                                 )
                             )
-                        except Exception:
+                        except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError):
                             parsed_results.append(None)
                             n_corrupt += 1
                     pbar.update(len(recs))
 
         for sp in shard_paths:
-            try:
+            with contextlib.suppress(OSError):
                 os.remove(sp)
-            except OSError:
-                pass
-        try:
+        with contextlib.suppress(OSError):
             os.rmdir(pq_dir)
-        except OSError:
-            pass
         return parsed_results, n_corrupt
-    except Exception as exc:
+    except (OSError, ValueError, RuntimeError) as exc:
         print(f"  [note] Parquet fast-path unavailable ({exc}); falling back to PhysioNet WFDB files...", flush=True)
         return None
 
@@ -293,7 +291,7 @@ def ensure_georgia_10k_8lead_250hz(cache_dir: str) -> Tuple[Dict[str, np.ndarray
                         ),
                         len(hb) + len(mb),
                     )
-                except Exception:
+                except (OSError, ValueError, KeyError, IndexError, TypeError, RuntimeError):
                     return idx, None, 0
 
             with concurrent.futures.ThreadPoolExecutor(max_workers=12) as ex:

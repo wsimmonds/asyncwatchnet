@@ -28,6 +28,87 @@ def chapman_cache_path(cache_dir: str) -> str:
     return os.path.join(cache_dir, CHAPMAN_CACHE_FILENAME)
 
 
+def _parse_chapman_zip_record(
+    zf: zipfile.ZipFile,
+    h_nm: str,
+    mat_nm: str,
+    keep_idx: list[int],
+) -> Tuple[np.ndarray, np.ndarray, float, int, str, str] | None:
+    hdr_text = zf.read(h_nm).decode("utf-8", errors="ignore")
+    lines = [ln.strip() for ln in hdr_text.splitlines() if ln.strip()]
+    h0 = lines[0].split()
+    n_leads, fs_in, n_samp = int(h0[1]), float(h0[2]), int(h0[3])
+    if n_leads < 12 or n_samp < 5000:
+        return None
+
+    gains = np.ones(12, dtype=np.float32) * 1000.0
+    bases = np.zeros(12, dtype=np.float32)
+    for c in range(12):
+        parts = lines[1 + c].split()
+        gb = parts[2].split("/")[0]
+        m = re.match(r"([0-9.eE+-]+)(?:\(([0-9.eE+-]+)\))?", gb)
+        if m and m.group(1):
+            gains[c] = float(m.group(1))
+        if m and m.group(2):
+            bases[c] = float(m.group(2))
+
+    age_val = float("nan")
+    sex_val = -1
+    dx_str = ""
+    for ln in lines[13:]:
+        if ln.startswith("#Age:"):
+            tok = ln.split(":", 1)[1].strip()
+            if tok.isdigit():
+                age_val = float(tok)
+        elif ln.startswith("#Sex:"):
+            tok = ln.split(":", 1)[1].strip().lower()
+            sex_val = 1 if tok.startswith("f") else (0 if tok.startswith("m") else -1)
+        elif ln.startswith("#Dx:"):
+            dx_str = ln.split(":", 1)[1].strip()
+
+    raw_bytes = zf.read(mat_nm)
+    offset = len(raw_bytes) - 2 * n_samp * n_leads
+    if offset < 0:
+        return None
+    arr = np.frombuffer(raw_bytes, dtype="<i2", count=n_samp * n_leads, offset=offset).reshape(n_samp, n_leads)
+    mv = (arr[:5000, keep_idx].astype(np.float32) - bases[keep_idx]) / gains[keep_idx]
+    if not np.isfinite(mv).all():
+        mv = np.nan_to_num(mv, nan=0.0, posinf=0.0, neginf=0.0)
+    if abs(fs_in - 500.0) < 1.0:
+        s250 = 0.5 * (mv[0::2] + mv[1::2])
+    else:
+        fs_int = round(fs_in)
+        g = math.gcd(250, fs_int)
+        s250 = resample_poly(mv, 250 // g, fs_int // g, axis=0)
+    if len(s250) < max(3 * SEG_LEN, 4 * SEG_LEN_4LEAD):
+        return None
+
+    lead_i = s250[:, 0]
+    lead_iii = s250[:, 1]
+    wct_ra = (2.0 * lead_i + lead_iii) / 3.0
+    cr2 = s250[:, 2] + wct_ra
+    cr4 = s250[:, 3] + wct_ra
+
+    strip3 = np.stack([lead_i[:SEG_LEN], lead_iii[SEG_LEN : 2 * SEG_LEN], cr2[2 * SEG_LEN : 3 * SEG_LEN]], axis=0)
+    strip4 = np.stack(
+        [
+            lead_i[:SEG_LEN_4LEAD],
+            lead_iii[SEG_LEN_4LEAD : 2 * SEG_LEN_4LEAD],
+            cr2[2 * SEG_LEN_4LEAD : 3 * SEG_LEN_4LEAD],
+            cr4[3 * SEG_LEN_4LEAD : 4 * SEG_LEN_4LEAD],
+        ],
+        axis=0,
+    )
+    return (
+        strip3.astype(np.float16),
+        strip4.astype(np.float16),
+        age_val,
+        sex_val,
+        dx_str,
+        os.path.splitext(os.path.basename(h_nm))[0],
+    )
+
+
 def ensure_chapman_45k_dual_3l4l_250hz(cache_dir: str) -> Tuple[Dict[str, np.ndarray], pd.DataFrame]:
     """Ensure complete 45,152-record Chapman-Shaoxing-Ningbo dual 3-scan `[I, III, CR2]` + 4-scan `[I, III, CR2, CR4]` cache.
 
@@ -68,80 +149,18 @@ def ensure_chapman_45k_dual_3l4l_250hz(cache_dir: str) -> Tuple[Dict[str, np.nda
                     n_excluded += 1
                     continue
                 try:
-                    hdr_text = zf.read(h_nm).decode("utf-8", errors="ignore")
-                    lines = [ln.strip() for ln in hdr_text.splitlines() if ln.strip()]
-                    h0 = lines[0].split()
-                    n_leads, fs_in, n_samp = int(h0[1]), float(h0[2]), int(h0[3])
-                    if n_leads < 12 or n_samp < 5000:
+                    rec = _parse_chapman_zip_record(zf, h_nm, mat_nm, keep_idx)
+                    if rec is None:
                         n_excluded += 1
                         continue
-
-                    gains = np.ones(12, dtype=np.float32) * 1000.0
-                    bases = np.zeros(12, dtype=np.float32)
-                    for c in range(12):
-                        parts = lines[1 + c].split()
-                        gb = parts[2].split("/")[0]
-                        m = re.match(r"([0-9.eE+-]+)(?:\(([0-9.eE+-]+)\))?", gb)
-                        if m and m.group(1):
-                            gains[c] = float(m.group(1))
-                        if m and m.group(2):
-                            bases[c] = float(m.group(2))
-
-                    age_val = float("nan")
-                    sex_val = -1
-                    dx_str = ""
-                    for ln in lines[13:]:
-                        if ln.startswith("#Age:"):
-                            tok = ln.split(":", 1)[1].strip()
-                            if tok.isdigit():
-                                age_val = float(tok)
-                        elif ln.startswith("#Sex:"):
-                            tok = ln.split(":", 1)[1].strip().lower()
-                            sex_val = 1 if tok.startswith("f") else (0 if tok.startswith("m") else -1)
-                        elif ln.startswith("#Dx:"):
-                            dx_str = ln.split(":", 1)[1].strip()
-
-                    raw_bytes = zf.read(mat_nm)
-                    offset = len(raw_bytes) - 2 * n_samp * n_leads
-                    if offset < 0:
-                        n_excluded += 1
-                        continue
-                    arr = np.frombuffer(raw_bytes, dtype="<i2", count=n_samp * n_leads, offset=offset).reshape(n_samp, n_leads)
-                    mv = (arr[:5000, keep_idx].astype(np.float32) - bases[keep_idx]) / gains[keep_idx]
-                    if not np.isfinite(mv).all():
-                        mv = np.nan_to_num(mv, nan=0.0, posinf=0.0, neginf=0.0)
-                    if abs(fs_in - 500.0) < 1.0:
-                        s250 = 0.5 * (mv[0::2] + mv[1::2])
-                    else:
-                        g = math.gcd(250, int(round(fs_in)))
-                        s250 = resample_poly(mv, 250 // g, int(round(fs_in)) // g, axis=0)
-                    if len(s250) < max(3 * SEG_LEN, 4 * SEG_LEN_4LEAD):
-                        n_excluded += 1
-                        continue
-
-                    lead_i = s250[:, 0]
-                    lead_iii = s250[:, 1]
-                    wct_ra = (2.0 * lead_i + lead_iii) / 3.0
-                    cr2 = s250[:, 2] + wct_ra
-                    cr4 = s250[:, 3] + wct_ra
-
-                    strip3 = np.stack([lead_i[:SEG_LEN], lead_iii[SEG_LEN : 2 * SEG_LEN], cr2[2 * SEG_LEN : 3 * SEG_LEN]], axis=0)
-                    strip4 = np.stack(
-                        [
-                            lead_i[:SEG_LEN_4LEAD],
-                            lead_iii[SEG_LEN_4LEAD : 2 * SEG_LEN_4LEAD],
-                            cr2[2 * SEG_LEN_4LEAD : 3 * SEG_LEN_4LEAD],
-                            cr4[3 * SEG_LEN_4LEAD : 4 * SEG_LEN_4LEAD],
-                        ],
-                        axis=0,
-                    )
-                    x3_list.append(strip3.astype(np.float16))
-                    x4_list.append(strip4.astype(np.float16))
+                    s3, s4, age_val, sex_val, dx_str, rid = rec
+                    x3_list.append(s3)
+                    x4_list.append(s4)
                     age_list.append(age_val)
                     sex_list.append(sex_val)
                     dx_list.append(dx_str)
-                    rec_ids.append(os.path.splitext(os.path.basename(h_nm))[0])
-                except Exception:
+                    rec_ids.append(rid)
+                except (OSError, ValueError, KeyError, IndexError, TypeError, zipfile.BadZipFile):
                     n_excluded += 1
                 finally:
                     if (idx_h + 1) % 256 == 0 or (idx_h + 1) == len(hea_names):

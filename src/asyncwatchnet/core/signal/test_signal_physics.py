@@ -129,7 +129,7 @@ class TestBeatWindowAndQTIntegrity:
         v4 = _synth_periodic_lead(SEG_LEN, hr_bpm=55.0, t_peak_ms=410.0, t_sigma_ms=40.0, t_amp_mv=0.45)
         x4 = _pack_bipolar_4lead(li, l3, v2, v4)
 
-        beats_10, lsqi, _ = extract_base_beats_and_features_gpu(x4, has_lead4=torch.tensor([1.0]))
+        beats_10, _lsqi, _ = extract_base_beats_and_features_gpu(x4, has_lead4=torch.tensor([1.0]))
         b_v2 = beats_10[0, 6].numpy()
         # Late T-wave apex at +410 ms (~anchor + 102) MUST be strictly interior (not on the last sample!)
         late_t_region = b_v2[BEAT_ANCHOR + 85 : BEAT_ANCHOR + 125]  # +340..+500 ms

@@ -479,7 +479,7 @@ def compute_lrs_and_predictive_values(
         ppv_p = 100.0 * odds_pos / (1.0 + odds_pos) if math.isfinite(odds_pos) else 100.0
         post_q = 100.0 * odds_q / (1.0 + odds_q)
         npv_n = 100.0 * (1.0 / (1.0 + odds_neg))
-        bayes_std[f"prevalence_{int(round(prev * 100))}pct"] = {
+        bayes_std[f"prevalence_{round(prev * 100)}pct"] = {
             "pre_test_prevalence_pct": round(100.0 * float(prev), 2),
             "ppv_t_plus_pct": round(ppv_p, 2),
             "post_test_prob_t_q_pct": round(post_q, 2),
@@ -812,7 +812,7 @@ def compute_decision_curve_and_workload(
             t_q_non = n_non * ind_n
             t_minus_fn = n_mi * fnr_p
             t_minus_tn = n_non * tn_n
-            per_prev[f"prevalence_{int(round(pr * 100))}pct"] = {
+            per_prev[f"prevalence_{round(pr * 100)}pct"] = {
                 "true_mi_per_1000": round(n_mi, 1),
                 "urgent_t_plus_total": round(t_plus_tp + t_plus_fp, 1),
                 "urgent_t_plus_true_mi": round(t_plus_tp, 1),

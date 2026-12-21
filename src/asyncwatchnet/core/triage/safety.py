@@ -269,6 +269,28 @@ def apply_logit_combiner(
     return _sigmoid_np(out_lg).astype(np.float32)
 
 
+def _head_combiner_bounds(head_idx: int, n_h: int) -> list[Tuple[float, float]]:
+    """Clinical safety bounds: uncorroborated scar and acute pericarditis never damp Head 0 or Head 1."""
+    bounds: list[Tuple[float, float]] = [(-0.4, 1.5)] * n_h + [(-4.0, 4.0)]
+    bounds[head_idx] = (0.5, 1.6)
+    if head_idx == 0:
+        bounds[1] = (-0.1, 0.8)
+        bounds[2] = (0.0, 0.0)
+        bounds[3] = (-0.5, 0.0)
+        bounds[4] = (-1.0, 0.0)  # ONLY BER may damp Head 0
+        bounds[5] = (0.0, 0.0)   # Pericarditis strictly non-inhibitory!
+        if n_h >= 7:
+            bounds[6] = (-0.5, 0.0)  # LVH strain mimic may damp false Head-0 STE independently of CD
+    elif head_idx == 1:
+        bounds[0] = (0.0, 0.8)
+        bounds[2] = (0.0, 0.0)
+        bounds[4] = (-0.8, 0.0)
+        bounds[5] = (0.0, 0.0)
+        if n_h >= 7:
+            bounds[6] = (-0.4, 0.4)
+    return bounds
+
+
 def fit_multihead_logit_combiner_on_dev_select(
     raw_logits_dev_select: np.ndarray,
     y_dev_select: np.ndarray,
@@ -332,26 +354,7 @@ def fit_multihead_logit_combiner_on_dev_select(
             gb = float(np.sum(err)) + 0.02 * c_reg * b
             return float(bce + reg), np.concatenate([gw, [gb]])
 
-        # Clinical safety bounds:
-        #   - w_head0[2] = (0.0, 0.0) -> uncorroborated old scar NEVER damps single-snapshot Head 0
-        #   - w_head0[5] = (0.0, 0.0) -> acute pericarditis NEVER damps Head 0 or Head 1
-        bounds = [(-0.4, 1.5)] * n_h + [(-4.0, 4.0)]
-        bounds[head_idx] = (0.5, 1.6)
-        if head_idx == 0:
-            bounds[1] = (-0.1, 0.8)
-            bounds[2] = (0.0, 0.0)
-            bounds[3] = (-0.5, 0.0)
-            bounds[4] = (-1.0, 0.0)  # ONLY BER may damp Head 0
-            bounds[5] = (0.0, 0.0)   # Pericarditis strictly non-inhibitory!
-            if n_h >= 7:
-                bounds[6] = (-0.5, 0.0)  # LVH strain mimic may damp false Head-0 STE independently of CD
-        elif head_idx == 1:
-            bounds[0] = (0.0, 0.8)
-            bounds[2] = (0.0, 0.0)
-            bounds[4] = (-0.8, 0.0)
-            bounds[5] = (0.0, 0.0)
-            if n_h >= 7:
-                bounds[6] = (-0.4, 0.4)
+        bounds = _head_combiner_bounds(head_idx, n_h)
 
         x0 = np.concatenate([w_id, [0.0]])
         res = minimize(_loss_and_grad, x0, jac=True, method="L-BFGS-B", bounds=bounds)

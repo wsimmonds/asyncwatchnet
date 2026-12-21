@@ -577,7 +577,7 @@ def extract_statement_territories(stmt: str) -> Tuple[str, ...]:
     return tuple(k for k, pat in _TERR_PATTERNS.items() if pat.search(s))
 
 
-def classify_atomic_statement(stmt: str, strict: bool = True) -> Tuple[str, ...]:
+def classify_atomic_statement(stmt: str, strict: bool = True) -> Tuple[str, ...]:  # noqa: C901
     """Deterministically map one atomic MIMIC-IV-ECG cart statement to typed semantic tags.
 
     Under `strict=True`, raises `UnknownMimicStatementError` if the statement matches neither
@@ -745,7 +745,7 @@ def classify_atomic_statement(stmt: str, strict: bool = True) -> Tuple[str, ...]
     return (TAG_BENIGN_OTHER,)
 
 
-def parse_single_mimic_report(report_text: str, strict: bool = True) -> Dict[str, Any]:
+def parse_single_mimic_report(report_text: str, strict: bool = True) -> Dict[str, Any]:  # noqa: C901
     """Deterministically parse a complete `' | '`-joined MIMIC-IV-ECG report into 6-head `(y6, m6)`, quality, and territory."""
     parts = split_report_statements(report_text)
     if not parts:
@@ -810,7 +810,7 @@ def parse_single_mimic_report(report_text: str, strict: bool = True) -> Dict[str
                 cur.add(TAG_BENIGN_OTHER)
 
     # Collect acute territories strictly from acute/primary-STE statements (NOT from co-occurring old scar lines!)
-    for p, tset in zip(parts, stmt_tags):
+    for p, tset in zip(parts, stmt_tags, strict=True):
         if tset & {TAG_ACUTE_MI_BANNER, TAG_ACUTE_MI_DEFINITE, TAG_STE_BARE}:
             acute_terrs.update(extract_statement_territories(p))
 
@@ -1002,7 +1002,7 @@ def build_mimic_6head_labels_deterministic(
 ) -> Tuple[np.ndarray, np.ndarray, Dict[str, np.ndarray]]:
     """Fast deterministic 6-head (or 7-head with split CD/LVH) `(Y, M, aux)` builder cached by unique `report_text`.
 
-    Evaluates all 800,035 MIMIC-IV-ECG rows in ~1–2 seconds with 100% deterministic
+    Evaluates all 800,035 MIMIC-IV-ECG rows in ~1-2 seconds with 100% deterministic
     reproducibility and zero cross-stage drift across ingestion and training.
     """
     n = len(meta_df)
@@ -1023,10 +1023,7 @@ def build_mimic_6head_labels_deterministic(
     terr_post = np.zeros(n, dtype=bool)
     terr_ext = np.zeros(n, dtype=bool)
 
-    if "report_text" in meta_df.columns:
-        reports = meta_df["report_text"].fillna("").astype(str).tolist()
-    else:
-        reports = [""] * n
+    reports = meta_df["report_text"].fillna("").astype(str).tolist() if "report_text" in meta_df.columns else [""] * n
 
     cache: Dict[str, Dict[str, Any]] = {}
     for i, rep in enumerate(reports):
@@ -1096,7 +1093,7 @@ def _load_full_mimic_metadata_for_census(packed_dir: str) -> pd.DataFrame:
         if not parts:
             raise FileNotFoundError(
                 f"No metadata.parquet or fold_*_meta.parquet found in packed_dir='{packed_dir}'"
-            )
+            ) from None
         df = pd.concat(parts, axis=0, ignore_index=True)
 
     if "report_text" not in df.columns:
@@ -1140,7 +1137,7 @@ def extract_mimic_report_census(
     n_empty = 0
     total_stmt_occurrences = 0
 
-    for rep, sp, is_val in zip(reports, splits, valid_mask):
+    for rep, sp, is_val in zip(reports, splits, valid_mask, strict=True):
         if not is_val:
             continue
         sp_idx = split_to_idx.get(sp, 1)
@@ -1258,8 +1255,8 @@ def extract_mimic_report_census(
 def verify_combination_invariants(combo_tags: Sequence[str], parsed: Dict[str, Any]) -> List[str]:
     """Check strict clinical safety invariants on a single unique tag combination. Returns list of violations (empty=PASS)."""
     tset = set(combo_tags)
-    y0, y1, y2, y3, y4, y5 = parsed["y6"]
-    m0, m1, m2, m3, m4, m5 = parsed["m6"]
+    y0, y1, _y2, _y3, y4, y5 = parsed["y6"]
+    _m0, m1, _m2, _m3, _m4, _m5 = parsed["m6"]
     q_excl = parsed["quality_exclude"]
     errs: List[str] = []
 
@@ -1278,21 +1275,26 @@ def verify_combination_invariants(combo_tags: Sequence[str], parsed: Dict[str, A
             errs.append("PERICARDITIS must never be labeled Head 4 (BER) = 1")
 
     # Invariant 2: Clean definite Acute MI / STEMI banner (without pericarditis/BER/negation) MUST set Head 0 = 1 & Head 1 = 1
-    if ((TAG_ACUTE_MI_BANNER in tset) or (TAG_ACUTE_MI_DEFINITE in tset)) and not (
-        tset & {TAG_PERICARDITIS, TAG_BER_DEFINITE, TAG_BER_POSSIBLE, TAG_NEG_ACUTE}
+    if (
+        ((TAG_ACUTE_MI_BANNER in tset) or (TAG_ACUTE_MI_DEFINITE in tset))
+        and not (tset & {TAG_PERICARDITIS, TAG_BER_DEFINITE, TAG_BER_POSSIBLE, TAG_NEG_ACUTE})
+        and (y0 != 1.0 or y1 != 1.0)
     ):
-        if y0 != 1.0 or y1 != 1.0:
-            errs.append("Clean definite Acute MI/STEMI must set Head 0 = 1 and Head 1 = 1")
+        errs.append("Clean definite Acute MI/STEMI must set Head 0 = 1 and Head 1 = 1")
 
     # Invariant 3: Possibly-acute MI or equivocal STE MUST NEVER enter non-ischemic control mask
-    if tset & {TAG_ACUTE_MI_POSSIBLE, TAG_STE_EQUIVOCAL}:
-        if parsed["is_control"] or parsed["is_pure_normal"]:
-            errs.append("ACUTE_MI_POSSIBLE / STE_EQUIVOCAL must never enter is_control or is_pure_normal")
+    if (tset & {TAG_ACUTE_MI_POSSIBLE, TAG_STE_EQUIVOCAL}) and (parsed["is_control"] or parsed["is_pure_normal"]):
+        errs.append("ACUTE_MI_POSSIBLE / STE_EQUIVOCAL must never enter is_control or is_pure_normal")
 
     # Invariant 4: Co-occurring BER + definite ischemia MUST NOT be forced to Head 1 = 0, Mask 1 = 1 hard negative
-    if (tset & {TAG_BER_DEFINITE, TAG_BER_POSSIBLE}) and (TAG_ISCH_DEFINITE in tset) and (TAG_NEG_ISCH not in tset):
-        if y1 == 0.0 and m1 == 1.0:
-            errs.append("BER + ISCH_DEFINITE must not be forced to unmasked Head 1 hard negative")
+    if (
+        (tset & {TAG_BER_DEFINITE, TAG_BER_POSSIBLE})
+        and (TAG_ISCH_DEFINITE in tset)
+        and (TAG_NEG_ISCH not in tset)
+        and y1 == 0.0
+        and m1 == 1.0
+    ):
+        errs.append("BER + ISCH_DEFINITE must not be forced to unmasked Head 1 hard negative")
 
     # Invariant 5: Head 0 = 1 implies Head 1 = 1
     if y0 == 1.0 and y1 != 1.0:
@@ -1312,7 +1314,7 @@ def verify_combination_invariants(combo_tags: Sequence[str], parsed: Dict[str, A
     return errs
 
 
-def run_exhaustive_mimic_parser_audit(
+def run_exhaustive_mimic_parser_audit(  # noqa: C901
     atomic_json_path: str,
     unique_reports_path: str,
     out_dir: str,
@@ -1370,6 +1372,7 @@ def run_exhaustive_mimic_parser_audit(
         df_rep["n_train"].tolist(),
         df_rep["n_cal"].tolist(),
         df_rep["n_test"].tolist(),
+        strict=True,
     ):
         parsed = parse_single_mimic_report(rep_txt, strict=(len(unknown_stmts) == 0))
         key = parsed["audit_tags"]

@@ -30,15 +30,16 @@ def build_causal_highpass_conv_kernel(
     seg_len: int = SEG_LEN,
     cutoff_hz: float = 0.5,
     fs: int = FS,
-    device: torch.device = torch.device("cpu"),
+    device: torch.device | None = None,
 ) -> torch.Tensor:
     """Precompute exact LTI causal 2nd-order Butterworth high-pass `conv1d` kernel matching `scipy.signal.lfilter`."""
+    dev = device if device is not None else torch.device("cpu")
     b_hp, a_hp = butter(2, cutoff_hz / (0.5 * fs), btype="high")
     impulse = np.zeros(seg_len, dtype=np.float64)
     impulse[0] = 1.0
     h_imp = lfilter(b_hp, a_hp, impulse).astype(np.float32)
     h_rev = np.ascontiguousarray(h_imp[::-1])
-    return torch.from_numpy(h_rev).to(device=device, dtype=torch.float32).view(1, 1, seg_len)
+    return torch.from_numpy(h_rev).to(device=dev, dtype=torch.float32).view(1, 1, seg_len)
 
 
 def apply_causal_hpf_on_device(x3: torch.Tensor, h_rev_kernel: torch.Tensor) -> torch.Tensor:
@@ -94,7 +95,7 @@ def apply_complex_transfer_function(
         squeeze_b = True
     else:
         squeeze_b = False
-    n, c, t_len = x.shape
+    _n, _c, t_len = x.shape
     n_fft_ir = max(2 * (len(f_grid) - 1), 256)
     h_ir = np.fft.irfft(np.asarray(h_complex, dtype=np.complex128), n=n_fft_ir)
     # Keep causal half of impulse response for linear convolution (no circular wrap-around!)
@@ -113,10 +114,11 @@ def build_causal_iir_kernel_bank(
     seg_len: int,
     cutoffs_hz: Sequence[float] = WATCH_HPF_CUTOFFS_HZ,
     fs: int = FS,
-    device: torch.device = torch.device("cpu"),
+    device: torch.device | None = None,
 ) -> List[torch.Tensor]:
     """Build GPU bank of exact causal 2nd-order Butterworth IIR high-pass kernels spanning commercial smartwatch cutoffs."""
-    return [build_causal_highpass_conv_kernel(seg_len, float(fc), fs, device) for fc in cutoffs_hz]
+    dev = device if device is not None else torch.device("cpu")
+    return [build_causal_highpass_conv_kernel(seg_len, float(fc), fs, dev) for fc in cutoffs_hz]
 
 
 def harmonize_cross_afe_waveforms(
@@ -189,10 +191,7 @@ def apply_linear_phase_fir_gpu(x4: torch.Tensor, kernel_11k: torch.Tensor) -> to
     k_len = int(kernel_11k.shape[-1])
     pad = k_len // 2
     x_flat = x4.reshape(bsz * n_ch, 1, t_len)
-    if t_len > pad:
-        x_pad = F.pad(x_flat, (pad, pad), mode="reflect")
-    else:
-        x_pad = F.pad(x_flat, (pad, pad), mode="replicate")
+    x_pad = F.pad(x_flat, (pad, pad), mode="reflect") if t_len > pad else F.pad(x_flat, (pad, pad), mode="replicate")
     y_flat = F.conv1d(x_pad, kernel_11k.to(device=x4.device, dtype=x4.dtype))
     return y_flat.view(bsz, n_ch, t_len)
 

@@ -5,6 +5,9 @@ on:
     branches: ["main", "release/**"]
   pull_request:
     branches: ["main", "release/**"]
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,7 +18,8 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Checksums, SBOM, Weights & Tests)
+    name: Verify (Checksums, SBOM, Lint, Weights & Tests)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,11 +39,11 @@ jobs:
       - name: Run release verification (same as local `make verify`)
         run: make verify
 
+      - name: Run static analysis & complexity checks (same as local `make lint`)
+        run: make lint
+
       - name: Verify CLI command auto-discovery
         run: uv run --frozen asyncwatchnet --help
-
-      - name: Verify generated command reference is up to date
-        run: uv run --frozen python scripts/generate_commands_doc.py --check
 
   security:
     name: Security Scan (SAST & Dependency CVEs)
@@ -61,6 +65,7 @@ jobs:
 
   docker-verify:
     name: Docker Verification (Immutable Container Parity)
+    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

@@ -282,7 +282,7 @@ def slice_disjoint_klead_windows_np(bip_k_10s: np.ndarray, seg_len: int = SEG_LE
     out = np.empty((n, k, seg_len), dtype=np.float32)
     max_st = max(t_full - seg_len, 0)
     for c in range(k):
-        st = 0 if k == 1 else int(round(c * max_st / float(k - 1)))
+        st = 0 if k == 1 else round(c * max_st / float(k - 1))
         out[:, c, :] = bip_k_10s[:, c, st : st + seg_len]
     return out
 

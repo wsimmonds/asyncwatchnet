@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import http.client
 import os
@@ -51,10 +52,8 @@ class _KeepAlivePool:
                 raise RuntimeError(f"HTTP {resp.status} for {url}")
             return body
         except Exception:
-            try:
+            with contextlib.suppress(OSError, http.client.HTTPException):
                 conn.close()
-            except Exception:
-                pass
             conns.pop(host, None)
             raise
 
@@ -72,7 +71,7 @@ def _download_bytes(rel_path: str, base_urls: Tuple[str, ...], expected_len: int
                 if expected_len is None or len(data) == expected_len:
                     return data
                 last_err = RuntimeError(f"Unexpected length {len(data)} != {expected_len} for {url}")
-            except Exception as exc:
+            except (OSError, http.client.HTTPException, RuntimeError, ValueError) as exc:
                 last_err = exc
         time.sleep(0.25 * (2**attempt))
     raise RuntimeError(f"Failed to download {rel_path}: {last_err}")

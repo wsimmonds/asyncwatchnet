@@ -192,17 +192,17 @@ def _pack_ptbxl_lat3_parallel(
             x_lat3[idx] = (0.5 * (l3[0::2] + l3[1::2]).T).astype(np.float16)
             return len(buf)
 
-        with ProgressBar(total=n, desc=f"{desc} [S3 RAM stream]", unit="ECGs") as pbar:
-            with concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex:
-                futs = [ex.submit(_fetch_one, i) for i in range(n)]
-                done = 0
-                acc_bytes = 0
-                for fut in concurrent.futures.as_completed(futs):
-                    acc_bytes += fut.result()
-                    done += 1
-                    if done % 128 == 0 or done == n:
-                        pbar.update(done - pbar.count, n_bytes=acc_bytes)
-                        acc_bytes = 0
+        with (
+            ProgressBar(total=n, desc=f"{desc} [S3 RAM stream]", unit="ECGs") as pbar,
+            concurrent.futures.ThreadPoolExecutor(max_workers=32) as ex,
+        ):
+            futs = [ex.submit(_fetch_one, i) for i in range(n)]
+            acc_bytes = 0
+            for done, fut in enumerate(concurrent.futures.as_completed(futs), start=1):
+                acc_bytes += fut.result()
+                if done % 128 == 0 or done == n:
+                    pbar.update(done - pbar.count, n_bytes=acc_bytes)
+                    acc_bytes = 0
         return x_lat3
 
     raw_dir = _ensure_ptbxl_500hz_files(cache_dir, rel_paths, split_label=split_label)
@@ -213,13 +213,13 @@ def _pack_ptbxl_lat3_parallel(
         x_lat3[idx] = (0.5 * (l3[0::2] + l3[1::2]).T).astype(np.float16)
         return 1
 
-    with ProgressBar(total=n, desc=desc, unit="ECGs") as pbar:
-        with concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex:
-            done = 0
-            for _ in ex.map(_read_one, range(n), chunksize=16):
-                done += 1
-                if done % 128 == 0 or done == n:
-                    pbar.update(done - pbar.count)
+    with (
+        ProgressBar(total=n, desc=desc, unit="ECGs") as pbar,
+        concurrent.futures.ThreadPoolExecutor(max_workers=16) as ex,
+    ):
+        for done, _ in enumerate(ex.map(_read_one, range(n), chunksize=16), start=1):
+            if done % 128 == 0 or done == n:
+                pbar.update(done - pbar.count)
     return x_lat3
 
 

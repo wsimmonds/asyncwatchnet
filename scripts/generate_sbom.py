@@ -3,9 +3,12 @@
 
 from __future__ import annotations
 
+import argparse
+import copy
 import hashlib
 import json
 import os
+import sys
 import tomllib
 from datetime import datetime, timezone
 from typing import Any, Dict, List
@@ -65,15 +68,42 @@ def generate_cyclonedx_sbom(repo_root: str) -> Dict[str, Any]:
     }
 
 
-def main() -> None:
+def _strip_timestamp(sbom: Dict[str, Any]) -> Dict[str, Any]:
+    cleaned = copy.deepcopy(sbom)
+    meta = cleaned.get("metadata")
+    if isinstance(meta, dict):
+        meta.pop("timestamp", None)
+    return cleaned
+
+
+def main(argv: List[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate or verify sbom.cdx.json against pyproject.toml and uv.lock.")
+    parser.add_argument("--check", action="store_true", help="Exit non-zero if sbom.cdx.json is stale.")
+    args = parser.parse_args(argv)
+
     repo_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     sbom = generate_cyclonedx_sbom(repo_root)
     out_path = os.path.join(repo_root, "sbom.cdx.json")
+
+    if args.check:
+        if not os.path.exists(out_path):
+            print(f"[FAIL] {out_path} does not exist. Run `make sbom`.", file=sys.stderr)
+            return 1
+        with open(out_path, "r", encoding="utf-8") as fh:
+            existing = json.load(fh)
+        if _strip_timestamp(existing) != _strip_timestamp(sbom):
+            print("[FAIL] sbom.cdx.json is out of date with pyproject.toml / uv.lock. Run `make sbom`.", file=sys.stderr)
+            return 1
+        ver = sbom["metadata"]["component"]["version"]
+        print(f"[OK] Verified CycloneDX {sbom.get('specVersion')} SBOM (v{ver}, {len(sbom['components'])} pinned packages match uv.lock)")
+        return 0
+
     with open(out_path, "w", encoding="utf-8") as fh:
         json.dump(sbom, fh, indent=2)
         fh.write("\n")
     print(f"[OK] Wrote CycloneDX 1.5 SBOM ({len(sbom['components'])} components) -> {out_path}")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

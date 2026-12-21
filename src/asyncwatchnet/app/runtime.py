@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import math
 import os
 import sys
@@ -17,7 +18,7 @@ import torch.nn as nn
 def format_duration(seconds: float) -> str:
     if not (seconds >= 0.0) or seconds > 359999:
         return "--:--"
-    s = int(round(seconds))
+    s = round(seconds)
     if s < 60:
         return f"{s:02d}s"
     m, sec = divmod(s, 60)
@@ -128,7 +129,7 @@ class ProgressBar:
                 rate_str += f" ({format_bytes(self.extra_bytes / elapsed)}/s)"
 
         bar_w = 18
-        filled = int(round(bar_w * pct_clamped / 100.0))
+        filled = round(bar_w * pct_clamped / 100.0)
         bar = "#" * filled + "-" * (bar_w - filled)
         tail = f" | {self.postfix}" if self.postfix else ""
         line = (
@@ -182,7 +183,7 @@ def _update_ema_model(ema_model: nn.Module, live_model: nn.Module, decay: float 
 
 def _set_optimizer_lr_scale(optimizer: torch.optim.Optimizer, base_lrs: List[float], scale: float) -> List[float]:
     cur_lrs: List[float] = []
-    for pg, base_lr in zip(optimizer.param_groups, base_lrs):
+    for pg, base_lr in zip(optimizer.param_groups, base_lrs, strict=True):
         new_lr = max(base_lr * scale, 1e-6)
         pg["lr"] = new_lr
         cur_lrs.append(new_lr)
@@ -210,10 +211,8 @@ def detect_and_configure_runtime(
         torch.backends.cuda.matmul.allow_tf32 = True
         torch.backends.cudnn.allow_tf32 = True
         torch.backends.cudnn.benchmark = True
-        try:
+        with contextlib.suppress(RuntimeError, AttributeError):
             torch.set_float32_matmul_precision("high")
-        except Exception:
-            pass
 
     if gpu_name_override is not None:
         gpu_name = gpu_name_override
@@ -300,7 +299,7 @@ def _build_balanced_epoch_indices(
 
     must_h4 = mimic_head4_idx
     rem = max(epoch_budget - len(ptb_idx) - len(must_h4), 1000)
-    n_pos_take = min(len(mimic_pos_idx), int(round(0.42 * rem)))
+    n_pos_take = min(len(mimic_pos_idx), round(0.42 * rem))
     n_neg_take = min(len(mimic_other_neg_idx), rem - n_pos_take)
     sel_pos = rng.choice(mimic_pos_idx, size=n_pos_take, replace=False) if n_pos_take < len(mimic_pos_idx) else mimic_pos_idx
     sel_neg = (

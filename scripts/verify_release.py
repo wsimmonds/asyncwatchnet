@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import subprocess
 import sys
@@ -34,11 +33,10 @@ def main() -> int:
             checked += 1
     print(f"[OK] Verified {checked}/{checked} SHA-256 checksums (weights + JSON artifacts)")
 
-    # 2. Verify CycloneDX SBOM
-    with open(os.path.join(root, "sbom.cdx.json"), "r", encoding="utf-8") as fh:
-        sbom = json.load(fh)
-    assert sbom.get("bomFormat") == "CycloneDX" and len(sbom.get("components", [])) > 0
-    print(f"[OK] Verified CycloneDX {sbom.get('specVersion')} SBOM ({len(sbom['components'])} pinned packages)")
+    # 2. Verify CycloneDX SBOM freshness against pyproject.toml and uv.lock
+    rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "generate_sbom.py"), "--check"])
+    if rc != 0:
+        return rc
 
     # 3. Verify artifact checkpoint SHAs, published doc numbers, and commands.md
     rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "verify_docs.py")])

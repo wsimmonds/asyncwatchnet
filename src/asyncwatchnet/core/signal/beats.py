@@ -104,7 +104,7 @@ def extract_shift_invariant_biophysical_features(
     xs = torch.sort(xf, dim=-1).values
 
     def _q(frac: float) -> torch.Tensor:
-        idx = min(max(int(round(frac * (t_len - 1))), 0), t_len - 1)
+        idx = min(max(round(frac * (t_len - 1)), 0), t_len - 1)
         return xs[:, :, idx]
 
     p02, p15, p50, p80, p85, p92, p98 = _q(0.02), _q(0.15), _q(0.50), _q(0.80), _q(0.85), _q(0.92), _q(0.98)
@@ -290,7 +290,7 @@ def compute_adaptive_isoelectric_baseline_gpu(
       - `pr_minus_tp`:  `(N, K)` explicit `PR - TP` Spodick pericarditis feature
       - `used_tp_mask`: `(N, K)` float in `{0.0, 1.0}` indicating TP-plateau fallback activation
     """
-    n_tot, k_max, beat_len = beats_raw.shape
+    _n_tot, _k_max, beat_len = beats_raw.shape
     # Candidate 1: Strictly pre-QRS PR segment `[Q_on - 10 : Q_on - 2]` (-40 ms .. -8 ms)
     pr_seg = beats_raw[:, :, anchor - 10 : anchor - 2]  # (N, K, 8)
     pr_mean = pr_seg.mean(dim=-1)
@@ -365,7 +365,7 @@ def extract_base_beats_and_features_gpu(
     en = F.avg_pool1d(F.pad((cdiff * cdiff).unsqueeze(1), (5, 5), mode="replicate"), kernel_size=11, stride=1).squeeze(1)
 
     en_sorted = torch.sort(en, dim=-1).values
-    q96 = en_sorted[:, int(round(0.96 * max(t_len - 1, 1)))].unsqueeze(-1)
+    q96 = en_sorted[:, round(0.96 * max(t_len - 1, 1))].unsqueeze(-1)
     thr = torch.clamp(0.24 * q96, min=1e-5)
 
     t_idx = torch.arange(t_len, device=x4.device, dtype=torch.float32).unsqueeze(0)

@@ -8,6 +8,8 @@ from typing import Dict, Tuple
 import numpy as np
 import pandas as pd
 
+from ....ports.cohort import CohortSource
+from .ingest import load_mimic_fold, load_mimic_fold_lat3
 from .parser import build_mimic_6head_labels_deterministic, parse_single_mimic_report
 
 _MIMIC_BER_RE = re.compile(
@@ -205,7 +207,7 @@ def build_mimic_territory_masks(report_text: pd.Series, m_acute: np.ndarray) -> 
     post_m = np.zeros(n, dtype=bool)
     reps = report_text.fillna("").astype(str).tolist()
     cache: Dict[str, Tuple[str, ...]] = {}
-    for i, (rep, is_a) in enumerate(zip(reps, ac)):
+    for i, (rep, is_a) in enumerate(zip(reps, ac, strict=True)):
         if not is_a:
             continue
         ts = cache.get(rep)
@@ -232,10 +234,6 @@ def build_mimic_territory_masks(report_text: pd.Series, m_acute: np.ndarray) -> 
     masks["unspecified_territory"] = ac & (~any_t)
     return masks
 
-
-
-from ....ports.cohort import CohortSource
-from .ingest import load_mimic_fold, load_mimic_fold_lat3
 
 
 class MIMICCohortAdapter(CohortSource):

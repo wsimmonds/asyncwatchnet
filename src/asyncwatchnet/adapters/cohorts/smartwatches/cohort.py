@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import concurrent.futures
 import glob
+import itertools
 import math
 import os
 import re
@@ -36,10 +37,11 @@ def read_wfdb16_lead0_250hz(hea_path: str, target_fs: int = FS) -> Tuple[Optiona
         raw = raw[: n_samp * n_leads].reshape(n_samp, n_leads)
         sig = np.nan_to_num((raw[:, 0].astype(np.float64) - base) / gain, nan=0.0)
         if abs(fs_in - target_fs) > 1.0:
-            g = math.gcd(int(round(target_fs)), int(round(fs_in)))
-            sig = resample_poly(sig, int(round(target_fs)) // g, int(round(fs_in)) // g)
+            fs_int = round(fs_in)
+            g = math.gcd(target_fs, fs_int)
+            sig = resample_poly(sig, target_fs // g, fs_int // g)
         return sig - np.mean(sig), fs_in
-    except Exception:
+    except (OSError, ValueError, IndexError, TypeError):
         return None, 0.0
 
 
@@ -103,7 +105,7 @@ def estimate_smartwatch_transfer_functions(sw_root: str) -> Dict[str, dict]:
             f_all, h_all = np.concatenate(f_pts), np.concatenate(h_pts)
             edges = [0.45, 0.70, 1.05, 1.50, 2.20, 4.0, 8.0, 15.0, 25.0, 40.0, 60.0]
             fk, hk = [0.0], [0.0]
-            for b0, b1 in zip(edges[:-1], edges[1:]):
+            for b0, b1 in itertools.pairwise(edges):
                 bm = (f_all >= b0) & (f_all < b1)
                 if bm.any():
                     fk.append(float(np.median(f_all[bm])))
