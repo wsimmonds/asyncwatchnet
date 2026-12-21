@@ -162,7 +162,22 @@ jobs:
         with:
           dockerfile: Dockerfile
 
-      - name: Check Markdown links (lychee)
+  links:
+    name: Links
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Check internal Markdown links (offline)
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --include-fragments --verbose --no-progress README.md SECURITY.md docs/*.md
+          fail: true
+
+      - name: Check external Markdown links (non-blocking)
+        continue-on-error: true
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           args: --verbose --no-progress --accept 200,202,403,429 --max-retries 2 README.md SECURITY.md docs/*.md

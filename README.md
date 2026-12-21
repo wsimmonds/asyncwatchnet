@@ -6,6 +6,7 @@
 [![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wsimmonds/asyncwatchnet/badge)](https://scorecard.dev/viewer/?uri=github.com/wsimmonds/asyncwatchnet)
 [![Core Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/wsimmonds/asyncwatchnet/badges/core-coverage.json)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/wsimmonds/asyncwatchnet)](https://github.com/wsimmonds/asyncwatchnet/releases)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164134.svg)](https://doi.org/10.5281/zenodo.25164134)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
 [![License](https://img.shields.io/github/license/wsimmonds/asyncwatchnet)](LICENSE)
 

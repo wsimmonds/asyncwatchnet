@@ -4,7 +4,7 @@ message: "If you use this software, model checkpoints, or evaluation benchmarks 
 type: software
 authors:
   - family-names: Simmonds
-    given-names: William
+    given-names: William John
 repository-code: "https://github.com/wsimmonds/asyncwatchnet"
 url: "https://github.com/wsimmonds/asyncwatchnet"
 abstract: >-
@@ -20,3 +20,4 @@ keywords:
   - deep-learning
 license: Apache-2.0
 version: "0.1.1"
+doi: "10.5281/zenodo.25164134"
