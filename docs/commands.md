@@ -48,6 +48,7 @@ Training runs calibration automatically; you do not need `make recalibrate` afte
 | Basic | `make verify` | - | CPU (offline) | Verify SHA-256 checksums of shipped weights/JSONs, SBOM integrity, and all unit tests. |
 | Advanced | `make docker-verify` | - | Docker | Build the immutable Docker image and run `make verify` inside it. |
 | Advanced | `make test` | - | CPU (offline) | Run only the co-located pytest suite with verbose spec output (already included in `make verify`). |
+| Advanced | `make coverage` | - | CPU (offline) | Measure production line coverage (excluding tests), write Cobertura XML/JSON reports, and enforce a 90% floor on `core/`. |
 | Advanced | `make security` | - | CPU | Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan. |
 | Advanced | `make licenses` | - | CPU (offline) | List every installed dependency with its resolved license and Apache-2.0 compatibility status. |
 | Advanced | `make lint` | - | CPU (offline) | Run Ruff static analysis and McCabe complexity checks across `src/`, `scripts/`, and `notebooks/`. |
@@ -110,4 +111,4 @@ make train PROVIDER=gcp GPU=A100 SPOT=1
 | :--- | :---: | :--- |
 | `make pull-modal` | CPU (Modal) | Download completed checkpoints and evaluation JSON artifacts from your Modal Volume into `./artifacts`. |
 
-_Generated automatically from 11 registered CLI commands and 13 Make targets across 6 lifecycle stages._
+_Generated automatically from 11 registered CLI commands and 14 Make targets across 6 lifecycle stages._

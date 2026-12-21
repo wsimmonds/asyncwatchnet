@@ -68,7 +68,7 @@ SPLIT_CONFOUNDER_FLAG := $(if $(filter 1 true yes,$(SPLIT_CONFOUNDER_HEAD)),--sp
 INGEST_CAP_FLAG       := $(if $(strip $(INGEST_MAX_RECORDS)),--max-records "$(INGEST_MAX_RECORDS)",)
 INGEST_OVERWRITE_FLAG := $(if $(filter 1 true yes,$(INGEST_OVERWRITE)),--overwrite,)
 
-.PHONY: help build verify docker-verify sbom docs test test-native lint typecheck security licenses \
+.PHONY: help build verify docker-verify sbom docs test test-native coverage lint typecheck security licenses \
         ingest ingest-lateral ingest-census \
         train eval virtual-trial eval-supplement retrain-all \
         audit wearables \
@@ -80,6 +80,7 @@ help:
 	@echo ""
 	@echo "  Testing, Linting, Verification & Supply Chain:"
 	@echo "    make test            Run all co-located unit & invariant tests locally (requires uv)"
+	@echo "    make coverage        Measure production coverage (excl. tests) and enforce >=90% on core/"
 	@echo "    make lint            Run Ruff static analysis & complexity checks (src/, scripts/, notebooks/)"
 	@echo "    make typecheck       Run Astral ty static type checks across core/ and ports/"
 	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
@@ -254,6 +255,10 @@ test:
 	$(UV) run --frozen pytest -v
 
 test-native: test
+
+coverage:
+	$(UV) run --frozen pytest -q --cov=src/asyncwatchnet --cov-report=term-missing --cov-report=xml:coverage.xml --cov-report=json:coverage.json
+	$(UV) run --frozen coverage report --include="src/asyncwatchnet/core/*" --fail-under=90
 
 lint:
 	$(UV)x ruff==$(RUFF_VERSION) check src scripts notebooks

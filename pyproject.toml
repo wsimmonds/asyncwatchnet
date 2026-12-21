@@ -25,6 +25,7 @@ modal = [
 [dependency-groups]
 dev = [
     "pytest>=9.0.3,<10",
+    "pytest-cov>=7.0,<8",
 ]
 
 [project.scripts]
@@ -47,6 +48,17 @@ torch = [
 [tool.pytest.ini_options]
 testpaths = ["src/asyncwatchnet"]
 addopts = "--tb=short"
+
+[tool.coverage.run]
+source = ["src/asyncwatchnet"]
+omit = [
+    "**/test_*.py",
+    "**/_synth_ecg.py",
+]
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
 
 [tool.ruff]
 target-version = "py312"

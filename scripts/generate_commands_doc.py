@@ -43,6 +43,7 @@ MAKE_ONLY_COMMANDS: Tuple[MakeOnlyCommand, ...] = (
     MakeOnlyCommand("verify", "verify", CommandTier.BASIC, "CPU (offline)", "Verify SHA-256 checksums of shipped weights/JSONs, SBOM integrity, and all unit tests."),
     MakeOnlyCommand("docker-verify", "verify", CommandTier.ADVANCED, "Docker", "Build the immutable Docker image and run `make verify` inside it."),
     MakeOnlyCommand("test", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run only the co-located pytest suite with verbose spec output (already included in `make verify`)."),
+    MakeOnlyCommand("coverage", "verify", CommandTier.ADVANCED, "CPU (offline)", "Measure production line coverage (excluding tests), write Cobertura XML/JSON reports, and enforce a 90% floor on `core/`."),
     MakeOnlyCommand("security", "verify", CommandTier.ADVANCED, "CPU", "Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan."),
     MakeOnlyCommand("licenses", "verify", CommandTier.ADVANCED, "CPU (offline)", "List every installed dependency with its resolved license and Apache-2.0 compatibility status."),
     MakeOnlyCommand("lint", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run Ruff static analysis and McCabe complexity checks across `src/`, `scripts/`, and `notebooks/`."),

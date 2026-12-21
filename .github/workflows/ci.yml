@@ -39,6 +39,42 @@ jobs:
       - name: Run release verification (same as local `make verify`)
         run: make verify
 
+      - name: Run test coverage (90% core/ floor, same as local `make coverage`)
+        run: make coverage
+
+      - name: Publish coverage summary
+        run: |
+          uv run --frozen python -c '
+          import json, os
+          data = json.load(open("coverage.json", encoding="utf-8"))
+          total = data["totals"]
+          tot_stmts = total["num_statements"]
+          tot_cov = total["covered_lines"]
+          tot_pct = total["percent_covered"]
+          core_files = [v["summary"] for k, v in data["files"].items() if k.startswith("src/asyncwatchnet/core/")]
+          core_stmts = sum(s["num_statements"] for s in core_files)
+          core_cov = sum(s["covered_lines"] for s in core_files)
+          core_pct = (100.0 * core_cov / core_stmts) if core_stmts else 0.0
+          lines = [
+              "### Test Coverage (Production Code, Tests Excluded)",
+              "",
+              "| Scope | Statements | Covered | Coverage | Gate |",
+              "| :--- | ---: | ---: | ---: | :---: |",
+              f"| `core/` | {core_stmts:,} | {core_cov:,} | **{core_pct:.1f}%** | >= 90% |",
+              f"| Full package | {tot_stmts:,} | {tot_cov:,} | **{tot_pct:.1f}%** | Report only |",
+              "",
+          ]
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+              fh.write("\n".join(lines))
+          '
+
+      - name: Upload coverage report (Cobertura XML)
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: coverage-xml
+          path: coverage.xml
+          retention-days: 30
+
       - name: Run static analysis & complexity checks (same as local `make lint`)
         run: make lint
 

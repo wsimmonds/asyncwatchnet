@@ -3,7 +3,7 @@
   "specVersion": "1.5",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-21T15:41:00Z",
+    "timestamp": "2026-12-21T16:19:59Z",
     "component": {
       "type": "application",
       "name": "asyncwatchnet",
@@ -19,7 +19,7 @@
       "hashes": [
         {
           "alg": "SHA-256",
-          "content": "b17f4999bae1d271c97b4a6225a648d1754ac8182f6b245ecdd51ead1aed5d79"
+          "content": "7278f7a7dd5cefe6c553befbbc42ba9aaaf75fb8ccc144f55e0ee7937a6d6e62"
         }
       ]
     }
@@ -139,6 +139,19 @@
         {
           "alg": "SHA-256",
           "content": "08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/coverage@7.18.0",
+      "name": "coverage",
+      "version": "7.18.0",
+      "purl": "pkg:pypi/coverage@7.18.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "dd7258fab7dbc3bedcc94d6e9d4431408e390f080687b3463dbee3147715867f"
         }
       ]
     },
@@ -490,6 +503,19 @@
         {
           "alg": "SHA-256",
           "content": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "bom-ref": "pkg:pypi/pytest-cov@7.1.0",
+      "name": "pytest-cov",
+      "version": "7.1.0",
+      "purl": "pkg:pypi/pytest-cov@7.1.0",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2"
         }
       ]
     },
