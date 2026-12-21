@@ -1,7 +1,7 @@
 {
   "suite": "AsyncWatchNet-v4 (42 Hz FIR + RMS Slab-C + 150-D Biophysical+3D-VCG + Multi-Vendor DomainRand)",
   "checkpoint_filename": "asyncwatchnet_v4_3_clinical.pt",
-  "checkpoint_sha256": "874febb64c308f8eca5309f37f1e6865ff6dec576d17d2a8d99b52f3ec56965f",
+  "checkpoint_sha256": "1ad690908a290e5e286d24860bd8d7140b5bbf478dfc9752b43ce141d0b9fea7",
   "runtime_cfg": {
     "gpu_name": "NVIDIA B200",
     "gpu_tier": "B200/H200-Ultra",
@@ -23,41 +23,41 @@
     {
       "rng_seed": 431,
       "stopped_epoch": 28,
-      "best_epoch": 23,
-      "best_dev_select_dual_score": 0.9002
+      "best_epoch": 25,
+      "best_dev_select_dual_score": 0.9027
     },
     {
       "rng_seed": 432,
-      "stopped_epoch": 28,
-      "best_epoch": 24,
-      "best_dev_select_dual_score": 0.9022
+      "stopped_epoch": 26,
+      "best_epoch": 20,
+      "best_dev_select_dual_score": 0.8999
     }
   ],
   "slab_energy_audit": {
     "Slab_A_Trunk_256": {
-      "fused_pct": 19.4,
-      "h0_proj_pct": 42.8,
-      "h4_proj_pct": 43.7
+      "fused_pct": 20.8,
+      "h0_proj_pct": 45.3,
+      "h4_proj_pct": 44.8
     },
     "Slab_B_Recip_192": {
-      "fused_pct": 14.9,
-      "h0_proj_pct": 9.9,
-      "h4_proj_pct": 7.5
+      "fused_pct": 15.0,
+      "h0_proj_pct": 8.5,
+      "h4_proj_pct": 7.1
     },
     "Slab_C_BeatCNN_192": {
-      "fused_pct": 37.3,
-      "h0_proj_pct": 30.9,
-      "h4_proj_pct": 36.5
+      "fused_pct": 32.5,
+      "h0_proj_pct": 26.0,
+      "h4_proj_pct": 29.2
     },
     "Slab_D_PhysVCG_128": {
-      "fused_pct": 28.4,
-      "h0_proj_pct": 16.5,
-      "h4_proj_pct": 12.3
+      "fused_pct": 31.7,
+      "h0_proj_pct": 20.2,
+      "h4_proj_pct": 18.9
     }
   },
   "stage2_ste_vs_ber_deveval": {
-    "3L": 0.8649,
-    "4L": 0.8854
+    "3L": 0.8846,
+    "4L": 0.8845
   },
   "logit_combiner_4lead": {
     "fitted_partition": "DEV-SELECT (frozen prior to CONFORMAL-CAL)",
@@ -92,30 +92,30 @@
       "survival_brake_head": "head4_benign_early_repol_only"
     },
     "dev_select_before": {
-      "composite": 0.909,
-      "acute_ste": 0.9254,
-      "active_isch": 0.8907,
+      "composite": 0.908,
+      "acute_ste": 0.9228,
+      "active_isch": 0.891,
       "prior_scar": 0.9302,
       "conduction_mimic": 0.9833,
-      "benign_early_repol": 0.9507,
-      "acute_pericarditis": 0.9837,
-      "ste_vs_ber": 0.8159,
-      "ste_vs_pericarditis": 0.7035,
-      "ste_vs_scar": 0.8733,
-      "lvh_hypertrophy": 0.9403
+      "benign_early_repol": 0.9504,
+      "acute_pericarditis": 0.9845,
+      "ste_vs_ber": 0.8134,
+      "ste_vs_pericarditis": 0.6887,
+      "ste_vs_scar": 0.8724,
+      "lvh_hypertrophy": 0.9393
     },
     "dev_select_after": {
-      "composite": 0.909,
-      "acute_ste": 0.9254,
-      "active_isch": 0.8907,
+      "composite": 0.908,
+      "acute_ste": 0.9228,
+      "active_isch": 0.891,
       "prior_scar": 0.9302,
       "conduction_mimic": 0.9833,
-      "benign_early_repol": 0.9507,
-      "acute_pericarditis": 0.9837,
-      "ste_vs_ber": 0.8159,
-      "ste_vs_pericarditis": 0.7035,
-      "ste_vs_scar": 0.8733,
-      "lvh_hypertrophy": 0.9403
+      "benign_early_repol": 0.9504,
+      "acute_pericarditis": 0.9845,
+      "ste_vs_ber": 0.8134,
+      "ste_vs_pericarditis": 0.6887,
+      "ste_vs_scar": 0.8724,
+      "lvh_hypertrophy": 0.9393
     }
   },
   "logit_combiner_3lead": {
@@ -151,30 +151,30 @@
       "survival_brake_head": "head4_benign_early_repol_only"
     },
     "dev_select_before": {
-      "composite": 0.8939,
-      "acute_ste": 0.9057,
-      "active_isch": 0.8784,
-      "prior_scar": 0.9258,
+      "composite": 0.8966,
+      "acute_ste": 0.9088,
+      "active_isch": 0.8779,
+      "prior_scar": 0.9275,
       "conduction_mimic": 0.9826,
-      "benign_early_repol": 0.9391,
-      "acute_pericarditis": 0.9725,
-      "ste_vs_ber": 0.8004,
-      "ste_vs_pericarditis": 0.6831,
-      "ste_vs_scar": 0.8372,
-      "lvh_hypertrophy": 0.9253
+      "benign_early_repol": 0.9362,
+      "acute_pericarditis": 0.9763,
+      "ste_vs_ber": 0.8084,
+      "ste_vs_pericarditis": 0.6905,
+      "ste_vs_scar": 0.8496,
+      "lvh_hypertrophy": 0.9267
     },
     "dev_select_after": {
-      "composite": 0.8939,
-      "acute_ste": 0.9057,
-      "active_isch": 0.8784,
-      "prior_scar": 0.9258,
+      "composite": 0.8966,
+      "acute_ste": 0.9088,
+      "active_isch": 0.8779,
+      "prior_scar": 0.9275,
       "conduction_mimic": 0.9826,
-      "benign_early_repol": 0.9391,
-      "acute_pericarditis": 0.9725,
-      "ste_vs_ber": 0.8004,
-      "ste_vs_pericarditis": 0.6831,
-      "ste_vs_scar": 0.8372,
-      "lvh_hypertrophy": 0.9253
+      "benign_early_repol": 0.9362,
+      "acute_pericarditis": 0.9763,
+      "ste_vs_ber": 0.8084,
+      "ste_vs_pericarditis": 0.6905,
+      "ste_vs_scar": 0.8496,
+      "lvh_hypertrophy": 0.9267
     }
   },
   "stage2_diff_4lead": {
@@ -183,11 +183,11 @@
     "linear_isch": true,
     "fitted_partition": "DEV-SELECT (tail-focused STE vs. BER; frozen prior to CONFORMAL-CAL)",
     "triage_scope": "stage2_conditional_T_plus_veto_only_T_minus_untouched",
-    "w_ste": 0.66177,
-    "w_isch": 0.16719,
-    "gamma_ber": 0.33845,
+    "w_ste": 0.66476,
+    "w_isch": 0.16837,
+    "gamma_ber": 0.33642,
     "tau_ber": -3.0,
-    "bias": 1.27342,
+    "bias": 1.3582,
     "safety_invariants": {
       "t_minus_safe_clearance_untouched": true,
       "strictly_monotonic_t_plus_veto": true,
@@ -197,29 +197,29 @@
       "one_sided_ber_softplus_only": true
     },
     "dev_select_before": {
-      "ste_vs_all_auroc": 0.9269,
-      "ste_vs_ber_auroc": 0.8159
+      "ste_vs_all_auroc": 0.9243,
+      "ste_vs_ber_auroc": 0.8134
     },
     "dev_select_after": {
-      "ste_vs_all_auroc": 0.9269,
-      "ste_vs_ber_auroc": 0.9009,
-      "ste_vs_ber_cv_auroc": 0.8999
+      "ste_vs_all_auroc": 0.9243,
+      "ste_vs_ber_auroc": 0.9013,
+      "ste_vs_ber_cv_auroc": 0.9004
     },
     "c_reg": 0.35,
     "scar_diagnostic_only": {
       "triage_enabled": false,
       "w": [
-        0.51033,
-        0.18202,
-        -0.4003,
-        -0.00092,
-        0.17452,
-        0.07168,
-        0.03409
+        0.49666,
+        0.1912,
+        -0.3966,
+        -0.02351,
+        0.20166,
+        0.08066,
+        0.05287
       ],
-      "b": 2.35946,
-      "dev_select_before_auroc": 0.8733,
-      "dev_select_after_auroc": 0.9297
+      "b": 2.78143,
+      "dev_select_before_auroc": 0.8724,
+      "dev_select_after_auroc": 0.9316
     }
   },
   "stage2_diff_3lead": {
@@ -228,11 +228,11 @@
     "linear_isch": true,
     "fitted_partition": "DEV-SELECT (tail-focused STE vs. BER; frozen prior to CONFORMAL-CAL)",
     "triage_scope": "stage2_conditional_T_plus_veto_only_T_minus_untouched",
-    "w_ste": 0.65913,
-    "w_isch": 0.25855,
-    "gamma_ber": 0.2844,
-    "tau_ber": -1.5,
-    "bias": 1.34892,
+    "w_ste": 0.64489,
+    "w_isch": 0.20021,
+    "gamma_ber": 0.33143,
+    "tau_ber": -3.0,
+    "bias": 1.445,
     "safety_invariants": {
       "t_minus_safe_clearance_untouched": true,
       "strictly_monotonic_t_plus_veto": true,
@@ -242,37 +242,37 @@
       "one_sided_ber_softplus_only": true
     },
     "dev_select_before": {
-      "ste_vs_all_auroc": 0.9071,
-      "ste_vs_ber_auroc": 0.8004
+      "ste_vs_all_auroc": 0.9102,
+      "ste_vs_ber_auroc": 0.8084
     },
     "dev_select_after": {
-      "ste_vs_all_auroc": 0.9071,
-      "ste_vs_ber_auroc": 0.884,
-      "ste_vs_ber_cv_auroc": 0.883
+      "ste_vs_all_auroc": 0.9102,
+      "ste_vs_ber_auroc": 0.8987,
+      "ste_vs_ber_cv_auroc": 0.8979
     },
     "c_reg": 0.35,
     "scar_diagnostic_only": {
       "triage_enabled": false,
       "w": [
-        0.46675,
-        0.22908,
-        -0.43866,
-        -0.02071,
-        0.23018,
-        0.07257,
-        0.01442
+        0.4691,
+        0.20483,
+        -0.42341,
+        -0.00938,
+        0.21168,
+        0.08987,
+        0.03896
       ],
-      "b": 2.93065,
-      "dev_select_before_auroc": 0.8372,
-      "dev_select_after_auroc": 0.9179
+      "b": 2.82136,
+      "dev_select_before_auroc": 0.8496,
+      "dev_select_after_auroc": 0.9234
     }
   },
   "routing_policy_regime_a": {
     "regime": "Regime-A (DEV-SELECT-frozen routing prior to CONFORMAL-CAL)",
     "esc_lo_ste": 0.03,
     "esc_hi_ste": 0.45,
-    "esc_lo_isch": 0.0716,
-    "esc_hi_isch": 0.6786,
+    "esc_lo_isch": 0.0827,
+    "esc_hi_isch": 0.7238,
     "tau_ber_mimic": 0.15,
     "tau_scar_mimic": 0.2,
     "tau_peric_escalate": 0.25,
@@ -322,30 +322,30 @@
         "survival_brake_head": "head4_benign_early_repol_only"
       },
       "dev_select_before": {
-        "composite": 0.8939,
-        "acute_ste": 0.9057,
-        "active_isch": 0.8784,
-        "prior_scar": 0.9258,
+        "composite": 0.8966,
+        "acute_ste": 0.9088,
+        "active_isch": 0.8779,
+        "prior_scar": 0.9275,
         "conduction_mimic": 0.9826,
-        "benign_early_repol": 0.9391,
-        "acute_pericarditis": 0.9725,
-        "ste_vs_ber": 0.8004,
-        "ste_vs_pericarditis": 0.6831,
-        "ste_vs_scar": 0.8372,
-        "lvh_hypertrophy": 0.9253
+        "benign_early_repol": 0.9362,
+        "acute_pericarditis": 0.9763,
+        "ste_vs_ber": 0.8084,
+        "ste_vs_pericarditis": 0.6905,
+        "ste_vs_scar": 0.8496,
+        "lvh_hypertrophy": 0.9267
       },
       "dev_select_after": {
-        "composite": 0.8939,
-        "acute_ste": 0.9057,
-        "active_isch": 0.8784,
-        "prior_scar": 0.9258,
+        "composite": 0.8966,
+        "acute_ste": 0.9088,
+        "active_isch": 0.8779,
+        "prior_scar": 0.9275,
         "conduction_mimic": 0.9826,
-        "benign_early_repol": 0.9391,
-        "acute_pericarditis": 0.9725,
-        "ste_vs_ber": 0.8004,
-        "ste_vs_pericarditis": 0.6831,
-        "ste_vs_scar": 0.8372,
-        "lvh_hypertrophy": 0.9253
+        "benign_early_repol": 0.9362,
+        "acute_pericarditis": 0.9763,
+        "ste_vs_ber": 0.8084,
+        "ste_vs_pericarditis": 0.6905,
+        "ste_vs_scar": 0.8496,
+        "lvh_hypertrophy": 0.9267
       }
     },
     "stage2_diff": {
@@ -354,11 +354,11 @@
       "linear_isch": true,
       "fitted_partition": "DEV-SELECT (tail-focused STE vs. BER; frozen prior to CONFORMAL-CAL)",
       "triage_scope": "stage2_conditional_T_plus_veto_only_T_minus_untouched",
-      "w_ste": 0.65913,
-      "w_isch": 0.25855,
-      "gamma_ber": 0.2844,
-      "tau_ber": -1.5,
-      "bias": 1.34892,
+      "w_ste": 0.64489,
+      "w_isch": 0.20021,
+      "gamma_ber": 0.33143,
+      "tau_ber": -3.0,
+      "bias": 1.445,
       "safety_invariants": {
         "t_minus_safe_clearance_untouched": true,
         "strictly_monotonic_t_plus_veto": true,
@@ -368,39 +368,39 @@
         "one_sided_ber_softplus_only": true
       },
       "dev_select_before": {
-        "ste_vs_all_auroc": 0.9071,
-        "ste_vs_ber_auroc": 0.8004
+        "ste_vs_all_auroc": 0.9102,
+        "ste_vs_ber_auroc": 0.8084
       },
       "dev_select_after": {
-        "ste_vs_all_auroc": 0.9071,
-        "ste_vs_ber_auroc": 0.884,
-        "ste_vs_ber_cv_auroc": 0.883
+        "ste_vs_all_auroc": 0.9102,
+        "ste_vs_ber_auroc": 0.8987,
+        "ste_vs_ber_cv_auroc": 0.8979
       },
       "c_reg": 0.35,
       "scar_diagnostic_only": {
         "triage_enabled": false,
         "w": [
-          0.46675,
-          0.22908,
-          -0.43866,
-          -0.02071,
-          0.23018,
-          0.07257,
-          0.01442
+          0.4691,
+          0.20483,
+          -0.42341,
+          -0.00938,
+          0.21168,
+          0.08987,
+          0.03896
         ],
-        "b": 2.93065,
-        "dev_select_before_auroc": 0.8372,
-        "dev_select_after_auroc": 0.9179
+        "b": 2.82136,
+        "dev_select_before_auroc": 0.8496,
+        "dev_select_after_auroc": 0.9234
       }
     },
     "head0_acute_ste": {
       "p_safe_2d": {
-        "0": 0.03185885399580002,
-        "1": 0.02080448903143406
+        "0": 0.025760559365153313,
+        "1": 0.01971912756562233
       },
       "p_alert_2d": {
-        "0": 0.3315524458885193,
-        "1": 0.19930799305438995
+        "0": 0.38932883739471436,
+        "1": 0.24077460169792175
       },
       "n_pos_bins": {
         "0": 78,
@@ -413,12 +413,12 @@
     },
     "head1_active_isch": {
       "p_safe_2d": {
-        "0": 0.11596071720123291,
-        "1": 0.07978201657533646
+        "0": 0.1127954050898552,
+        "1": 0.0844927504658699
       },
       "p_alert_2d": {
-        "0": 0.6562178134918213,
-        "1": 0.4698547124862671
+        "0": 0.6988435387611389,
+        "1": 0.5093982815742493
       },
       "n_pos_bins": {
         "0": 538,
@@ -431,12 +431,12 @@
     },
     "head2_prior_scar": {
       "p_safe_2d": {
-        "0": 0.11436852812767029,
-        "1": 0.1550784707069397
+        "0": 0.08210662752389908,
+        "1": 0.11596071720123291
       },
       "p_alert_2d": {
-        "0": 0.6164741516113281,
-        "1": 0.6160122752189636
+        "0": 0.5969032049179077,
+        "1": 0.5555558204650879
       },
       "n_pos_bins": {
         "0": 325,
@@ -450,11 +450,11 @@
     "head4_benign_early_repol": {
       "p_safe_2d": {
         "0": 0.005,
-        "1": 0.011331753805279732
+        "1": 0.012821214273571968
       },
       "p_alert_2d": {
-        "0": 0.16830943524837494,
-        "1": 0.17469169199466705
+        "0": 0.2018132209777832,
+        "1": 0.21076630055904388
       },
       "n_pos_bins": {
         "0": 28,
@@ -467,8 +467,8 @@
     },
     "head5_acute_pericarditis": {
       "p_safe_2d": {
-        "0": 0.005469274707138538,
-        "1": 0.005
+        "0": 0.01406362745910883,
+        "1": 0.007232763804495335
       },
       "p_alert_2d": {
         "0": 0.1,
@@ -485,12 +485,12 @@
     },
     "coronary_noisy_or": {
       "p_safe_2d": {
-        "0": 0.22635847510269014,
-        "1": 0.2217269922732209
+        "0": 0.21682349537058898,
+        "1": 0.20362063798180108
       },
       "p_alert_2d": {
-        "0": 0.8208252641215878,
-        "1": 0.8006416460362562
+        "0": 0.8262007092648496,
+        "1": 0.7872469134222477
       },
       "n_pos_bins": {
         "0": 778,
@@ -504,28 +504,28 @@
     "alpha_veto": 0.05,
     "n_veto_cal_pos_alert_bins": {
       "0": 6,
-      "1": 467
+      "1": 452
     },
     "unified_acute_triage": {
       "p_safe_isch_2d": {
-        "0": 0.11596071720123291,
-        "1": 0.07978201657533646
+        "0": 0.1127954050898552,
+        "1": 0.0844927504658699
       },
       "p_safe_ste_2d": {
-        "0": 0.03185885399580002,
-        "1": 0.02080448903143406
+        "0": 0.025760559365153313,
+        "1": 0.01971912756562233
       },
       "p_alert_ste_2d": {
-        "0": 0.6192410588264465,
-        "1": 0.502197265625
+        "0": 0.6619228720664978,
+        "1": 0.58486407995224
       },
       "p_alert_isch_2d": {
-        "0": 0.837619960308075,
-        "1": 0.8210440874099731
+        "0": 0.858244001865387,
+        "1": 0.8529354929924011
       },
       "p_veto_ste_diff_2d": {
-        "0": 0.7119936347007751,
-        "1": 0.7119936347007751
+        "0": 0.6991448998451233,
+        "1": 0.6991448998451233
       }
     }
   },
@@ -573,30 +573,30 @@
         "survival_brake_head": "head4_benign_early_repol_only"
       },
       "dev_select_before": {
-        "composite": 0.909,
-        "acute_ste": 0.9254,
-        "active_isch": 0.8907,
+        "composite": 0.908,
+        "acute_ste": 0.9228,
+        "active_isch": 0.891,
         "prior_scar": 0.9302,
         "conduction_mimic": 0.9833,
-        "benign_early_repol": 0.9507,
-        "acute_pericarditis": 0.9837,
-        "ste_vs_ber": 0.8159,
-        "ste_vs_pericarditis": 0.7035,
-        "ste_vs_scar": 0.8733,
-        "lvh_hypertrophy": 0.9403
+        "benign_early_repol": 0.9504,
+        "acute_pericarditis": 0.9845,
+        "ste_vs_ber": 0.8134,
+        "ste_vs_pericarditis": 0.6887,
+        "ste_vs_scar": 0.8724,
+        "lvh_hypertrophy": 0.9393
       },
       "dev_select_after": {
-        "composite": 0.909,
-        "acute_ste": 0.9254,
-        "active_isch": 0.8907,
+        "composite": 0.908,
+        "acute_ste": 0.9228,
+        "active_isch": 0.891,
         "prior_scar": 0.9302,
         "conduction_mimic": 0.9833,
-        "benign_early_repol": 0.9507,
-        "acute_pericarditis": 0.9837,
-        "ste_vs_ber": 0.8159,
-        "ste_vs_pericarditis": 0.7035,
-        "ste_vs_scar": 0.8733,
-        "lvh_hypertrophy": 0.9403
+        "benign_early_repol": 0.9504,
+        "acute_pericarditis": 0.9845,
+        "ste_vs_ber": 0.8134,
+        "ste_vs_pericarditis": 0.6887,
+        "ste_vs_scar": 0.8724,
+        "lvh_hypertrophy": 0.9393
       }
     },
     "stage2_diff": {
@@ -605,11 +605,11 @@
       "linear_isch": true,
       "fitted_partition": "DEV-SELECT (tail-focused STE vs. BER; frozen prior to CONFORMAL-CAL)",
       "triage_scope": "stage2_conditional_T_plus_veto_only_T_minus_untouched",
-      "w_ste": 0.66177,
-      "w_isch": 0.16719,
-      "gamma_ber": 0.33845,
+      "w_ste": 0.66476,
+      "w_isch": 0.16837,
+      "gamma_ber": 0.33642,
       "tau_ber": -3.0,
-      "bias": 1.27342,
+      "bias": 1.3582,
       "safety_invariants": {
         "t_minus_safe_clearance_untouched": true,
         "strictly_monotonic_t_plus_veto": true,
@@ -619,39 +619,39 @@
         "one_sided_ber_softplus_only": true
       },
       "dev_select_before": {
-        "ste_vs_all_auroc": 0.9269,
-        "ste_vs_ber_auroc": 0.8159
+        "ste_vs_all_auroc": 0.9243,
+        "ste_vs_ber_auroc": 0.8134
       },
       "dev_select_after": {
-        "ste_vs_all_auroc": 0.9269,
-        "ste_vs_ber_auroc": 0.9009,
-        "ste_vs_ber_cv_auroc": 0.8999
+        "ste_vs_all_auroc": 0.9243,
+        "ste_vs_ber_auroc": 0.9013,
+        "ste_vs_ber_cv_auroc": 0.9004
       },
       "c_reg": 0.35,
       "scar_diagnostic_only": {
         "triage_enabled": false,
         "w": [
-          0.51033,
-          0.18202,
-          -0.4003,
-          -0.00092,
-          0.17452,
-          0.07168,
-          0.03409
+          0.49666,
+          0.1912,
+          -0.3966,
+          -0.02351,
+          0.20166,
+          0.08066,
+          0.05287
         ],
-        "b": 2.35946,
-        "dev_select_before_auroc": 0.8733,
-        "dev_select_after_auroc": 0.9297
+        "b": 2.78143,
+        "dev_select_before_auroc": 0.8724,
+        "dev_select_after_auroc": 0.9316
       }
     },
     "head0_acute_ste": {
       "p_safe_2d": {
-        "0": 0.016277460381388664,
-        "1": 0.026759283617138863
+        "0": 0.015072627924382687,
+        "1": 0.02262919954955578
       },
       "p_alert_2d": {
-        "0": 0.3942009508609772,
-        "1": 0.255158007144928
+        "0": 0.4099292755126953,
+        "1": 0.23475733399391174
       },
       "n_pos_bins": {
         "0": 52,
@@ -664,12 +664,12 @@
     },
     "head1_active_isch": {
       "p_safe_2d": {
-        "0": 0.0838903859257698,
-        "1": 0.10158944875001907
+        "0": 0.09401018172502518,
+        "1": 0.09138210117816925
       },
       "p_alert_2d": {
-        "0": 0.7178038358688354,
-        "1": 0.48651450872421265
+        "0": 0.6771538853645325,
+        "1": 0.4455295205116272
       },
       "n_pos_bins": {
         "0": 318,
@@ -682,12 +682,12 @@
     },
     "head2_prior_scar": {
       "p_safe_2d": {
-        "0": 0.03594832122325897,
-        "1": 0.11476477980613708
+        "0": 0.0541987307369709,
+        "1": 0.13341522216796875
       },
       "p_alert_2d": {
-        "0": 0.6053325533866882,
-        "1": 0.5165954828262329
+        "0": 0.6132365465164185,
+        "1": 0.5409238934516907
       },
       "n_pos_bins": {
         "0": 189,
@@ -700,12 +700,12 @@
     },
     "head4_benign_early_repol": {
       "p_safe_2d": {
-        "0": 0.005,
-        "1": 0.02595735713839531
+        "0": 0.007232763804495335,
+        "1": 0.01897803694009781
       },
       "p_alert_2d": {
-        "0": 0.2037075310945511,
-        "1": 0.21535074710845947
+        "0": 0.21733751893043518,
+        "1": 0.2030746340751648
       },
       "n_pos_bins": {
         "0": 15,
@@ -718,8 +718,8 @@
     },
     "head5_acute_pericarditis": {
       "p_safe_2d": {
-        "0": 0.005819959565997124,
-        "1": 0.0060035958886146545
+        "0": 0.005,
+        "1": 0.005
       },
       "p_alert_2d": {
         "0": 0.1,
@@ -736,12 +736,12 @@
     },
     "coronary_noisy_or": {
       "p_safe_2d": {
-        "0": 0.1523051548548282,
-        "1": 0.21464339628578244
+        "0": 0.15973158608939841,
+        "1": 0.21893278269155902
       },
       "p_alert_2d": {
-        "0": 0.8430394136790937,
-        "1": 0.7776962237206
+        "0": 0.8435349708253916,
+        "1": 0.778359110447107
       },
       "n_pos_bins": {
         "0": 460,
@@ -755,28 +755,28 @@
     "alpha_veto": 0.05,
     "n_veto_cal_pos_alert_bins": {
       "0": 13,
-      "1": 582
+      "1": 576
     },
     "unified_acute_triage": {
       "p_safe_isch_2d": {
-        "0": 0.0838903859257698,
-        "1": 0.10158944875001907
+        "0": 0.09401018172502518,
+        "1": 0.09138210117816925
       },
       "p_safe_ste_2d": {
-        "0": 0.016277460381388664,
-        "1": 0.026759283617138863
+        "0": 0.015072627924382687,
+        "1": 0.02262919954955578
       },
       "p_alert_ste_2d": {
-        "0": 0.6099889278411865,
-        "1": 0.5258558392524719
+        "0": 0.5954925417900085,
+        "1": 0.4970703423023224
       },
       "p_alert_isch_2d": {
-        "0": 0.8918110728263855,
-        "1": 0.8316905498504639
+        "0": 0.8652240633964539,
+        "1": 0.8074606657028198
       },
       "p_veto_ste_diff_2d": {
-        "0": 0.5943807363510132,
-        "1": 0.5943807363510132
+        "0": 0.5974178314208984,
+        "1": 0.5959485173225403
       }
     }
   },
@@ -788,7 +788,7 @@
     "alpha_union_isch": 0.015,
     "min_lead_sqi_floor": 0.55,
     "strip_sqi_floor": 0.8,
-    "n_calibrated_encounters": 52682,
+    "n_calibrated_encounters": 51690,
     "confidence_masked": true,
     "post_selection_valid": true,
     "logit_combiner": {
@@ -824,30 +824,30 @@
         "survival_brake_head": "head4_benign_early_repol_only"
       },
       "dev_select_before": {
-        "composite": 0.909,
-        "acute_ste": 0.9254,
-        "active_isch": 0.8907,
+        "composite": 0.908,
+        "acute_ste": 0.9228,
+        "active_isch": 0.891,
         "prior_scar": 0.9302,
         "conduction_mimic": 0.9833,
-        "benign_early_repol": 0.9507,
-        "acute_pericarditis": 0.9837,
-        "ste_vs_ber": 0.8159,
-        "ste_vs_pericarditis": 0.7035,
-        "ste_vs_scar": 0.8733,
-        "lvh_hypertrophy": 0.9403
+        "benign_early_repol": 0.9504,
+        "acute_pericarditis": 0.9845,
+        "ste_vs_ber": 0.8134,
+        "ste_vs_pericarditis": 0.6887,
+        "ste_vs_scar": 0.8724,
+        "lvh_hypertrophy": 0.9393
       },
       "dev_select_after": {
-        "composite": 0.909,
-        "acute_ste": 0.9254,
-        "active_isch": 0.8907,
+        "composite": 0.908,
+        "acute_ste": 0.9228,
+        "active_isch": 0.891,
         "prior_scar": 0.9302,
         "conduction_mimic": 0.9833,
-        "benign_early_repol": 0.9507,
-        "acute_pericarditis": 0.9837,
-        "ste_vs_ber": 0.8159,
-        "ste_vs_pericarditis": 0.7035,
-        "ste_vs_scar": 0.8733,
-        "lvh_hypertrophy": 0.9403
+        "benign_early_repol": 0.9504,
+        "acute_pericarditis": 0.9845,
+        "ste_vs_ber": 0.8134,
+        "ste_vs_pericarditis": 0.6887,
+        "ste_vs_scar": 0.8724,
+        "lvh_hypertrophy": 0.9393
       }
     },
     "stage2_diff": {
@@ -856,11 +856,11 @@
       "linear_isch": true,
       "fitted_partition": "DEV-SELECT (tail-focused STE vs. BER; frozen prior to CONFORMAL-CAL)",
       "triage_scope": "stage2_conditional_T_plus_veto_only_T_minus_untouched",
-      "w_ste": 0.66177,
-      "w_isch": 0.16719,
-      "gamma_ber": 0.33845,
+      "w_ste": 0.66476,
+      "w_isch": 0.16837,
+      "gamma_ber": 0.33642,
       "tau_ber": -3.0,
-      "bias": 1.27342,
+      "bias": 1.3582,
       "safety_invariants": {
         "t_minus_safe_clearance_untouched": true,
         "strictly_monotonic_t_plus_veto": true,
@@ -870,107 +870,107 @@
         "one_sided_ber_softplus_only": true
       },
       "dev_select_before": {
-        "ste_vs_all_auroc": 0.9269,
-        "ste_vs_ber_auroc": 0.8159
+        "ste_vs_all_auroc": 0.9243,
+        "ste_vs_ber_auroc": 0.8134
       },
       "dev_select_after": {
-        "ste_vs_all_auroc": 0.9269,
-        "ste_vs_ber_auroc": 0.9009,
-        "ste_vs_ber_cv_auroc": 0.8999
+        "ste_vs_all_auroc": 0.9243,
+        "ste_vs_ber_auroc": 0.9013,
+        "ste_vs_ber_cv_auroc": 0.9004
       },
       "c_reg": 0.35,
       "scar_diagnostic_only": {
         "triage_enabled": false,
         "w": [
-          0.51033,
-          0.18202,
-          -0.4003,
-          -0.00092,
-          0.17452,
-          0.07168,
-          0.03409
+          0.49666,
+          0.1912,
+          -0.3966,
+          -0.02351,
+          0.20166,
+          0.08066,
+          0.05287
         ],
-        "b": 2.35946,
-        "dev_select_before_auroc": 0.8733,
-        "dev_select_after_auroc": 0.9297
+        "b": 2.78143,
+        "dev_select_before_auroc": 0.8724,
+        "dev_select_after_auroc": 0.9316
       }
     },
     "head0_acute_ste": {
       "p_safe_2d": {
-        "0": 0.043042849749326706,
-        "1": 0.0333368256688118
+        "0": 0.03488088771700859,
+        "1": 0.02931223064661026
       },
       "p_alert_2d": {
-        "0": 0.4293097257614136,
-        "1": 0.3555510938167572
+        "0": 0.4311051070690155,
+        "1": 0.32444941997528076
       },
       "n_pos_bins": {
-        "0": 36,
-        "1": 1282
+        "0": 33,
+        "1": 1272
       },
       "n_neg_bins": {
-        "0": 1273,
-        "1": 49446
+        "0": 1242,
+        "1": 48521
       }
     },
     "head1_active_isch": {
       "p_safe_2d": {
-        "0": 0.11436852812767029,
-        "1": 0.10521053522825241
+        "0": 0.09401018172502518,
+        "1": 0.0960254892706871
       },
       "p_alert_2d": {
-        "0": 0.7166154384613037,
-        "1": 0.6938879489898682
+        "0": 0.6771538853645325,
+        "1": 0.6540113687515259
       },
       "n_pos_bins": {
-        "0": 202,
-        "1": 7157
+        "0": 185,
+        "1": 6740
       },
       "n_neg_bins": {
-        "0": 674,
-        "1": 25694
+        "0": 672,
+        "1": 25874
       }
     },
     "head2_prior_scar": {
       "p_safe_2d": {
-        "0": 0.06853749603033066,
-        "1": 0.1705079972743988
+        "0": 0.1116279885172844,
+        "1": 0.19682620465755463
       },
       "p_alert_2d": {
-        "0": 0.6428810358047485,
-        "1": 0.6684475541114807
+        "0": 0.6579781174659729,
+        "1": 0.6800292730331421
       },
       "n_pos_bins": {
-        "0": 166,
-        "1": 8194
+        "0": 163,
+        "1": 8043
       },
       "n_neg_bins": {
-        "0": 934,
-        "1": 35082
+        "0": 916,
+        "1": 34572
       }
     },
     "head4_benign_early_repol": {
       "p_safe_2d": {
-        "0": 0.04922211170196533,
-        "1": 0.03676946461200714
+        "0": 0.027376487851142883,
+        "1": 0.024053553119301796
       },
       "p_alert_2d": {
-        "0": 0.21733751893043518,
-        "1": 0.28140559792518616
+        "0": 0.22270013391971588,
+        "1": 0.27747297286987305
       },
       "n_pos_bins": {
         "0": 10,
-        "1": 699
+        "1": 727
       },
       "n_neg_bins": {
-        "0": 1310,
-        "1": 50361
+        "0": 1276,
+        "1": 49379
       }
     },
     "head5_acute_pericarditis": {
       "p_safe_2d": {
-        "0": 0.008061991073191166,
-        "1": 0.010818448849022388
+        "0": 0.006589771714061499,
+        "1": 0.007460643537342548
       },
       "p_alert_2d": {
         "0": 0.1,
@@ -978,56 +978,56 @@
       },
       "n_pos_bins": {
         "0": 4,
-        "1": 261
+        "1": 263
       },
       "n_neg_bins": {
-        "0": 1321,
-        "1": 51092
+        "0": 1287,
+        "1": 50132
       }
     },
     "coronary_noisy_or": {
       "p_safe_2d": {
-        "0": 0.15429749839631757,
-        "1": 0.2529050766909462
+        "0": 0.1678662476965378,
+        "1": 0.2515180892789539
       },
       "p_alert_2d": {
-        "0": 0.8692388027078657,
-        "1": 0.8898614638795035
+        "0": 0.8632157835407597,
+        "1": 0.8827227523696699
       },
       "n_pos_bins": {
-        "0": 326,
-        "1": 13153
+        "0": 306,
+        "1": 12623
       },
       "n_neg_bins": {
         "0": 588,
-        "1": 21591
+        "1": 21859
       }
     },
     "alpha_veto": 0.05,
     "n_veto_cal_pos_alert_bins": {
       "0": 8,
-      "1": 402
+      "1": 423
     },
     "unified_acute_triage": {
       "p_safe_isch_2d": {
-        "0": 0.11436852812767029,
-        "1": 0.10521053522825241
+        "0": 0.09401018172502518,
+        "1": 0.0960254892706871
       },
       "p_safe_ste_2d": {
-        "0": 0.043042849749326706,
-        "1": 0.0333368256688118
+        "0": 0.03488088771700859,
+        "1": 0.02931223064661026
       },
       "p_alert_ste_2d": {
-        "0": 0.6206216216087341,
-        "1": 0.6242935061454773
+        "0": 0.6132365465164185,
+        "1": 0.5858121514320374
       },
       "p_alert_isch_2d": {
-        "0": 0.8807970881462097,
-        "1": 0.8991214036941528
+        "0": 0.8444089889526367,
+        "1": 0.8783142566680908
       },
       "p_veto_ste_diff_2d": {
-        "0": 0.6650209426879883,
-        "1": 0.6650209426879883
+        "0": 0.6602036356925964,
+        "1": 0.6602036356925964
       }
     }
   },
@@ -1035,9 +1035,9 @@
     {
       "Phenotype": "PTB-XL: Acute / Subacute MI (Unified)",
       "n_pos": 16,
-      "v3_3L_AUROC": 0.9708,
-      "v3_4L_AUROC": 0.974,
-      "Delta_4L_vs_3L": 0.0032,
+      "v3_3L_AUROC": 0.9687,
+      "v3_4L_AUROC": 0.9731,
+      "Delta_4L_vs_3L": 0.0044,
       "v3_3L_Coverage%": 100.0,
       "v3_4L_Coverage%": 100.0,
       "v3_3L_Alert%": 50.0,
@@ -1046,9 +1046,9 @@
     {
       "Phenotype": "PTB-XL: Acute / Subacute MI (Head 0 STE)",
       "n_pos": 16,
-      "v3_3L_AUROC": 0.9369,
-      "v3_4L_AUROC": 0.952,
-      "Delta_4L_vs_3L": 0.0151,
+      "v3_3L_AUROC": 0.9152,
+      "v3_4L_AUROC": 0.9406,
+      "Delta_4L_vs_3L": 0.0254,
       "v3_3L_Coverage%": 100.0,
       "v3_4L_Coverage%": 100.0,
       "v3_3L_Alert%": 50.0,
@@ -1057,20 +1057,20 @@
     {
       "Phenotype": "PTB-XL: Non-MI Ischemia (ISC*)",
       "n_pos": 69,
-      "v3_3L_AUROC": 0.9461,
-      "v3_4L_AUROC": 0.9506,
-      "Delta_4L_vs_3L": 0.0045,
-      "v3_3L_Coverage%": 97.1,
-      "v3_4L_Coverage%": 97.1,
-      "v3_3L_Alert%": 40.6,
-      "v3_4L_Alert%": 49.3
+      "v3_3L_AUROC": 0.9428,
+      "v3_4L_AUROC": 0.9484,
+      "Delta_4L_vs_3L": 0.0056,
+      "v3_3L_Coverage%": 94.2,
+      "v3_4L_Coverage%": 91.3,
+      "v3_3L_Alert%": 39.1,
+      "v3_4L_Alert%": 50.7
     },
     {
       "Phenotype": "PTB-XL: Acute MI vs Isolated Old Scar",
       "n_pos": 16,
-      "v3_3L_AUROC": 0.7765,
-      "v3_4L_AUROC": 0.8298,
-      "Delta_4L_vs_3L": 0.0533,
+      "v3_3L_AUROC": 0.7397,
+      "v3_4L_AUROC": 0.8074,
+      "Delta_4L_vs_3L": 0.0677,
       "v3_3L_Coverage%": 100.0,
       "v3_4L_Coverage%": 100.0,
       "v3_3L_Alert%": 50.0,
@@ -1079,128 +1079,128 @@
     {
       "Phenotype": "MIMIC F8: Acute MI / STEMI (Unified)",
       "n_pos": 467,
-      "v3_3L_AUROC": 0.9326,
-      "v3_4L_AUROC": 0.9424,
-      "Delta_4L_vs_3L": 0.0098,
-      "v3_3L_Coverage%": 96.8,
+      "v3_3L_AUROC": 0.9304,
+      "v3_4L_AUROC": 0.9411,
+      "Delta_4L_vs_3L": 0.0107,
+      "v3_3L_Coverage%": 97.2,
       "v3_4L_Coverage%": 97.9,
-      "v3_3L_Alert%": 38.8,
-      "v3_4L_Alert%": 49.7
+      "v3_3L_Alert%": 42.0,
+      "v3_4L_Alert%": 51.8
     },
     {
       "Phenotype": "MIMIC F8: Acute MI / STEMI (Head 0 STE)",
       "n_pos": 467,
-      "v3_3L_AUROC": 0.9353,
-      "v3_4L_AUROC": 0.9436,
-      "Delta_4L_vs_3L": 0.0083,
-      "v3_3L_Coverage%": 96.8,
+      "v3_3L_AUROC": 0.9343,
+      "v3_4L_AUROC": 0.9429,
+      "Delta_4L_vs_3L": 0.0086,
+      "v3_3L_Coverage%": 97.2,
       "v3_4L_Coverage%": 97.9,
-      "v3_3L_Alert%": 38.8,
-      "v3_4L_Alert%": 49.7
+      "v3_3L_Alert%": 42.0,
+      "v3_4L_Alert%": 51.8
     },
     {
       "Phenotype": "MIMIC F8: Acute MI / STEMI (0.5 Hz Causal HPF)",
       "n_pos": 467,
-      "v3_3L_AUROC": 0.9343,
-      "v3_4L_AUROC": 0.9458,
-      "Delta_4L_vs_3L": 0.0115,
-      "v3_3L_Coverage%": 97.0,
-      "v3_4L_Coverage%": 97.2,
-      "v3_3L_Alert%": 39.2,
-      "v3_4L_Alert%": 51.8
+      "v3_3L_AUROC": 0.9354,
+      "v3_4L_AUROC": 0.9456,
+      "Delta_4L_vs_3L": 0.0102,
+      "v3_3L_Coverage%": 98.1,
+      "v3_4L_Coverage%": 97.4,
+      "v3_3L_Alert%": 42.0,
+      "v3_4L_Alert%": 51.2
     },
     {
       "Phenotype": "MIMIC F8: STE vs Benign Early Repol (Raw H0)",
       "n_pos": 470,
-      "v3_3L_AUROC": 0.7929,
-      "v3_4L_AUROC": 0.796,
-      "Delta_4L_vs_3L": 0.0031,
-      "v3_3L_Coverage%": 96.6,
+      "v3_3L_AUROC": 0.7956,
+      "v3_4L_AUROC": 0.7937,
+      "Delta_4L_vs_3L": -0.0019,
+      "v3_3L_Coverage%": 97.0,
       "v3_4L_Coverage%": 97.7,
-      "v3_3L_Alert%": 38.7,
-      "v3_4L_Alert%": 49.6
+      "v3_3L_Alert%": 41.9,
+      "v3_4L_Alert%": 51.7
     },
     {
       "Phenotype": "MIMIC F8: Acute Pericarditis Detection (Head 5)",
       "n_pos": 67,
-      "v3_3L_AUROC": 0.9727,
-      "v3_4L_AUROC": 0.9819,
-      "Delta_4L_vs_3L": 0.0092,
-      "v3_3L_Coverage%": 97.0,
-      "v3_4L_Coverage%": 97.0,
-      "v3_3L_Alert%": 9.0,
-      "v3_4L_Alert%": 19.4
+      "v3_3L_AUROC": 0.977,
+      "v3_4L_AUROC": 0.9823,
+      "Delta_4L_vs_3L": 0.0053,
+      "v3_3L_Coverage%": 98.5,
+      "v3_4L_Coverage%": 98.5,
+      "v3_3L_Alert%": 10.4,
+      "v3_4L_Alert%": 14.9
     },
     {
       "Phenotype": "MIMIC F8: Active Non-STE Ischemia (Head 1)",
       "n_pos": 1737,
-      "v3_3L_AUROC": 0.9744,
-      "v3_4L_AUROC": 0.979,
-      "Delta_4L_vs_3L": 0.0046,
-      "v3_3L_Coverage%": 96.8,
+      "v3_3L_AUROC": 0.9746,
+      "v3_4L_AUROC": 0.9793,
+      "Delta_4L_vs_3L": 0.0047,
+      "v3_3L_Coverage%": 97.4,
       "v3_4L_Coverage%": 97.1,
-      "v3_3L_Alert%": 67.0,
-      "v3_4L_Alert%": 76.3
+      "v3_3L_Alert%": 66.1,
+      "v3_4L_Alert%": 75.8
     },
     {
       "Phenotype": "MIMIC F8: Isolated Old Prior Scar (Head 2)",
       "n_pos": 1914,
-      "v3_3L_AUROC": 0.9575,
-      "v3_4L_AUROC": 0.9607,
-      "Delta_4L_vs_3L": 0.0032,
-      "v3_3L_Coverage%": 76.3,
-      "v3_4L_Coverage%": 73.1,
-      "v3_3L_Alert%": 11.2,
+      "v3_3L_AUROC": 0.957,
+      "v3_4L_AUROC": 0.9608,
+      "Delta_4L_vs_3L": 0.0038,
+      "v3_3L_Coverage%": 76.1,
+      "v3_4L_Coverage%": 72.5,
+      "v3_3L_Alert%": 10.8,
       "v3_4L_Alert%": 13.7
     },
     {
       "Phenotype": "MIMIC F8: Acute MI vs Isolated Old Scar",
       "n_pos": 467,
-      "v3_3L_AUROC": 0.8452,
-      "v3_4L_AUROC": 0.8691,
-      "Delta_4L_vs_3L": 0.0239,
-      "v3_3L_Coverage%": 96.8,
+      "v3_3L_AUROC": 0.8506,
+      "v3_4L_AUROC": 0.8677,
+      "Delta_4L_vs_3L": 0.0171,
+      "v3_3L_Coverage%": 97.2,
       "v3_4L_Coverage%": 97.9,
-      "v3_3L_Alert%": 38.8,
-      "v3_4L_Alert%": 49.7
+      "v3_3L_Alert%": 42.0,
+      "v3_4L_Alert%": 51.8
     }
   ],
   "dev_eval_false_alarms": {
     "Pure Normal": {
       "n": 4865,
-      "v4_3L_fa_pct": 0.16,
-      "v4_4L_fa_pct": 0.31,
-      "v4_4L_safe_pct": 81.13
+      "v4_3L_fa_pct": 0.18,
+      "v4_4L_fa_pct": 0.35,
+      "v4_4L_safe_pct": 79.9
     },
     "Benign Early Repol": {
       "n": 232,
-      "v4_3L_fa_pct": 3.88,
+      "v4_3L_fa_pct": 4.31,
       "v4_4L_fa_pct": 5.17,
-      "v4_4L_safe_pct": 13.79
+      "v4_4L_safe_pct": 16.38
     },
     "Acute Pericarditis": {
       "n": 67,
-      "v4_3L_fa_pct": 7.46,
-      "v4_4L_fa_pct": 13.43,
-      "v4_4L_safe_pct": 2.99
+      "v4_3L_fa_pct": 5.97,
+      "v4_4L_fa_pct": 11.94,
+      "v4_4L_safe_pct": 1.49
     },
     "Isolated Old Scar": {
       "n": 1914,
-      "v4_3L_fa_pct": 11.18,
+      "v4_3L_fa_pct": 10.76,
       "v4_4L_fa_pct": 13.69,
-      "v4_4L_safe_pct": 26.91
+      "v4_4L_safe_pct": 27.48
     },
     "BBB/Paced (CD)": {
       "n": 2192,
       "v4_3L_fa_pct": 3.19,
-      "v4_4L_fa_pct": 4.52,
-      "v4_4L_safe_pct": 33.12
+      "v4_4L_fa_pct": 4.2,
+      "v4_4L_safe_pct": 31.2
     },
     "Isolated LVH": {
       "n": 241,
-      "v4_3L_fa_pct": 3.73,
-      "v4_4L_fa_pct": 4.98,
-      "v4_4L_safe_pct": 42.74
+      "v4_3L_fa_pct": 4.98,
+      "v4_4L_fa_pct": 4.56,
+      "v4_4L_safe_pct": 44.81
     }
   },
   "polarity_guard": {
@@ -1209,8 +1209,8 @@
     "auto_flip_forbidden": true,
     "target_specificity": 0.995,
     "thresholds": {
-      "lead_i_inverted": 0.58096,
-      "chest_anomaly": 0.89977
+      "lead_i_inverted": 0.58034,
+      "chest_anomaly": 0.89954
     },
     "n_train_clean": 55323,
     "n_cal_clean": 24829,
@@ -1218,7 +1218,7 @@
     "deveval_metrics": {
       "lead_i_inversion_auroc": 0.99927,
       "lead_i_inversion_sens_pct": 97.69,
-      "lead_i_false_warn_pct": 0.393,
+      "lead_i_false_warn_pct": 0.397,
       "chest_hand_swap_auroc": 0.97855,
       "chest_hand_swap_sens_pct": 66.9,
       "chest_inversion_auroc": 0.99394,
@@ -1226,13 +1226,13 @@
       "chest_false_warn_pct": 0.489,
       "acute_stemi_false_warn_pct": 1.439
     },
-    "elapsed_seconds": 3.48,
+    "elapsed_seconds": 7.1,
     "checkpoint_filename": "asyncwatchnet_polarity_guard.pt",
-    "checkpoint_sha256": "ed49fd7828a6044d380e6c35a0878e00b4bf32a3986d23c0eb0e1aa1d6aca6b7"
+    "checkpoint_sha256": "d0329f5bcda75875447743d3a08f4724b297bfbfd26efb3f1dfc01b20d0f7a60"
   },
   "mimic_labeler": "mimic_parser_deterministic_v1_3723_verified",
   "test_vault_status": "SEALED (PTB-XL Fold 10, US Georgia G12EC, MIMIC Fold 9, Chapman 45k untouched)",
   "svg_artifact": "asyncwatchnet_v4_3_3L_vs_4L_deveval.svg",
   "json_artifact": "asyncwatchnet_v4_3_deveval_report.json",
-  "elapsed_seconds": 3094.27
+  "elapsed_seconds": 3981.58
 }

@@ -1,63 +1,63 @@
 {
   "schema_version": "asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit_v1",
-  "elapsed_seconds": 9.61,
+  "elapsed_seconds": 16.08,
   "checkpoints": {
     "model": {
       "filename": "asyncwatchnet_v4_3_clinical.pt",
       "version": "4.3.0-deterministic-mimic-clean-7head",
-      "sha256_prefix": "874febb64c308f8e",
+      "sha256_prefix": "1ad690908a290e5e",
       "capture_mode": "best_sqi_2.5s_fb_5s"
     },
     "polarity_guard": {
       "filename": "asyncwatchnet_polarity_guard.pt",
-      "sha256_prefix": "ed49fd7828a6044d",
+      "sha256_prefix": "d0329f5bcda75875",
       "size_kb": 122.2,
       "thresholds": {
-        "lead_i_inverted": 0.58096,
-        "chest_anomaly": 0.89977
+        "lead_i_inverted": 0.58034,
+        "chest_anomaly": 0.89954
       }
     }
   },
   "sjlife_live_apple_watch_s7_n243": {
     "n_pairs": 243,
     "clin_safe_count": [
-      159,
+      150,
       243
     ],
-    "clin_safe_pct": 65.4,
+    "clin_safe_pct": 61.7,
     "clin_alert_count": [
-      4,
+      5,
       243
     ],
-    "clin_alert_pct": 1.6,
+    "clin_alert_pct": 2.1,
     "clin_alert_ci95": [
-      0.45,
-      4.16
+      0.67,
+      4.74
     ],
-    "apple_med_p0": 0.0196,
+    "apple_med_p0": 0.0195,
     "apple_safe_count": [
       129,
       243
     ],
     "apple_safe_pct": 53.1,
     "apple_alert_count": [
-      5,
+      6,
       243
     ],
-    "apple_alert_pct": 2.1,
+    "apple_alert_pct": 2.5,
     "apple_alert_ci95": [
-      0.67,
-      4.74
+      0.91,
+      5.3
     ],
-    "delta_l0_med": 0.496,
+    "delta_l0_med": 0.374,
     "zone_concordance_count": [
-      202,
+      207,
       243
     ],
-    "zone_concordance_pct": 83.1,
+    "zone_concordance_pct": 85.2,
     "zone_concordance_ci95": [
-      77.81,
-      87.61
+      80.08,
+      89.4
     ]
   },
   "wecgdb_real_ami_wearable": {
@@ -69,9 +69,9 @@
       "n_healthy": 51,
       "n_rbbb_ctrl": 4,
       "n_myocarditis": 4,
-      "stemi_uni_auroc": 0.8972,
-      "ami_vs_ctrl_auroc": 0.8703,
-      "ami_vs_hlth_auroc": 0.9446,
+      "stemi_uni_auroc": 0.8874,
+      "ami_vs_ctrl_auroc": 0.8681,
+      "ami_vs_hlth_auroc": 0.9439,
       "stemi_cov_count": [
         20,
         21
@@ -82,13 +82,13 @@
         99.88
       ],
       "stemi_ri_count": [
-        4,
+        5,
         21
       ],
-      "stemi_ri_pct": 19.0,
+      "stemi_ri_pct": 23.8,
       "stemi_ri_ci95": [
-        5.45,
-        41.91
+        8.22,
+        47.17
       ],
       "ctrl_tplus_spec_count": [
         60,
@@ -125,9 +125,9 @@
       "n_healthy": 44,
       "n_rbbb_ctrl": 1,
       "n_myocarditis": 2,
-      "stemi_uni_auroc": 0.8889,
-      "ami_vs_ctrl_auroc": 0.8476,
-      "ami_vs_hlth_auroc": 0.9061,
+      "stemi_uni_auroc": 0.8934,
+      "ami_vs_ctrl_auroc": 0.849,
+      "ami_vs_hlth_auroc": 0.9091,
       "stemi_cov_count": [
         8,
         9
@@ -181,9 +181,9 @@
       "n_healthy": 44,
       "n_rbbb_ctrl": 1,
       "n_myocarditis": 2,
-      "stemi_uni_auroc": 0.898,
-      "ami_vs_ctrl_auroc": 0.8381,
-      "ami_vs_hlth_auroc": 0.8833,
+      "stemi_uni_auroc": 0.8957,
+      "ami_vs_ctrl_auroc": 0.8286,
+      "ami_vs_hlth_auroc": 0.8727,
       "stemi_cov_count": [
         8,
         9
@@ -234,7 +234,7 @@
     "deveval_metrics": {
       "lead_i_inversion_auroc": 0.99927,
       "lead_i_inversion_sens_pct": 97.69,
-      "lead_i_false_warn_pct": 0.393,
+      "lead_i_false_warn_pct": 0.397,
       "chest_hand_swap_auroc": 0.97855,
       "chest_hand_swap_sens_pct": 66.9,
       "chest_inversion_auroc": 0.99394,

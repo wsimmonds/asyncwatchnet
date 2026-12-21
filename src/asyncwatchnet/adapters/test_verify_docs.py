@@ -53,8 +53,10 @@ def test_verify_docs_flags_stale_artifact_sha(tmp_path: Path) -> None:
 def test_verify_docs_flags_drifted_readme_number(tmp_path: Path) -> None:
     vd = _load_verify_docs()
     root = _stage_minimal_repo(tmp_path)
+    vt = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+    cur_auc = f"{vt['cohorts']['mimic_f9_boston']['variants']['clean_hospital']['monotonic_3to4l']['binary_exact']['auroc']['mean']:.3f}"
     readme = root / "README.md"
-    readme.write_text(readme.read_text(encoding="utf-8").replace("| 0.979 |", "| 0.999 |", 1), encoding="utf-8")
+    readme.write_text(readme.read_text(encoding="utf-8").replace(f"| {cur_auc} |", "| 0.999 |", 1), encoding="utf-8")
 
     errors, _ = vd.verify_all(root, check_commands_doc=False)
     assert any("README.md [mimic_f9_boston / clean_hospital] AUROC" in e for e in errors)
@@ -76,17 +78,23 @@ def test_promote_release_updates_docs_archives_old_jsons_and_passes_verify_docs(
     pr = _load_promote_release()
     root = _stage_minimal_repo(tmp_path)
 
+    vt = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+    cv = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_clinical_validation.json").read_text(encoding="utf-8"))
+    cur_vt_auc = f"{vt['cohorts']['mimic_f9_boston']['variants']['clean_hospital']['monotonic_3to4l']['binary_exact']['auroc']['mean']:.3f}"
+    ptb4 = cv["cohorts"]["ptbxl_f10"]["always_4l"]
+    cur_ptb_pair = f"{ptb4['acute_h0_auroc']:.3f} / {ptb4['acute_h1_auroc']:.3f}"
+
     # Deliberately drift README.md, docs/overview.md, and docs/cohorts.md so we prove update_published_docs repairs them
     (root / "README.md").write_text(
-        (root / "README.md").read_text(encoding="utf-8").replace("| 0.979 |", "| 0.111 |", 1),
+        (root / "README.md").read_text(encoding="utf-8").replace(f"| {cur_vt_auc} |", "| 0.111 |", 1),
         encoding="utf-8",
     )
     (root / "docs" / "overview.md").write_text(
-        (root / "docs" / "overview.md").read_text(encoding="utf-8").replace("| 0.979 |", "| 0.111 |", 1),
+        (root / "docs" / "overview.md").read_text(encoding="utf-8").replace(f"| {cur_vt_auc} |", "| 0.111 |", 1),
         encoding="utf-8",
     )
     (root / "docs" / "cohorts.md").write_text(
-        (root / "docs" / "cohorts.md").read_text(encoding="utf-8").replace("| 0.951 / 0.973 |", "| 0.111 / 0.222 |", 1),
+        (root / "docs" / "cohorts.md").read_text(encoding="utf-8").replace(f"| {cur_ptb_pair} |", "| 0.111 / 0.222 |", 1),
         encoding="utf-8",
     )
 

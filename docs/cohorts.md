@@ -19,13 +19,13 @@ AsyncWatchNet is evaluated strictly on held-out hospital ECG archives excluded f
 
 | Cohort | Evaluated ECGs | 4L Acute STE / Ischemia AUROC | Endpoint Flagged (`T+` or `T?`) | Urgent Alert Sens. (`T+`) | Control Spec. (`T+`) |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| PTB-XL Fold 10 (Germany) | 2,198 | 0.951 / 0.973 | 100.0% | 69.2% | 98.3% |
-| MIMIC-IV Fold 9 (Boston, 20k sample) | 20,000 | 0.914 / 0.917 | 96.5% | 44.7% | 98.2% |
-| Georgia G12EC (Atlanta, ST-Elevation) | 10,292 | 0.858 / 0.847 | 92.9% | 40.8% | 94.7% |
-| Georgia G12EC (Territorial Ischemia) | 10,292 | 0.704 / 0.936 | 96.0% | 64.0% | 94.7% |
-| Chapman–Shaoxing (China) | 45,150 | 0.923 / 0.933 | 99.2% | 57.7% | 94.1% |
+| PTB-XL Fold 10 (Germany) | 2,198 | 0.950 / 0.973 | 100.0% | 61.5% | 98.1% |
+| MIMIC-IV Fold 9 (Boston, 20k sample) | 20,000 | 0.912 / 0.916 | 95.8% | 46.2% | 98.2% |
+| Georgia G12EC (Atlanta, ST-Elevation) | 10,292 | 0.862 / 0.846 | 90.8% | 45.9% | 94.5% |
+| Georgia G12EC (Territorial Ischemia) | 10,292 | 0.705 / 0.938 | 95.9% | 64.4% | 94.5% |
+| Chapman–Shaoxing (China) | 45,150 | 0.921 / 0.936 | 99.2% | 58.5% | 94.2% |
 
-*Separate non-combined endpoints in `artifacts/asyncwatchnet_v4_3_clinical_validation.json` (`binary_multi_specificity_sweep`, monotonic `3→4`-lead AUROC): **MIMIC F9** Active Non-STE Ischemia (`H1`, `n=964`) vs. All Controls = `0.972` (Acute MI/STEMI `H0`, `n=1,380` = `0.912`, vs. Pure Normal = `0.970`); **PTB-XL F10** Any Acute Ischemia (`MI/ISC*`, `n=247`) vs. Pure Normal = `0.975` (vs. All Controls = `0.934`); **Georgia 10k** Territorial Non-STE Ischemia (`H1`, `n=1,568`) vs. Pure NSR = `0.971` (Primary STE `H0`, `n=98` = `0.901`).*
+*Separate non-combined endpoints in `artifacts/asyncwatchnet_v4_3_clinical_validation.json` (`binary_multi_specificity_sweep`, monotonic `3→4`-lead AUROC): **MIMIC F9** Active Non-STE Ischemia (`H1`, `n=964`) vs. All Controls = `0.972` (Acute MI/STEMI `H0`, `n=1,380` = `0.909`, vs. Pure Normal = `0.966`); **PTB-XL F10** Any Acute Ischemia (`MI/ISC*`, `n=247`) vs. Pure Normal = `0.972` (vs. All Controls = `0.931`); **Georgia 10k** Territorial Non-STE Ischemia (`H1`, `n=1,568`) vs. Pure NSR = `0.972` (Primary STE `H0`, `n=98` = `0.905`).*
 
 ## Simulated Smartwatch Hardware & Motion Stress
 
@@ -46,10 +46,10 @@ Because prospective pre-intervention symptomatic smartwatch datasets are not pub
 
 | Stress / Real-Wearable Check | Result |
 | :--- | :--- |
-| Heart-Attack Mimic Safety | Acute pericarditis non-alert error 2.70% on MIMIC F9 (0.0% on escalated 4-contact arm; 1.93% fixed 4-lead); benign early repolarization false urgent alerts 2.35% (Georgia) to 4.48% (MIMIC F9) |
-| 4 Commercial Smartwatch Filters | 97.4% to 100.0% flagged for follow-up across Apple Watch S9 (`0.931`), Galaxy Watch 6 (`0.939`), Fitbit Sense 2 (`0.924`), and Withings ScanWatch (`0.929`; 4L `H0` AUROC 0.924 to 0.939) |
-| PTB-XL F10 Motion-Noise Ladder | 4L `H0` AUROC `0.951` (clean, 100.0% flagged), `0.932` (+12 dB, 97.4%), `0.911` (+6 dB, 100.0%), `0.889` (0 dB, 97.4%), and `0.950` (0 dB 3 s burst, 100.0%) |
-| Live Human Wearables | SJLIFE live Apple Watch S7 (`n=243` pairs): `2.1%` urgent false alerts (`5/243`, `83.1%` zone concordance); wECGdb real async wearable (`n=64`): post-catheterization STEMI AUROC **`0.898`** (`88.9%` flagged, `98.0%` all-control spec., `100.0%` healthy spec., `0` Lead-I/chest polarity false warnings) |
+| Heart-Attack Mimic Safety | Acute pericarditis non-alert error 1.54% on MIMIC F9 (0.0% on escalated 4-contact arm; 1.54% fixed 4-lead); benign early repolarization false urgent alerts 2.35% (Georgia) to 4.62% (MIMIC F9) |
+| 4 Commercial Smartwatch Filters | 97.4% to 100.0% flagged for follow-up across Apple Watch S9 (`0.933`), Galaxy Watch 6 (`0.937`), Fitbit Sense 2 (`0.928`), and Withings ScanWatch (`0.927`; 4L `H0` AUROC 0.927 to 0.937) |
+| PTB-XL F10 Motion-Noise Ladder | 4L `H0` AUROC `0.950` (clean, 100.0% flagged), `0.941` (+12 dB, 100.0%), `0.909` (+6 dB, 94.9%), `0.900` (0 dB, 97.4%), and `0.950` (0 dB 3 s burst, 100.0%) |
+| Live Human Wearables | SJLIFE live Apple Watch S7 (`n=243` pairs): `2.5%` urgent false alerts (`6/243`, `85.2%` zone concordance); wECGdb real async wearable (`n=64`): post-catheterization STEMI AUROC **`0.896`** (`88.9%` flagged, `98.0%` all-control spec., `100.0%` healthy spec., `0` Lead-I/chest polarity false warnings) |
 
 ## Reproducing These Benchmarks
 

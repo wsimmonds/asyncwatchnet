@@ -49,14 +49,14 @@ Retrospective simulation on **derived 12-lead hospital ECGs** (not live patient-
 
 | Held-Out Cohort | Variant | AUROC | 3-Zone Flagged (`T+` or `T?`) | 3-Zone Ctrl FA (`T+`) | **Sens. @ `95.9%` Spec.** | **Sens. @ `94.1%` Spec.** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.979 | 96.3% | 0.14% | 87.4% | 91.8% |
-| | Apple Watch S9 (+12 dB) | 0.975 | 97.1% | 0.17% | 85.9% | 90.1% |
-| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.984 | 96.3% | 0.00% | 86.9% | 93.0% |
-| | Apple Watch S9 (+12 dB) | 0.981 | 96.0% | 0.00% | 87.0% | 91.7% |
-| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.945 | 94.7% | 1.61% | 74.9% | 79.3% |
-| | Apple Watch S9 (+12 dB) | 0.945 | 93.6% | 1.86% | 75.9% | 80.2% |
-| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.937 | 93.4% | 0.54% | 68.8% | 75.5% |
-| | Apple Watch S9 (+12 dB) | 0.927 | 96.0% | 0.43% | 67.0% | 72.8% |
+| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.978 | 96.3% | 0.24% | 87.7% | 91.6% |
+|  | Apple Watch S9 (+12 dB) | 0.974 | 97.2% | 0.03% | 86.6% | 90.4% |
+| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.983 | 95.6% | 0.00% | 87.6% | 92.5% |
+|  | Apple Watch S9 (+12 dB) | 0.980 | 95.4% | 0.00% | 87.0% | 91.7% |
+| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.947 | 95.4% | 1.79% | 75.0% | 80.0% |
+|  | Apple Watch S9 (+12 dB) | 0.946 | 94.3% | 1.96% | 75.8% | 80.5% |
+| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.938 | 93.6% | 0.57% | 68.2% | 75.4% |
+|  | Apple Watch S9 (+12 dB) | 0.927 | 96.2% | 0.54% | 67.0% | 72.7% |
 
 *Salinas et al. reader reference (non-equivalent live patient-worn recordings, N=309): **1 blinded cardiologist = `93.2%` sens. @ `95.9%` spec.** | **2 clinical cardiologists = `86.6%` sens. @ `94.1%` spec.***
 
