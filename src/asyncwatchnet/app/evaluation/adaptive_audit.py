@@ -514,7 +514,7 @@ def run_adaptive_audit_suite(
         tri_3l_peric = apply_conformal_triage_peric_aware(p3, sq3[:, :3], c3_legacy, has_lead4=None, p_ste_diff=pd3, use_conformal_peric_safe_gate=True)
         tri_4l_fixed = apply_conformal_triage_peric_aware(p4, sq4, c4_always, has_lead4=hl4_t, p_ste_diff=pd4, use_conformal_peric_safe_gate=True)
 
-        # 0. Legacy Broken v4.3 Regime-A (intentionally reproduces pre-remediation merge without S4 SQI fallback for benchmark contrast)
+        # 0. Naive Unconditioned Regime-A (intentionally reproduces pre-remediation merge without S4 SQI fallback for benchmark contrast)
         tri_3l_leg = apply_clinical_triage(p3, sq3[:, :3], c3_legacy, has_lead4=None, p_ste_diff=pd3)
         tri_4l_leg_r = apply_clinical_triage(p4, sq4, c4_routed_legacy, has_lead4=hl4_t, p_ste_diff=pd4)
         esc_leg = route_3l_to_4l_regime_a(p3, sq3[:, :3], routing_legacy)
@@ -550,7 +550,7 @@ def run_adaptive_audit_suite(
             pd3=pd3, pd4=pd4, n_boot=n_boot,
         )
         leg_res = summarize_five_arm_mechanism(
-            "Legacy v4.3 Regime-A (Unconditional S3 + Double Budget)",
+            "Naive Unconditioned Regime-A (Unconditional S3 + Double Budget)",
             tri_3l_leg, tri_4l_fixed, tri_3l_leg, tri_4l_leg_r, tri_leg_adap, esc_leg,
             p_adap=np.where(esc_leg[:, None], p4, p3), pd_adap=np.where(esc_leg, pd4, pd3) if (pd3 is not None and pd4 is not None) else None,
             post_selection_valid_s3=False, post_selection_valid_s4=True, seed=c_seed, **common_kw,
@@ -563,7 +563,7 @@ def run_adaptive_audit_suite(
         )
         shared_ref = dict(precomputed_always_3l=m1a_res["always_3l"], precomputed_always_4l=m1a_res["always_4l"])
         mechs = {
-            "legacy_v43_broken_regime_a": leg_res,
+            "naive_unconditioned_regime_a": leg_res,
             "m1a_tq_monotonic_stepup": m1a_res,
             "m1c_tq_monotonic_split_alert": summarize_five_arm_mechanism(
                 "M1c: T?-Triggered Monotonic Safety + Post-Selection Split S4 T+ Alert Budget",
@@ -917,7 +917,7 @@ def run_adaptive_audit_suite(
 
 
 def print_adaptive_audit_summary(rep: Dict[str, Any]) -> None:
-    """Print concise comparison of `Always-3L`, `Legacy v4.3`, `M1a`, `M1b`, `M2`, `M3`, and `Fixed-4L`."""
+    """Print concise comparison of `Always-3L`, `Naive Unconditioned`, `M1a`, `M1b`, `M2`, `M3`, and `Fixed-4L`."""
     print(f"\n=== {rep.get('suite')} ({rep.get('elapsed_seconds', 0):.1f}s) ===")
     print(f"  Calibration source: {rep.get('calibration_source')}")
     for cname, cdict in rep.get("cohorts", {}).items():
