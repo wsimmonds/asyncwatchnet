@@ -84,6 +84,10 @@ For full descriptions, see **[docs/limitations.md](docs/limitations.md)**.
 - Zero-shot reproduction & virtual trial (Free T4): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_reproduce_eval.ipynb)
 - From-scratch training & full MIMIC-IV-ECG (Colab Pro/Pro+): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_train_full.ipynb)
 
+### Run in GitHub Codespaces
+
+- Pre-configured Python 3.12 + `uv` + Docker devcontainer (runs `make verify` automatically on startup): [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/wsimmonds/asyncwatchnet)
+
 ### Run locally (inference via Modal or GCP)
 
 ```bash
