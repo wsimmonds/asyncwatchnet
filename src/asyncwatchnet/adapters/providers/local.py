@@ -21,5 +21,5 @@ class LocalProvider(TrainingProvider):
 
     def execute_job(self, job: JobSpec) -> int:
         cmd = [sys.executable, "-m", "asyncwatchnet.adapters.cli", job.command, "--provider", "local", *job.local_args]
-        res = subprocess.run(cmd, check=False)
+        res = subprocess.run(cmd, check=False)  # noqa: S603
         return int(res.returncode)

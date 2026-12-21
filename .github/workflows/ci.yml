@@ -22,10 +22,10 @@ jobs:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install uv (pinned to match Dockerfile & devcontainer)
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           version: "0.10.2"
           enable-cache: true
@@ -54,14 +54,29 @@ jobs:
           uv pip install --python /tmp/wheel-smoke/bin/python --no-deps dist/*.whl
           (cd /tmp && /tmp/wheel-smoke/bin/asyncwatchnet --help > /dev/null && /tmp/wheel-smoke/bin/python -c "import asyncwatchnet; from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical; print(f'[OK] Wheel smoke test passed (v{asyncwatchnet.__version__})')")
 
+  lint-ci:
+    name: Lint Workflows & Dockerfile (actionlint & hadolint)
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Lint GitHub Actions workflows (actionlint + shellcheck)
+        uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
+
+      - name: Lint Dockerfile (hadolint)
+        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
+        with:
+          dockerfile: Dockerfile
+
   security:
     name: Security Scan (SAST & Dependency CVEs)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Install uv (pinned to match Dockerfile & devcontainer)
-        uses: astral-sh/setup-uv@v5
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
         with:
           version: "0.10.2"
           enable-cache: true
@@ -72,12 +87,25 @@ jobs:
       - name: Run security scan (same as local `make security`)
         run: make security
 
+  dependency-review:
+    name: Dependency Review (PR Diffs)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Review dependency changes for CVEs & license policy
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
+        with:
+          fail-on-severity: moderate
+          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-2.1, LGPL-3.0
+
   docker-verify:
     name: Docker Verification (Immutable Container Parity)
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build and verify container (same as local `make docker-verify`)
         run: make docker-verify

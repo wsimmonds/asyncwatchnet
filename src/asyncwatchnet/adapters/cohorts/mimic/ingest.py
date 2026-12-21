@@ -218,8 +218,10 @@ def _stream_mimic_part_once(
     if resume_offset > 0:
         headers["Range"] = f"bytes={resume_offset}-"
 
-    req = urllib.request.Request(url, headers=headers)
-    with urllib.request.urlopen(req, timeout=60, context=ssl_ctx) as resp:
+    if not url.startswith(("https://", "http://")):
+        raise ValueError(f"Unsupported URL scheme: {url!r}")
+    req = urllib.request.Request(url, headers=headers)  # noqa: S310
+    with urllib.request.urlopen(req, timeout=60, context=ssl_ctx) as resp:  # noqa: S310
         status = getattr(resp, "status", 200)
         if resume_offset > 0 and status == 200:
             # Server ignored Range header; restart cleanly from byte 0

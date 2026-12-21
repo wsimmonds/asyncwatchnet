@@ -66,11 +66,11 @@ def _read_xlsx_stdlib(xlsx_bytes: bytes) -> List[List[str]]:
     with zipfile.ZipFile(io.BytesIO(xlsx_bytes)) as zf:
         shared: List[str] = []
         if "xl/sharedStrings.xml" in zf.namelist():
-            root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            root = ET.fromstring(zf.read("xl/sharedStrings.xml"))  # noqa: S314
             for si in root.findall("x:si", ns):
                 txt = "".join(t.text or "" for t in si.findall(".//x:t", ns))
                 shared.append(txt)
-        sheet_root = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))
+        sheet_root = ET.fromstring(zf.read("xl/worksheets/sheet1.xml"))  # noqa: S314
         rows: List[List[str]] = []
         for row_el in sheet_root.findall(".//x:sheetData/x:row", ns):
             cells: Dict[int, str] = {}

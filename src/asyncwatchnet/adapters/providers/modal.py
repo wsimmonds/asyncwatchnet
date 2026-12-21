@@ -164,8 +164,8 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
             entries = vol.listdir("artifacts")
             if not any(os.path.basename(e.path.rstrip("/")) == fname for e in entries):
                 continue
-        except Exception:  # noqa: BLE001
-            pass
+        except Exception as exc:  # noqa: BLE001
+            print(f"[note] Could not list /vol/artifacts ({exc}); attempting direct pull", flush=True)
         try:
             _download_from_modal_volume(vol, remote_rel, local_dest)
             pulled.append(local_dest)

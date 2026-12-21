@@ -261,5 +261,5 @@ licenses:
 
 security:
 	$(UV) run --frozen --all-extras python scripts/check_licenses.py
-	$(UV)x ruff==$(RUFF_VERSION) check --select S --ignore S101,S108,S110,S301,S310,S314,S603 --per-file-ignores "**/test_*.py:S105" src scripts
+	$(UV)x ruff==$(RUFF_VERSION) check --select S --ignore S101,S108 src scripts
 	$(UV) export --frozen --no-emit-project --all-extras | $(UV)x pip-audit==$(PIP_AUDIT_VERSION) --require-hashes --disable-pip -r /dev/stdin

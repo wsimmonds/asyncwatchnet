@@ -179,7 +179,7 @@ def _read_table_any(path: str) -> pd.DataFrame:
         if path.endswith(".parquet"):
             return pd.read_parquet(path)
         if path.endswith(".pkl"):
-            return pd.read_pickle(path)
+            return pd.read_pickle(path)  # noqa: S301
         return pd.read_csv(path)
     stem = path[:-8] if path.endswith(".parquet") else os.path.splitext(path)[0]
     for ext, reader in ((".pkl", pd.read_pickle), (".csv.gz", pd.read_csv)):

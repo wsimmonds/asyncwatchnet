@@ -34,12 +34,12 @@ def main() -> int:
     print(f"[OK] Verified {checked}/{checked} SHA-256 checksums (weights + JSON artifacts)")
 
     # 2. Verify CycloneDX SBOM freshness against pyproject.toml and uv.lock
-    rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "generate_sbom.py"), "--check"])
+    rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "generate_sbom.py"), "--check"])  # noqa: S603
     if rc != 0:
         return rc
 
     # 3. Verify artifact checkpoint SHAs, published doc numbers, and commands.md
-    rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "verify_docs.py")])
+    rc = subprocess.call([sys.executable, os.path.join(root, "scripts", "verify_docs.py")])  # noqa: S603
     if rc != 0:
         return rc
 

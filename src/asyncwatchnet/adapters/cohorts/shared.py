@@ -95,8 +95,10 @@ def _stream_download_large_file(url: str, dest: str, desc: str) -> None:
         return
     os.makedirs(os.path.dirname(dest), exist_ok=True)
     tmp = f"{dest}.part.{os.getpid()}"
-    req = urllib.request.Request(url, headers={"User-Agent": "asyncwatchnet/1.0"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
+    if not url.startswith(("https://", "http://")):
+        raise ValueError(f"Unsupported URL scheme: {url!r}")
+    req = urllib.request.Request(url, headers={"User-Agent": "asyncwatchnet/1.0"})  # noqa: S310
+    with urllib.request.urlopen(req, timeout=60) as resp:  # noqa: S310
         total = int(resp.headers.get("Content-Length") or 0)
         chunk_sz = 1 << 20  # 1 MiB
         with open(tmp, "wb") as out_f, ProgressBar(total=total, desc=desc, is_bytes=True) as pbar:

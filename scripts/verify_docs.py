@@ -279,7 +279,10 @@ def verify_all(root: Path, *, check_commands_doc: bool = True) -> tuple[list[str
     errors.extend(check_cohorts_doc(root, cv, rw))
 
     if check_commands_doc:
-        rc = subprocess.call([sys.executable, str(root / "scripts/generate_commands_doc.py"), "--check"], cwd=str(root))
+        rc = subprocess.call(  # noqa: S603
+            [sys.executable, str(root / "scripts/generate_commands_doc.py"), "--check"],
+            cwd=str(root),
+        )
         if rc != 0:
             errors.append("docs/commands.md is out of date (run `make docs`)")
 

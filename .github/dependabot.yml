@@ -1,0 +1,39 @@
+version: 2
+updates:
+  # Security-only updates (`open-pull-requests-limit: 0` disables routine version bumps).
+  # Grouped per ecosystem with a 14-day minimum age (`cooldown`) to reduce upstream supply-chain risk.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 14
+    groups:
+      python-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 14
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "daily"
+    open-pull-requests-limit: 0
+    cooldown:
+      default-days: 14
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"
