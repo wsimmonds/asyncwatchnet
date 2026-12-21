@@ -5,9 +5,9 @@ Strictly local file operations + optional `make` eval steps; NEVER runs `git add
 
 Example:
     uv run --frozen python scripts/promote_release.py \\
-        --weights-dir weights.v44 \\
-        --out-dir artifacts_v44 \\
-        --archive-label v4.3 \\
+        --weights-dir weights.candidate \\
+        --out-dir artifacts_candidate \\
+        --archive-label prev_release \\
         --provider modal
 """
 
@@ -458,9 +458,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     p = argparse.ArgumentParser(
         description="Promote candidate AsyncWatchNet weights/artifacts, archive old JSONs, and update Markdown tables."
     )
-    p.add_argument("--weights-dir", required=True, help="Candidate weights directory (e.g., weights.v44).")
-    p.add_argument("--out-dir", required=True, help="Candidate artifacts directory (e.g., artifacts_v44).")
-    p.add_argument("--archive-label", required=True, help="Subfolder name under artifacts/archive/ for previous JSONs (e.g., v4.3).")
+    p.add_argument("--weights-dir", required=True, help="Candidate weights directory (e.g., weights.candidate).")
+    p.add_argument("--out-dir", required=True, help="Candidate artifacts directory (e.g., artifacts_candidate).")
+    p.add_argument("--archive-label", required=True, help="Subfolder name under artifacts/archive/ for previous JSONs (e.g., prev_release).")
     p.add_argument("--provider", default="modal", choices=("modal", "local", "gcp"), help="Compute provider for missing GPU eval targets.")
     p.add_argument("--gpu", default=None, help="Optional GPU override for missing eval targets (e.g., H100, B200).")
     p.add_argument("--no-run-missing", action="store_true", help="Fail instead of running missing evaluation targets.")

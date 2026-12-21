@@ -621,7 +621,7 @@ def run_virtual_trial(
     )
 
     report: Dict[str, Any] = {
-        "suite": "AsyncWatchNet-v4.3 Salinas-Matched Virtual Trial (Clean Hospital vs. Apple Watch S9 Noise)",
+        "suite": "AsyncWatchNet Salinas-Matched Virtual Trial (Clean Hospital vs. Apple Watch S9 Noise)",
         "checkpoint_filename": os.path.basename(checkpoint_path),
         "checkpoint_sha256": ckpt_sha,
         "salinas_reference": {

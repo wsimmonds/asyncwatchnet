@@ -13,7 +13,7 @@ AsyncWatchNet is evaluated strictly on held-out hospital ECG archives excluded f
 | **Georgia G12EC** | Atlanta, US (Perez Alday et al., *PhysioNet/CinC* 2020, [DOI](https://doi.org/10.1088/1361-6579/abc960)) | 10,292 | Completely unseen US hospital 12-lead archive (zero training exposure) with SNOMED-CT diagnostic codes, evaluated separately for primary ST-elevation (excluding benign early repolarization) and territorial ischemia. |
 | **Chapman–Shaoxing** | Eastern China (Zheng et al., *PhysioNet* 2022, [DOI](https://doi.org/10.13026/wgex-er52)) | 45,150 | Completely unseen East Asian hospital 12-lead archive (zero training exposure) with SNOMED-CT labels, testing cross-population generalisation across non-overlapping hospital hardware and demographics. |
 
-### Full-Archive Validation Summary (`make eval`, 7-Head `v4.3`)
+### Full-Archive Validation Summary (`make eval`, 7-Head Ensemble)
 
 *Reported under the monotonic 3-to-4-lead (`best_sqi_2.5s_fb_5s`) protocol; 4-lead AUROCs shown for acute STE (`H0`) and active ischemia (`H1`). The 3-zone columns evaluate **acute MI/STEMI only** on PTB-XL, MIMIC, and Chapman (Georgia has separate rows for ST-Elevation and Territorial Ischemia). For the **combined 1:1 acute MI + non-STE active ischemia** virtual trial, see [README.md](../README.md). Default `make eval` caps MIMIC-IV Fold 9 at 20,000 ECGs (77,640 total evaluated out of 134,881 held-out ECGs).*
 

@@ -360,7 +360,7 @@ def build_table4_wearable_exact_cis() -> Dict[str, Any]:
     """Compute exact Clopper-Pearson 95% CIs for legacy v4.2 Table 4 open-access wearable counts.
 
     NOTE (retrospective audit, Dec 2026): These tuples reflect historical v4.2 snapshot counts tested by
-    `test_v4_manuscript_supplement.py`; forward v4.3+ complete wearable & polarity-guard accounting (including
+    `test_manuscript_supplement.py`; complete wearable & polarity-guard accounting (including
     `-CR2`, `CL2` hand-swap, and full `wECGdb`/`SJLIFE` subgroup sums) is emitted by
     `v4_remediation.build_complete_wearable_and_polarity_table()`.
     """

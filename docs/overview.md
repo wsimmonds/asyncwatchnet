@@ -1,6 +1,6 @@
 # Concept, Model Footprint, and Virtual Trial Details
 
-Full methodology, measured single-patient benchmarks, disclaimers, and the 12-row Salinas-matched case-control virtual trial tables for `AsyncWatchNet-v4.3`.
+Full methodology, measured single-patient benchmarks, disclaimers, and the 12-row Salinas-matched case-control virtual trial tables for `AsyncWatchNet`.
 
 > Research status and scope: Pre-clinical retrospective research software only, evaluated on derived hospital ECGs and open wearable repositories. Not FDA, EMA, or ANVISA cleared, and not ready for patient use. Intended only to study symptomatic rapid triage, not asymptomatic or non-emergency screening (where low prevalence under 0.5% means even a 1% to 2% false-positive rate produces mostly false alarms). A non-alert watch output never rules out a heart attack or acute coronary syndrome.
 
@@ -21,13 +21,13 @@ Measured on Apple Silicon CPU (batch size 1), including 42 Hz linear-phase filte
 
 | Component | Parameters | Size (FP32 / FP16 / INT8) | Single-Patient Latency |
 | :--- | :---: | :---: | :---: |
-| AsyncWatchNet-v4.3 (2-Model Ensemble, 7-Head) | 10.87M | 44.0 MB / 21.7 MB / 10.9 MB | 13.5 ms (3 contacts), 16.1 ms (4 contacts) |
+| AsyncWatchNet (2-Model Ensemble, 7-Head) | 10.87M | 44.0 MB / 21.7 MB / 10.9 MB | 13.5 ms (3 contacts), 16.1 ms (4 contacts) |
 | Single Ensemble Member | 5.44M | 21.7 MB / 10.9 MB / 5.4 MB | 6.8 ms (3 contacts) |
 | Lead-Flip Detector (LeadPolarityGuardNet) | 29.0k | 125 KB / 58 KB / 29 KB | 1.4 ms |
 
 ## Case-Control Virtual Trial (4 Held-Out Cohorts + Simulated Watch Noise)
 
-To compare directly against the class mix of Alonso Salinas et al. (*JACC: Advances*, 2027), we evaluate `AsyncWatchNet-v4.3` (Monotonic 3-to-4-lead protocol) across **200 patient-disjoint draws** per cohort matched to that study's enriched case-control ratio (**38.8% acute STE, 38.8% non-STE active ischemia, 22.3% pure normal**, matching 120 STEMI, 120 NSTEMI, and 69 healthy controls). This is an enriched case-control benchmark, not consecutive emergency-department arrival prevalence (where acute MI is much rarer and most controls are sick non-ACS patients).
+To compare directly against the class mix of Alonso Salinas et al. (*JACC: Advances*, 2027), we evaluate `AsyncWatchNet` (Monotonic 3-to-4-lead protocol) across **200 patient-disjoint draws** per cohort matched to that study's enriched case-control ratio (**38.8% acute STE, 38.8% non-STE active ischemia, 22.3% pure normal**, matching 120 STEMI, 120 NSTEMI, and 69 healthy controls). This is an enriched case-control benchmark, not consecutive emergency-department arrival prevalence (where acute MI is much rarer and most controls are sick non-ACS patients).
 
 Each cohort is tested on the exact same patients across three paired waveform conditions:
 - **Clean Hospital (`clean_hospital`)**: derived sequential bipolar watch leads from 12-lead hospital ECGs.

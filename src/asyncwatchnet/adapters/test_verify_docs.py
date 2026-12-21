@@ -107,14 +107,14 @@ def test_promote_release_updates_docs_archives_old_jsons_and_passes_verify_docs(
         root,
         weights_dir=cand_w,
         out_dir=cand_a,
-        archive_label="v4.3",
+        archive_label="prev_release",
         run_missing=False,
         verify=False,
     )
     assert rc == 0
 
-    # Previous model-dependent JSONs were archived into artifacts/archive/v4.3/
-    archive_dir = root / "artifacts" / "archive" / "v4.3"
+    # Previous model-dependent JSONs were archived into artifacts/archive/prev_release/
+    archive_dir = root / "artifacts" / "archive" / "prev_release"
     assert archive_dir.is_dir()
     for fname, _, _ in pr.MODEL_DEPENDENT_ARTIFACTS:
         assert (archive_dir / fname).is_file()
@@ -129,5 +129,5 @@ def test_promote_release_updates_docs_archives_old_jsons_and_passes_verify_docs(
 
     # Re-promoting with the same archive_label must fail loudly unless --force-archive is passed
     with pytest.raises(FileExistsError):
-        pr.promote_release(root, weights_dir=cand_w, out_dir=cand_a, archive_label="v4.3", run_missing=False, verify=False)
+        pr.promote_release(root, weights_dir=cand_w, out_dir=cand_a, archive_label="prev_release", run_missing=False, verify=False)
 

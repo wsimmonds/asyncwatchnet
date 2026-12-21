@@ -92,7 +92,7 @@ def _load_experiment_pools_and_vault(
     ptbxl_domain_weight: float = 4.0,
     need_best_starts: bool = True,
 ) -> Dict[str, Any]:
-    """Load `v4.3` deterministic-clean `TRAIN`, `DEV-SELECT`, `CONFORMAL-CAL`, `DEV-EVAL`, and Sealed Test Vault."""
+    """Load deterministic-clean `TRAIN`, `DEV-SELECT`, `CONFORMAL-CAL`, `DEV-EVAL`, and Sealed Test Vault."""
     mimic_dir = packed_mimic_dir or os.path.join(cache_dir, "mimic_iv_ecg_250hz_5lead")
     nstdb = ensure_nstdb_250hz(cache_dir)
     df_ptb = ensure_ptbxl_metadata(cache_dir)
@@ -953,7 +953,7 @@ def run_external_baselines_suite(
     subset: Optional[str] = None,
     resume: bool = True,
 ) -> Dict[str, Any]:
-    """Run external comparator baselines (`Han 2021`, `LightX3ECG-Seq`, `SEResNet18-PerLead`, `SyncWatchNet-v4.3`) on `v4.3` splits."""
+    """Run external comparator baselines (`Han 2021`, `LightX3ECG-Seq`, `SEResNet18-PerLead`, `SyncWatchNet`) on matched splits."""
     t0 = time.time()
     os.makedirs(out_artifacts_dir, exist_ok=True)
     bundle = _load_experiment_pools_and_vault(
@@ -962,7 +962,7 @@ def run_external_baselines_suite(
     wanted = None if not subset else {s.strip() for s in subset.split(",") if s.strip()}
 
     def _prep_4l(raw8: torch.Tensor, _idx: torch.Tensor):
-        # 60% 4L / 40% 3L dual-mode curriculum matching v4.3
+        # 60% 4L / 40% 3L dual-mode curriculum matching AsyncWatchNet
         hl4 = (torch.rand(raw8.shape[0], device=raw8.device) < 0.60).float()
         x4 = torch.stack([raw8[:, 0, :624], raw8[:, 1, 624:1248], raw8[:, 3, 1248:1872], raw8[:, 5, 1872:2496]], dim=1)
         return x4, hl4
@@ -1066,7 +1066,7 @@ def run_single_factor_ablations_suite(
     subset: Optional[str] = None,
     resume: bool = True,
 ) -> Dict[str, Any]:
-    """Run clean single-factor `v4.3` component ablations (Streams A-D, Beat-CNN WCT/RR-warp + `|dHR|`, FIR/HPF/wander)."""
+    """Run clean single-factor component ablations (Streams A-D, Beat-CNN WCT/RR-warp + `|dHR|`, FIR/HPF/wander)."""
     t0 = time.time()
     os.makedirs(out_artifacts_dir, exist_ok=True)
     bundle = _load_experiment_pools_and_vault(

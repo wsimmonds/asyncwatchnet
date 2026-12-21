@@ -1,6 +1,6 @@
 # Known Limitations
 
-Full context on current scope, methodological constraints, and open future-work hypotheses for `AsyncWatchNet-v4.3`.
+Full context on current scope, methodological constraints, and open future-work hypotheses for `AsyncWatchNet`.
 
 > This repository is pre-clinical retrospective research software only, not cleared for clinical diagnosis or patient use. See [README.md](../README.md) for overview, benchmark tables, and reproduction steps.
 

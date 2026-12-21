@@ -125,7 +125,7 @@ class Simultaneous12LeadHospitalCeiling(nn.Module):
 
 
 class SyncWatchNetControl(nn.Module):
-    """Matched Synchronous 4-Lead Control (`[I, III, CR2, CR4]` channel-stacked at stem) for `v4.3` 6-head triage."""
+    """Matched Synchronous 4-Lead Control (`[I, III, CR2, CR4]` channel-stacked at stem) for 6-head triage."""
 
     def __init__(self, n_heads: int = 6):
         super().__init__()

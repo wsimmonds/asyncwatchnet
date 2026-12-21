@@ -38,7 +38,7 @@ Small and fast enough to run directly on a smartwatch or low-cost handheld chip,
 
 | Model | Size (INT8 / FP32) | Latency |
 | :--- | :---: | :---: |
-| **AsyncWatchNet-v4.3** (ensemble) | 10.9 MB / 44.0 MB | 13.5 ms (3 contacts), 16.1 ms (4) |
+| **AsyncWatchNet** (ensemble) | 10.9 MB / 44.0 MB | 13.5 ms (3 contacts), 16.1 ms (4) |
 | **LeadPolarityGuardNet** (lead-flip check) | 29 KB / 125 KB | 1.4 ms |
 
 Full parameter counts and single-member timings are in [docs/overview.md](docs/overview.md).

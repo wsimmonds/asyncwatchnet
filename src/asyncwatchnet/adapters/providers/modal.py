@@ -1065,7 +1065,7 @@ def run_clinical_train_on_modal(
     split_confounder_head: bool = False,
     resume: bool = True,
 ) -> dict:
-    """Train `AsyncWatchNet-v4.3` 100% FROM SCRATCH on Modal using the verified deterministic MIMIC parser (zero legacy warm-start)."""
+    """Train `AsyncWatchNet` 100% FROM SCRATCH on Modal using the verified deterministic MIMIC parser (zero legacy warm-start)."""
     provider = ModalProvider()
     provider.validate(TrainingConfig(out_dir=out_artifacts_dir, gpu=gpu, env_file=env_file))
 

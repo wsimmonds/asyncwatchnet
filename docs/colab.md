@@ -1,6 +1,6 @@
 # Running AsyncWatchNet in Google Colab
 
-You can verify the shipped release, reproduce the Salinas-matched case-control virtual trial and zero-shot hospital benchmarks, or retrain `AsyncWatchNet-v4.3` from scratch directly in Google Colab, with no local GPU or cloud SDK setup required.
+You can verify the shipped release, reproduce the Salinas-matched case-control virtual trial and zero-shot hospital benchmarks, or retrain `AsyncWatchNet` from scratch directly in Google Colab, with no local GPU or cloud SDK setup required.
 
 | Workflow | Recommended Runtime | Typical Time | Launch |
 | :--- | :--- | :---: | :---: |

@@ -1,4 +1,4 @@
-"""Shipped AsyncWatchNet-v4.3 clinical model, ensemble inference, slab energy audit, and checkpoint I/O."""
+"""Shipped AsyncWatchNet clinical model, ensemble inference, slab energy audit, and checkpoint I/O."""
 
 from __future__ import annotations
 

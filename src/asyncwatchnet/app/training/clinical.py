@@ -1687,7 +1687,7 @@ def train_clinical_model(
     resume: bool = True,
     on_checkpoint_saved: Optional[Callable[[], None]] = None,
 ) -> Dict[str, Any]:
-    """Train `AsyncWatchNet-v4.3` 100% FROM SCRATCH on the exhaustively verified deterministic MIMIC-IV-ECG parser.
+    """Train `AsyncWatchNet` 100% FROM SCRATCH on the exhaustively verified deterministic MIMIC-IV-ECG parser.
 
     Uses zero warm-start (`42 Hz` linear-phase FIR, RMS `Slab C`, rolling `2.5s -> 5.0s` Best-SQI capture,
     multi-cutoff causal watch IIRs + post-HPF two-band dry-electrode wander + lead gain jitter,

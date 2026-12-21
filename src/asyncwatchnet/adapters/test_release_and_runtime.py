@@ -33,7 +33,7 @@ from asyncwatchnet.ports.compute import is_placeholder_secret
 
 
 def test_locked_checkpoints_sha256_and_deserialization():
-    """All locked v4.3 checkpoints & artifacts must match SHA256SUMS.txt and deserialize cleanly."""
+    """All locked checkpoints & artifacts must match SHA256SUMS.txt and deserialize cleanly."""
     import hashlib
     import json
 

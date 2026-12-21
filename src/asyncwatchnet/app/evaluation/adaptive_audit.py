@@ -596,7 +596,7 @@ def run_adaptive_audit_suite(
         return mechs, tri_bundle, p_m1a
 
     report: Dict[str, Any] = {
-        "suite": "AsyncWatchNet-v4.3 Forward Remediation, Adaptive 3->4L Mechanism Benchmark, & TRIPOD+AI / STARD-AI Audit",
+        "suite": "AsyncWatchNet Forward Remediation, Adaptive 3->4L Mechanism Benchmark, & TRIPOD+AI / STARD-AI Audit",
         "checkpoint_filename": os.path.basename(checkpoint_path),
         "checkpoint_sha256": ckpt_sha,
         "calibration_source": "PTB-XL Fold 9 + MIMIC Fold 8 (full)" if has_mimic_f8 else "PTB-XL Fold 9 (local subset; run on Modal/GCP for full MIMIC F8 CONFORMAL-CAL)",

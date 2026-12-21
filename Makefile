@@ -1,5 +1,5 @@
 # =============================================================================
-# AsyncWatchNet v4.3 — Unified Provider-Agnostic Makefile (local | modal | gcp)
+# AsyncWatchNet — Unified Provider-Agnostic Makefile (local | modal | gcp)
 # =============================================================================
 # Usage examples:
 #   make verify                                     # Verify SHA-256, SBOM, weights, tests
