@@ -1,5 +1,14 @@
 # AsyncWatchNet
 
+[![CI](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml)
+[![Security](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/security.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/security.yml)
+[![CodeQL](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/codeql.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wsimmonds/asyncwatchnet/badge)](https://scorecard.dev/viewer/?uri=github.com/wsimmonds/asyncwatchnet)
+[![Core Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/wsimmonds/asyncwatchnet/badges/core-coverage.json)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wsimmonds/asyncwatchnet)](https://github.com/wsimmonds/asyncwatchnet/releases)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
+[![License](https://img.shields.io/github/license/wsimmonds/asyncwatchnet)](LICENSE)
+
 Computational research exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart.
 
 This repository contains retrospective computational research code and simulations, not a clinical tool, medical device, or consumer app. A standard wrist-to-finger smartwatch ECG measures a single voltage difference (Lead I), missing most inferior and anterior heart attacks.

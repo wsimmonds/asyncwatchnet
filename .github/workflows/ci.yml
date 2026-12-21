@@ -5,22 +5,22 @@ on:
     branches: ["main", "release/**"]
   pull_request:
     branches: ["main", "release/**"]
-  schedule:
-    - cron: "17 6 * * *"
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-permissions:
-  contents: read
+permissions: {}
 
 jobs:
   verify:
     name: Verify
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      core_pct: ${{ steps.cov_summary.outputs.core_pct }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -43,6 +43,7 @@ jobs:
         run: make coverage
 
       - name: Publish coverage summary
+        id: cov_summary
         run: |
           uv run --frozen python - <<'PY'
           import json
@@ -69,6 +70,8 @@ jobs:
           ]
           with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
               fh.write("\n".join(lines))
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"core_pct={core_pct:.1f}\n")
           PY
 
       - name: Upload coverage report (Cobertura XML)
@@ -96,10 +99,58 @@ jobs:
           uv pip install --python /tmp/wheel-smoke/bin/python --no-deps dist/*.whl
           (cd /tmp && /tmp/wheel-smoke/bin/asyncwatchnet --help > /dev/null && /tmp/wheel-smoke/bin/python -c "import asyncwatchnet; from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical; print(f'[OK] Wheel smoke test passed (v{asyncwatchnet.__version__})')")
 
+  coverage-badge:
+    name: Coverage Badge
+    needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      - name: Update core coverage badge JSON on badges branch
+        env:
+          CORE_PCT: ${{ needs.verify.outputs.core_pct }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin badges >/dev/null 2>&1; then
+            git fetch origin badges
+            git checkout -B badges origin/badges
+          else
+            git checkout --orphan badges
+            git rm -rf . >/dev/null 2>&1 || true
+          fi
+          python3 - <<'PY'
+          import json
+          import os
+
+          pct = float(os.environ["CORE_PCT"])
+          color = "brightgreen" if pct >= 90.0 else ("green" if pct >= 80.0 else "yellow")
+          payload = {
+              "schemaVersion": 1,
+              "label": "core coverage",
+              "message": f"{pct:.1f}%",
+              "color": color,
+          }
+          with open("core-coverage.json", "w", encoding="utf-8") as fh:
+              json.dump(payload, fh, indent=2)
+              fh.write("\n")
+          PY
+          git add core-coverage.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(badges): update core coverage to ${CORE_PCT}%"
+            git push origin badges
+          fi
+
   lint-ci:
     name: Lint
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
@@ -114,80 +165,16 @@ jobs:
       - name: Check Markdown links (lychee)
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
-          args: --verbose --no-progress --accept 200,202,403,429 --max-retries 2 README.md docs/*.md
+          args: --verbose --no-progress --accept 200,202,403,429 --max-retries 2 README.md SECURITY.md docs/*.md
           fail: true
-
-  security:
-    name: Security
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Install uv (pinned to match Dockerfile & devcontainer)
-        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
-        with:
-          version: "0.10.2"
-          enable-cache: true
-
-      - name: Install Python 3.12 (pinned via .python-version)
-        run: uv python install
-
-      - name: Run security scan (same as local `make security`)
-        run: make security
-
-  dependency-review:
-    name: Dependency Review
-    if: github.event_name == 'pull_request'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Review dependency changes for CVEs & license policy
-        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4.9.0
-        with:
-          fail-on-severity: moderate
-          deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-2.1, LGPL-3.0
 
   docker-verify:
     name: Docker
-    if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
 
       - name: Build and verify container (same as local `make docker-verify`)
         run: make docker-verify
-
-  container-scan:
-    name: Container Scan
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      security-events: write
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-
-      - name: Build container image archive
-        run: |
-          mkdir -p /tmp/osv-scan
-          docker build -t asyncwatchnet:osv-scan .
-          docker save asyncwatchnet:osv-scan -o /tmp/osv-scan/image.tar
-
-      - name: Scan container image with Google OSV-Scanner (OS + Python layers)
-        run: |
-          set +e
-          docker run --rm -v /tmp/osv-scan:/scan -v "${GITHUB_WORKSPACE}:/out" \
-            ghcr.io/google/osv-scanner:v2.8.0@sha256:ac5adadd5ad1bedcb2b09b68f7955084237754dbcc2cb77220fdb05d3d71cb7e \
-            scan image --archive /scan/image.tar --format sarif --output /out/osv-container.sarif
-          rc=$?
-          if [ "$rc" -gt 1 ]; then
-            echo "OSV-Scanner failed with error code $rc" >&2
-            exit "$rc"
-          fi
-
-      - name: Upload SARIF results to GitHub Security tab
-        if: always() && hashFiles('osv-container.sarif') != ''
-        uses: github/codeql-action/upload-sarif@faf3e3d1797bc5b1e86869552ce4a683cbc8d678 # v4.39.7
-        with:
-          sarif_file: osv-container.sarif
-          category: osv-scanner-container
