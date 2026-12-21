@@ -43,11 +43,11 @@ def main() -> int:
     if rc != 0:
         return rc
 
-    # 4. Run offline pytest suite (includes frozen v4.3 ensemble deserialization)
+    # 4. Run offline pytest suite (includes frozen ensemble deserialization)
     rc = subprocess.call([sys.executable, "-m", "pytest", "-q"])
     if rc != 0:
         return rc
-    print("[OK] All AsyncWatchNet-v4.3 release checks passed.")
+    print("[OK] All AsyncWatchNet release checks passed.")
     return 0
 
 

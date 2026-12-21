@@ -25,7 +25,7 @@ def _stage_minimal_repo(tmp_path: Path) -> Path:
     shutil.copy2(REPO_ROOT / "README.md", tmp_path / "README.md")
     for doc_name in ("overview.md", "cohorts.md"):
         shutil.copy2(REPO_ROOT / "docs" / doc_name, tmp_path / "docs" / doc_name)
-    for w_name in ("asyncwatchnet_v4_3_clinical.pt", "asyncwatchnet_polarity_guard.pt"):
+    for w_name in ("asyncwatchnet_clinical.pt", "asyncwatchnet_polarity_guard.pt"):
         shutil.copy2(REPO_ROOT / "weights" / w_name, tmp_path / "weights" / w_name)
     for art in (REPO_ROOT / "artifacts").glob("*.json"):
         shutil.copy2(art, tmp_path / "artifacts" / art.name)
@@ -41,7 +41,7 @@ def test_verify_docs_passes_on_real_repo() -> None:
 def test_verify_docs_flags_stale_artifact_sha(tmp_path: Path) -> None:
     vd = _load_verify_docs()
     root = _stage_minimal_repo(tmp_path)
-    cv_path = root / "artifacts" / "asyncwatchnet_v4_3_clinical_validation.json"
+    cv_path = root / "artifacts" / "asyncwatchnet_clinical_validation.json"
     data = json.loads(cv_path.read_text(encoding="utf-8"))
     data["checkpoint_sha256"] = "0000000000000000deadbeef"
     cv_path.write_text(json.dumps(data), encoding="utf-8")
@@ -53,7 +53,7 @@ def test_verify_docs_flags_stale_artifact_sha(tmp_path: Path) -> None:
 def test_verify_docs_flags_drifted_readme_number(tmp_path: Path) -> None:
     vd = _load_verify_docs()
     root = _stage_minimal_repo(tmp_path)
-    vt = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+    vt = json.loads((root / "artifacts" / "asyncwatchnet_salinas_virtual_trial.json").read_text(encoding="utf-8"))
     cur_auc = f"{vt['cohorts']['mimic_f9_boston']['variants']['clean_hospital']['monotonic_3to4l']['binary_exact']['auroc']['mean']:.3f}"
     readme = root / "README.md"
     readme.write_text(readme.read_text(encoding="utf-8").replace(f"| {cur_auc} |", "| 0.999 |", 1), encoding="utf-8")
@@ -78,8 +78,8 @@ def test_promote_release_updates_docs_archives_old_jsons_and_passes_verify_docs(
     pr = _load_promote_release()
     root = _stage_minimal_repo(tmp_path)
 
-    vt = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
-    cv = json.loads((root / "artifacts" / "asyncwatchnet_v4_3_clinical_validation.json").read_text(encoding="utf-8"))
+    vt = json.loads((root / "artifacts" / "asyncwatchnet_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+    cv = json.loads((root / "artifacts" / "asyncwatchnet_clinical_validation.json").read_text(encoding="utf-8"))
     cur_vt_auc = f"{vt['cohorts']['mimic_f9_boston']['variants']['clean_hospital']['monotonic_3to4l']['binary_exact']['auroc']['mean']:.3f}"
     ptb4 = cv["cohorts"]["ptbxl_f10"]["always_4l"]
     cur_ptb_pair = f"{ptb4['acute_h0_auroc']:.3f} / {ptb4['acute_h1_auroc']:.3f}"

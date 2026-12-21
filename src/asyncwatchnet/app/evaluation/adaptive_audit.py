@@ -246,7 +246,7 @@ def audit_smartwatch_st_step_time_domain(sw_root: str) -> Dict[str, Any]:
 
 def build_complete_wearable_and_polarity_table(artifacts_dir: str) -> Dict[str, Any]:
     """Build complete, consistent Wearable & Polarity-Guard summary (surfacing omitted `-CR2` & `CL2` metrics)."""
-    pol_json = os.path.join(artifacts_dir, "asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json")
+    pol_json = os.path.join(artifacts_dir, "asyncwatchnet_real_wearable_and_polarity_guard_audit.json")
     raw: Dict[str, Any] = {}
     if os.path.isfile(pol_json):
         with open(pol_json, "r", encoding="utf-8") as fh:
@@ -906,7 +906,7 @@ def run_adaptive_audit_suite(
         }
 
     report["elapsed_seconds"] = round(time.time() - t0, 2)
-    json_name = "asyncwatchnet_v4_3_remediation_supplement.json"
+    json_name = "asyncwatchnet_remediation_supplement.json"
     json_path = os.path.join(out_artifacts_dir, json_name)
     tmp_j = f"{json_path}.tmp.{os.getpid()}"
     with open(tmp_j, "w", encoding="utf-8") as fh:
@@ -972,7 +972,7 @@ class AuditCommand(Command):
     memory_gb = 48
     timeout_s = 5400
     expected_outputs = (
-        ("artifacts/asyncwatchnet_v4_3_remediation_supplement.json", "{out_dir}/asyncwatchnet_v4_3_remediation_supplement.json"),
+        ("artifacts/asyncwatchnet_remediation_supplement.json", "{out_dir}/asyncwatchnet_remediation_supplement.json"),
     )
     uses_generic_modal = True
 

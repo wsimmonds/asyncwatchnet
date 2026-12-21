@@ -446,7 +446,7 @@ def run_audit(
     pg_ckpt_path: str,
     cache_dir: str,
     out_json_path: str,
-    version_tag: str = "v4_3",
+    version_tag: str = "clinical",
 ) -> Dict[str, Any]:
     t0 = time.time()
     device = torch.device("mps" if torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu"))
@@ -596,11 +596,11 @@ def run_audit(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--checkpoint", default="weights/asyncwatchnet_v4_3_clinical.pt")
+    ap.add_argument("--checkpoint", default="weights/asyncwatchnet_clinical.pt")
     ap.add_argument("--pg-ckpt", default="weights/asyncwatchnet_polarity_guard.pt")
     ap.add_argument("--cache-dir", default=".cache/wearable_audits")
-    ap.add_argument("--out-json", default="artifacts/asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json")
-    ap.add_argument("--version-tag", default="v4_3")
+    ap.add_argument("--out-json", default="artifacts/asyncwatchnet_real_wearable_and_polarity_guard_audit.json")
+    ap.add_argument("--version-tag", default="clinical")
     args = ap.parse_args()
     res = run_audit(args.checkpoint, args.pg_ckpt, args.cache_dir, args.out_json, args.version_tag)
     print(json.dumps(res, indent=2))

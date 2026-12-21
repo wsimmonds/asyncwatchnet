@@ -22,24 +22,24 @@ import sys
 from pathlib import Path
 from typing import Any
 
-MODEL_FILENAME = "asyncwatchnet_v4_3_clinical.pt"
+MODEL_FILENAME = "asyncwatchnet_clinical.pt"
 GUARD_FILENAME = "asyncwatchnet_polarity_guard.pt"
 CANONICAL_WEIGHTS_DIR = Path("weights")
 CANONICAL_ARTIFACTS_DIR = Path("artifacts")
 
 MODEL_INDEPENDENT_ARTIFACTS: tuple[str, ...] = (
-    "asyncwatchnet_v4_3_lead_pareto_devselect_1to5L.json",
-    "asyncwatchnet_v4_3_watch_st_step_time_domain_audit.json",
+    "asyncwatchnet_lead_pareto_devselect_1to5L.json",
+    "asyncwatchnet_watch_st_step_time_domain_audit.json",
 )
 
 # Ordered list of (artifact_filename, make_target_or_None, uses_provider)
 MODEL_DEPENDENT_ARTIFACTS: tuple[tuple[str, str | None, bool], ...] = (
-    ("asyncwatchnet_v4_3_deveval_report.json", None, False),
-    ("asyncwatchnet_v4_3_salinas_virtual_trial.json", "virtual-trial", True),
-    ("asyncwatchnet_v4_3_clinical_validation.json", "eval", True),
-    ("asyncwatchnet_v4_3_manuscript_supplement.json", "eval-supplement", True),
-    ("asyncwatchnet_v4_3_remediation_supplement.json", "audit", True),
-    ("asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json", "wearables", False),
+    ("asyncwatchnet_deveval_report.json", None, False),
+    ("asyncwatchnet_salinas_virtual_trial.json", "virtual-trial", True),
+    ("asyncwatchnet_clinical_validation.json", "eval", True),
+    ("asyncwatchnet_manuscript_supplement.json", "eval-supplement", True),
+    ("asyncwatchnet_remediation_supplement.json", "audit", True),
+    ("asyncwatchnet_real_wearable_and_polarity_guard_audit.json", "wearables", False),
 )
 
 
@@ -177,7 +177,7 @@ def _render_cohorts_footnote(cv: dict[str, Any]) -> str:
     g_h1 = _sweep_auroc(cv, "Georgia 10k: Terr Non-STE Isch (H1) vs Pure NSR")
     g_h0 = _sweep_auroc(cv, "Georgia 10k: Primary STE (non-BER, H0) vs Pure NSR")
     return (
-        "*Separate non-combined endpoints in `artifacts/asyncwatchnet_v4_3_clinical_validation.json` "
+        "*Separate non-combined endpoints in `artifacts/asyncwatchnet_clinical_validation.json` "
         "(`binary_multi_specificity_sweep`, monotonic `3\u21924`-lead AUROC): "
         f"**MIMIC F9** Active Non-STE Ischemia (`H1`, `n=964`) vs. All Controls = `{m_h1:.3f}` "
         f"(Acute MI/STEMI `H0`, `n=1,380` = `{m_h0:.3f}`, vs. Pure Normal = `{m_h0_pn:.3f}`); "
@@ -434,9 +434,9 @@ def promote_release(
 
     # 4. Auto-update published Markdown docs from the promoted JSONs
     if not dry_run:
-        vt = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
-        cv = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_v4_3_clinical_validation.json").read_text(encoding="utf-8"))
-        rw = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json").read_text(encoding="utf-8"))
+        vt = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+        cv = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_clinical_validation.json").read_text(encoding="utf-8"))
+        rw = json.loads((root / CANONICAL_ARTIFACTS_DIR / "asyncwatchnet_real_wearable_and_polarity_guard_audit.json").read_text(encoding="utf-8"))
         update_published_docs(root, vt, cv, rw, dry_run=False)
     else:
         print("[dry-run] Would update README.md, docs/overview.md, and docs/cohorts.md from promoted JSONs")

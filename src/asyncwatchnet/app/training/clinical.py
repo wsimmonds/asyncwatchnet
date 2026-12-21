@@ -1227,14 +1227,15 @@ def _train_clinical_from_scratch_impl(
     M_sel = np.concatenate([M_ptb_f9[ptb_sel_m], f8_parts["dev_select"]["M"]], axis=0)
 
     # 4. Train 2-Member Dual-Mode AsyncWatchNetClinical Ensemble
-    partial_dir = os.path.join(out_weights_dir, f".partial_{output_tag}")
+    tag_prefix = f"{output_tag}_" if output_tag else ""
+    partial_dir = os.path.join(out_weights_dir, f".partial_{output_tag}" if output_tag else ".partial_clinical")
     os.makedirs(partial_dir, exist_ok=True)
     trained_sds: List[Dict[str, torch.Tensor]] = []
     trained_models: List[AsyncWatchNetClinical] = []
     seed_histories: List[Dict[str, Any]] = []
     pool_loc = f"on {device}" if pool_on_gpu else "pinned CPU"
     print(
-        f"\n[train] AsyncWatchNet ({output_tag}; {'Best-SQI Trained + ' if best_sqi_mode else ''}42 Hz FIR + RMS Slab-C + 150-D Biophysical+3D-VCG): "
+        f"\n[train] AsyncWatchNet ({output_tag or 'clinical'}; {'Best-SQI Trained + ' if best_sqi_mode else ''}42 Hz FIR + RMS Slab-C + 150-D Biophysical+3D-VCG): "
         f"{len(rng_seeds)} members | GPU='{runtime_cfg['gpu_name']}' (batch_size={eff_bsz}, compile={runtime_cfg['use_torch_compile']}, max_epochs={max_epochs}) | "
         f"POOL={n_total_train:,} ({pool_gb:.2f} GB {pool_loc}) | Vault=SEALED",
         flush=True,
@@ -1252,7 +1253,7 @@ def _train_clinical_from_scratch_impl(
     }
     for s_idx, seed in enumerate(rng_seeds):
         member_num = s_idx + 1
-        resume_file = os.path.join(partial_dir, f"{output_tag}_member{member_num}_seed{seed}_n{n_total_train}.pt")
+        resume_file = os.path.join(partial_dir, f"{tag_prefix}member{member_num}_seed{seed}_n{n_total_train}.pt")
         best_sd, best_m, hist = _train_single_clinical_member(
             member_num=member_num,
             n_members=len(rng_seeds),
@@ -1410,7 +1411,7 @@ def _train_clinical_from_scratch_impl(
     slab_energy = audit_slab_energy(trained_models, f8_parts["dev_eval"]["x4"], device=device, max_n=512)
 
     # 7. Save Checkpoint
-    ckpt_name = f"asyncwatchnet_{output_tag}_clinical.pt"
+    ckpt_name = f"asyncwatchnet_{tag_prefix}clinical.pt"
     ckpt_path = os.path.join(out_weights_dir, ckpt_name)
     resolved_version = version_str or ("4.1.0-best-sqi-trained" if best_sqi_mode else "4.0.0-hospital-invariant-3dvcg")
     ckpt_payload = {
@@ -1555,8 +1556,8 @@ def _train_clinical_from_scratch_impl(
         fa_groups.append(("BBB/LVH/Paced", m_mimic))
     fa_dict = _summarize_deveval_false_alarms(tri_m3, tri_m4, tuple(fa_groups))
 
-    svg_name = f"asyncwatchnet_{output_tag}_3L_vs_4L_deveval.svg"
-    json_name = f"asyncwatchnet_{output_tag}_deveval_report.json"
+    svg_name = f"asyncwatchnet_{tag_prefix}3L_vs_4L_deveval.svg"
+    json_name = f"asyncwatchnet_{tag_prefix}deveval_report.json"
     fa_svg = {
         k: {"v3_3L_fa_pct": v["v4_3L_fa_pct"], "v3_4L_fa_pct": v["v4_4L_fa_pct"]}
         for k, v in fa_dict.items()
@@ -1729,8 +1730,8 @@ def train_clinical_model(
         dry_wander_prob=dry_wander_prob,
         train_polarity_guard=train_polarity_guard,
         split_confounder_head=split_confounder_head,
-        version_str="4.3.0-deterministic-mimic-clean-7head" if split_confounder_head else "4.3.0-deterministic-mimic-clean",
-        output_tag="v4_3",
+        version_str="4.4.0-deterministic-mimic-clean-7head" if split_confounder_head else "4.4.0-deterministic-mimic-clean",
+        output_tag="",
     )
 
 
@@ -1744,8 +1745,8 @@ class TrainCommand(Command):
     memory_gb = 64
     timeout_s = 14400
     expected_outputs = (
-        ("weights_v43/asyncwatchnet_v4_3_clinical.pt", "{out_weights_dir}/asyncwatchnet_v4_3_clinical.pt"),
-        ("artifacts/asyncwatchnet_v4_3_deveval_report.json", "{out_dir}/asyncwatchnet_v4_3_deveval_report.json"),
+        ("{out_weights_dir_vol}/asyncwatchnet_clinical.pt", "{out_weights_dir}/asyncwatchnet_clinical.pt"),
+        ("artifacts/asyncwatchnet_deveval_report.json", "{out_dir}/asyncwatchnet_deveval_report.json"),
     )
 
     @classmethod

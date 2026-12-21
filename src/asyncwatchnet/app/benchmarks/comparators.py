@@ -634,7 +634,7 @@ def _train_single_6head_variant(
 ) -> Tuple[nn.Module, Dict[str, Any]]:
     """Train or resume a single 6-head comparator/Pareto/ablation variant, calibrate on `CONFORMAL-CAL`, and evaluate."""
     os.makedirs(out_weights_dir, exist_ok=True)
-    ckpt_path = os.path.join(out_weights_dir, f"v43_exp_{variant_name}.pt")
+    ckpt_path = os.path.join(out_weights_dir, f"exp_{variant_name}.pt")
     if resume and reuse_trained_model is None:
         loaded = _try_load_finished_experiment_variant(ckpt_path, variant_name, model_fn, device)
         if loaded is not None:
@@ -929,11 +929,11 @@ def run_lead_pareto_suite(
         results["12L_simultaneous_hospital_ceiling"] = summ12
 
     rep = {
-        "suite": "AsyncWatchNet-v4.3 Sequential Lead-Count Stopping-Point Pareto (1L..8L Sequential vs. Simultaneous 12L Ceiling)",
+        "suite": "AsyncWatchNet Sequential Lead-Count Stopping-Point Pareto (1L..8L Sequential vs. Simultaneous 12L Ceiling)",
         "elapsed_seconds": round(time.time() - t0, 2),
         "results": results,
     }
-    jname = "asyncwatchnet_v4_3_lead_pareto.json"
+    jname = "asyncwatchnet_lead_pareto.json"
     jpath = os.path.join(out_artifacts_dir, jname)
     with open(jpath, "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=2)
@@ -998,9 +998,9 @@ def run_external_baselines_suite(
             )
             results[n3] = summ3
 
-    # Matched Synchronous 4-Lead Control (`SyncWatchNet-v4.3`): trained on SIMULTANEOUS 2.50 s windows `[0:624]`,
+    # Matched Synchronous 4-Lead Control (`SyncWatchNet`): trained on SIMULTANEOUS 2.50 s windows `[0:624]`,
     # evaluated BOTH synchronously `[0:624]` and sequentially `[0:624, 624:1248, 1248:1872, 1872:2496]`!
-    if not wanted or "syncwatchnet_v43" in wanted:
+    if not wanted or "syncwatchnet" in wanted:
         def _prep_sync(raw8: torch.Tensor, _idx: torch.Tensor):
             # Simultaneous 2.50 s window across all 4 channels (preventing augment_clinical_batch_on_device stagger by passing hlb=ones_flag)
             st = int(torch.randint(0, FULL_LEN - SEG_LEN_4LEAD + 1, (1,)).item())
@@ -1019,7 +1019,7 @@ def run_external_baselines_suite(
             return np.concatenate(out, axis=0), sq
 
         sync_model, summ_sync = _train_single_6head_variant(
-            "base_syncwatchnet_v43_simultaneous",
+            "base_syncwatchnet_simultaneous",
             lambda: SyncWatchNetControl(n_heads=6),
             _prep_sync,
             lambda m, b8, dev: _infer_sync_eval(m, b8, dev, sequential=False),
@@ -1040,14 +1040,14 @@ def run_external_baselines_suite(
             "simultaneous_4l_h0_auroc": round(float(calc_auroc(ac10[k10].astype(np.int64), p_syn[k10, 0])), 4),
             "disjoint_sequential_4l_h0_auroc": round(float(calc_auroc(ac10[k10].astype(np.int64), p_seq[k10, 0])), 4),
         }
-        results["syncwatchnet_v43"] = summ_sync
+        results["syncwatchnet"] = summ_sync
 
     rep = {
-        "suite": "AsyncWatchNet-v4.3 Matched External Comparator Baselines (6-Head Acute Triage)",
+        "suite": "AsyncWatchNet Matched External Comparator Baselines (6-Head Acute Triage)",
         "elapsed_seconds": round(time.time() - t0, 2),
         "results": results,
     }
-    jname = "asyncwatchnet_v4_3_external_baselines.json"
+    jname = "asyncwatchnet_external_baselines.json"
     with open(os.path.join(out_artifacts_dir, jname), "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=2)
     rep["json_artifact"] = jname
@@ -1127,11 +1127,11 @@ def run_single_factor_ablations_suite(
         results[aname] = summ
 
     rep = {
-        "suite": "AsyncWatchNet-v4.3 Clean Single-Factor Component Ablations (Streams A-D, Beat-CNN/WCT Drift, & Harmonization)",
+        "suite": "AsyncWatchNet Clean Single-Factor Component Ablations (Streams A-D, Beat-CNN/WCT Drift, & Harmonization)",
         "elapsed_seconds": round(time.time() - t0, 2),
         "results": results,
     }
-    jname = "asyncwatchnet_v4_3_single_factor_ablations.json"
+    jname = "asyncwatchnet_single_factor_ablations.json"
     with open(os.path.join(out_artifacts_dir, jname), "w", encoding="utf-8") as fh:
         json.dump(rep, fh, indent=2)
     rep["json_artifact"] = jname
@@ -1186,7 +1186,7 @@ class ParetoCommand(_ExperimentCommand):
     name = "pareto"
     help = "Train and compare 1-lead through 8-lead sequential watch models against a simultaneous 12-lead hospital ceiling to measure the lead-count trade-off."
     expected_outputs = (
-        ("artifacts/asyncwatchnet_v4_3_lead_pareto.json", "{out_dir}/asyncwatchnet_v4_3_lead_pareto.json"),
+        ("artifacts/asyncwatchnet_lead_pareto.json", "{out_dir}/asyncwatchnet_lead_pareto.json"),
     )
     runner = staticmethod(run_lead_pareto_suite)
 
@@ -1195,7 +1195,7 @@ class BaselinesCommand(_ExperimentCommand):
     name = "baselines"
     help = "Train and evaluate published comparator architectures (Han 2021, LightX3ECG, SEResNet18, SyncWatchNet) on the exact same splits."
     expected_outputs = (
-        ("artifacts/asyncwatchnet_v4_3_external_baselines.json", "{out_dir}/asyncwatchnet_v4_3_external_baselines.json"),
+        ("artifacts/asyncwatchnet_external_baselines.json", "{out_dir}/asyncwatchnet_external_baselines.json"),
     )
     runner = staticmethod(run_external_baselines_suite)
 
@@ -1204,7 +1204,7 @@ class AblationsCommand(_ExperimentCommand):
     name = "ablations"
     help = "Remove one architectural or signal-processing component at a time (feature streams, beat alignment, 42 Hz filter) to measure each piece's contribution."
     expected_outputs = (
-        ("artifacts/asyncwatchnet_v4_3_single_factor_ablations.json", "{out_dir}/asyncwatchnet_v4_3_single_factor_ablations.json"),
+        ("artifacts/asyncwatchnet_single_factor_ablations.json", "{out_dir}/asyncwatchnet_single_factor_ablations.json"),
     )
     runner = staticmethod(run_single_factor_ablations_suite)
 

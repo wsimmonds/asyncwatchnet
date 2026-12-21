@@ -1024,9 +1024,7 @@ def run_manuscript_supplement_suite(
         report["cohorts_full_3zone_ci95"]["chapman_45k"] = _strip_cache(res_ch)
 
     report["elapsed_seconds"] = round(time.time() - t0, 2)
-    ckpt_base_l = os.path.basename(checkpoint_path).lower()
-    is_v43 = any(tok in ckpt_base_l for tok in ("v4_3", "v43"))
-    json_name = "asyncwatchnet_v4_3_manuscript_supplement.json" if is_v43 else "asyncwatchnet_v4_2_manuscript_supplement.json"
+    json_name = "asyncwatchnet_manuscript_supplement.json"
     json_path = os.path.join(out_artifacts_dir, json_name)
     tmp_j = f"{json_path}.tmp.{os.getpid()}"
     with open(tmp_j, "w", encoding="utf-8") as fh:
@@ -1103,7 +1101,7 @@ class EvalSupplementCommand(Command):
     memory_gb = 32
     timeout_s = 5400
     expected_outputs = (
-        ("artifacts/asyncwatchnet_v4_3_manuscript_supplement.json", "{out_dir}/asyncwatchnet_v4_3_manuscript_supplement.json"),
+        ("artifacts/asyncwatchnet_manuscript_supplement.json", "{out_dir}/asyncwatchnet_manuscript_supplement.json"),
     )
 
     @classmethod

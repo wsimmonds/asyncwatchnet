@@ -59,12 +59,12 @@ def test_locked_checkpoints_sha256_and_deserialization():
             assert h.hexdigest() == expected, f"SHA-256 mismatch for {rel}"
             verified[rel.strip()] = expected
 
-    assert "weights/asyncwatchnet_v4_3_clinical.pt" in verified
+    assert "weights/asyncwatchnet_clinical.pt" in verified
     assert "weights/asyncwatchnet_polarity_guard.pt" in verified
 
-    # Verify frozen v4.3 ensemble deserializes cleanly on CPU
+    # Verify frozen ensemble deserializes cleanly on CPU
     models, *_ = load_clinical_checkpoint(
-        os.path.join(repo_root, "weights/asyncwatchnet_v4_3_clinical.pt"),
+        os.path.join(repo_root, "weights/asyncwatchnet_clinical.pt"),
         device=torch.device("cpu"),
     )
     assert len(models) == 2
@@ -192,7 +192,7 @@ def test_gcp_vertex_custom_job_spec_and_fuse_path_rewriting(tmp_path):
             "--weights-dir", str(w_dir),
             "--out-weights-dir", "weights",
             "--out-dir", "artifacts",
-            "--checkpoint", "weights/asyncwatchnet_v4_3_clinical.pt",
+            "--checkpoint", "weights/asyncwatchnet_clinical.pt",
             "--max-epochs", "20",
         ],
         bucket="gs://my-ecg-bucket/",
@@ -202,7 +202,7 @@ def test_gcp_vertex_custom_job_spec_and_fuse_path_rewriting(tmp_path):
     assert "/gcs/my-ecg-bucket/weights" in rewritten
     assert "/gcs/my-ecg-bucket/artifacts" in rewritten
     assert "/tmp/awn_work/weights" in rewritten
-    assert "/gcs/my-ecg-bucket/weights/asyncwatchnet_v4_3_clinical.pt" in rewritten
+    assert "/gcs/my-ecg-bucket/weights/asyncwatchnet_clinical.pt" in rewritten
     assert "--max-epochs" in rewritten and "20" in rewritten
 
     spec_spot = build_vertex_custom_job_config(
@@ -259,7 +259,7 @@ def test_cli_unified_provider_parsing_and_job_spec_builder():
     assert "--gpu" not in job.local_args
     assert "--spot" not in job.local_args
     assert "--max-epochs" in job.local_args and "15" in job.local_args
-    assert any("asyncwatchnet_v4_3_clinical.pt" in d[0] for d in job.download_paths)
+    assert any("asyncwatchnet_clinical.pt" in d[0] for d in job.download_paths)
 
 
 def test_cli_resolves_provider_from_env_file_with_cli_and_shell_precedence(tmp_path, monkeypatch):
@@ -816,27 +816,27 @@ def test_modal_window_benchmark_and_recalibrate_dynamic_ckpt_sha_and_default_thr
     assert sig.parameters["sqi_fallback_thr"].default == 0.60
 
     # Dynamic remote_vol_rel derivation
-    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights.v42/custom_v4_2.pt") == (
-        "weights_v42",
-        "custom_v4_2.pt",
-        "weights_v42/custom_v4_2.pt",
+    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights/asyncwatchnet_clinical.pt") == (
+        "weights",
+        "asyncwatchnet_clinical.pt",
+        "weights/asyncwatchnet_clinical.pt",
     )
-    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights.v43/my_v43.pt") == (
-        "weights_v43",
-        "my_v43.pt",
-        "weights_v43/my_v43.pt",
+    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights.candidate/asyncwatchnet_clinical.pt") == (
+        "weights_candidate",
+        "asyncwatchnet_clinical.pt",
+        "weights_candidate/asyncwatchnet_clinical.pt",
     )
-    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights.v44/asyncwatchnet_v4_3_clinical.pt") == (
-        "weights_v44",
-        "asyncwatchnet_v4_3_clinical.pt",
-        "weights_v44/asyncwatchnet_v4_3_clinical.pt",
+    assert modal_provider._resolve_modal_checkpoint_vol_rel("/tmp/other/custom.pt") == (
+        "weights",
+        "custom.pt",
+        "weights/custom.pt",
     )
-    assert modal_provider._resolve_modal_volume_subdir("weights.v44", "weights_v43") == "weights_v44"
-    assert modal_provider._resolve_modal_volume_subdir("/tmp/run/artifacts_v44", "artifacts") == "artifacts_v44"
-    assert modal_provider._resolve_modal_volume_subdir("", "weights_v43") == "weights_v43"
+    assert modal_provider._resolve_modal_volume_subdir("weights.candidate", "weights") == "weights_candidate"
+    assert modal_provider._resolve_modal_volume_subdir("/tmp/run/artifacts_candidate", "artifacts") == "artifacts_candidate"
+    assert modal_provider._resolve_modal_volume_subdir("", "weights") == "weights"
 
     # In-worker SHA-256 verification fails loudly when /vol checkpoint bytes differ from local checkpoint
-    local_ckpt = tmp_path / "custom_v4_2.pt"
+    local_ckpt = tmp_path / "custom_clinical.pt"
     local_ckpt.write_bytes(b"good-local-checkpoint")
     corrupt_vol_ckpt = tmp_path / "corrupt_vol.pt"
     corrupt_vol_ckpt.write_bytes(b"corrupted-volume-bytes")
@@ -848,14 +848,14 @@ def test_modal_window_benchmark_and_recalibrate_dynamic_ckpt_sha_and_default_thr
     real_open = open
 
     def _fake_exists(p):
-        if str(p) == "/app/weights_v42/custom_v4_2.pt":
+        if str(p) == "/app/weights/custom_clinical.pt":
             return False
-        if str(p) == "/vol/weights_v42/custom_v4_2.pt":
+        if str(p) == "/vol/weights/custom_clinical.pt":
             return True
         return real_exists(p)
 
     def _fake_open(p, *a, **k):
-        if str(p) == "/vol/weights_v42/custom_v4_2.pt":
+        if str(p) == "/vol/weights/custom_clinical.pt":
             return real_open(corrupt_vol_ckpt, *a, **k)
         return real_open(p, *a, **k)
 

@@ -67,22 +67,12 @@ def _resolve_modal_volume_subdir(local_dir: str, default: str) -> str:
 
 def _resolve_modal_checkpoint_vol_rel(checkpoint_path: str) -> tuple[str, str, str]:
     """Derive `(vol_wdir, ckpt_base, remote_vol_rel)` dynamically from `checkpoint_path`."""
-    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_v4_3_clinical.pt"
+    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_clinical.pt"
     parent_base = os.path.basename(os.path.dirname(os.path.normpath(checkpoint_path))) if checkpoint_path else ""
     if parent_base.lower().startswith("weights"):
-        vol_wdir = _resolve_modal_volume_subdir(parent_base, "weights_v43")
+        vol_wdir = _resolve_modal_volume_subdir(parent_base, "weights")
         return vol_wdir, ckpt_base, f"{vol_wdir}/{ckpt_base}"
-    low = ckpt_base.lower()
-    if "v4_4" in low or "v44" in low:
-        vol_wdir = "weights_v44"
-    elif "v4_3" in low or "v43" in low:
-        vol_wdir = "weights_v43"
-    elif "v4_2" in low or "v42" in low:
-        vol_wdir = "weights_v42"
-    elif "v4_1" in low or "v41" in low:
-        vol_wdir = "weights_v41"
-    else:
-        vol_wdir = "weights_v4"
+    vol_wdir = "weights"
     return vol_wdir, ckpt_base, f"{vol_wdir}/{ckpt_base}"
 
 
@@ -161,7 +151,7 @@ def _download_from_modal_volume(vol, remote_rel: str, local_dest: str, max_attem
 
 
 def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env") -> List[str]:
-    """Pull already-committed `v4.3` remediation/Pareto/baseline/ablation JSON artifacts from Modal Volume (zero GPU)."""
+    """Pull already-committed remediation/Pareto/baseline/ablation JSON artifacts from Modal Volume (zero GPU)."""
     provider = ModalProvider()
     provider.validate(TrainingConfig(out_dir=out_dir, gpu=None, env_file=env_file))
     import modal
@@ -169,10 +159,10 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
     volume_name = os.environ.get("MODAL_VOLUME", "asyncwatchnet-training").strip() or "asyncwatchnet-training"
     vol = modal.Volume.from_name(volume_name, create_if_missing=False)
     candidates = [
-        "asyncwatchnet_v4_3_remediation_supplement.json",
-        "asyncwatchnet_v4_3_lead_pareto.json",
-        "asyncwatchnet_v4_3_external_baselines.json",
-        "asyncwatchnet_v4_3_single_factor_ablations.json",
+        "asyncwatchnet_remediation_supplement.json",
+        "asyncwatchnet_lead_pareto.json",
+        "asyncwatchnet_external_baselines.json",
+        "asyncwatchnet_single_factor_ablations.json",
     ]
     pulled: List[str] = []
     for fname in candidates:
@@ -191,8 +181,8 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
         except Exception as exc:  # noqa: BLE001
             print(f"[skip] '{remote_rel}' not yet on Modal Volume or unreadable ({exc})", flush=True)
 
-    # Also check `/vol/weights_v43_experiments/v43_exp_pareto_*.pt` so partial 1L..5L runs can assemble JSON directly!
-    pareto_json = os.path.join(out_dir, "asyncwatchnet_v4_3_lead_pareto.json")
+    # Also check `/vol/weights_experiments/exp_pareto_*.pt` so partial 1L..5L runs can assemble JSON directly!
+    pareto_json = os.path.join(out_dir, "asyncwatchnet_lead_pareto.json")
     if pareto_json not in pulled:
         try:
             import json
@@ -200,11 +190,11 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
 
             import torch
 
-            w_entries = vol.listdir("weights_v43_experiments")
+            w_entries = vol.listdir("weights_experiments")
             pt_names = sorted(
                 os.path.basename(e.path.rstrip("/"))
                 for e in w_entries
-                if os.path.basename(e.path.rstrip("/")).startswith("v43_exp_pareto_")
+                if os.path.basename(e.path.rstrip("/")).startswith("exp_pareto_")
                 and os.path.basename(e.path.rstrip("/")).endswith(".pt")
             )
             if pt_names:
@@ -212,9 +202,9 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
                 with tempfile.TemporaryDirectory() as td:
                     for ptn in pt_names:
                         loc_pt = os.path.join(td, ptn)
-                        _download_from_modal_volume(vol, f"weights_v43_experiments/{ptn}", loc_pt)
+                        _download_from_modal_volume(vol, f"weights_experiments/{ptn}", loc_pt)
                         ck = torch.load(loc_pt, map_location="cpu", weights_only=False)
-                        cfg_name = ptn.replace("v43_exp_pareto_", "").replace(".pt", "")
+                        cfg_name = ptn.replace("exp_pareto_", "").replace(".pt", "")
                         if "summary" in ck:
                             summ = dict(ck["summary"])
                             k_str = cfg_name.split("L_", 1)[0]
@@ -227,7 +217,7 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
                 if assembled:
                     os.makedirs(out_dir, exist_ok=True)
                     rep = {
-                        "suite": "AsyncWatchNet-v4.3 Sequential Lead-Count Stopping-Point Pareto (1L..5L Partial Sweep)",
+                        "suite": "AsyncWatchNet Sequential Lead-Count Stopping-Point Pareto (1L..5L Partial Sweep)",
                         "results": assembled,
                     }
                     with open(pareto_json, "w", encoding="utf-8") as fh:
@@ -239,12 +229,12 @@ def pull_artifacts_from_modal(out_dir: str = "artifacts", env_file: str = ".env"
                     )
             else:
                 print(
-                    "[NOTE] No externally flushed 'weights_v43_experiments/v43_exp_pareto_*.pt' files visible on Modal Volume yet "
+                    "[NOTE] No externally flushed 'weights_experiments/exp_pareto_*.pt' files visible on Modal Volume yet "
                     "(Volume v1 buffers writes inside the running container until vol.commit() on container exit).",
                     flush=True,
                 )
         except Exception as exc:  # noqa: BLE001
-            print(f"[NOTE] Could not list 'weights_v43_experiments' on Modal Volume yet ({exc}).", flush=True)
+            print(f"[NOTE] Could not list 'weights_experiments' on Modal Volume yet ({exc}).", flush=True)
     return pulled
 
 
@@ -598,7 +588,7 @@ def run_clinical_eval_on_modal(
     app_name = os.environ.get("MODAL_EVAL_APP_NAME", "asyncwatchnet-eval").strip() or "asyncwatchnet-eval"
     timeout_s = int(os.environ.get("MODAL_VAULT_TIMEOUT_SECONDS", "5400"))
 
-    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_v4_3_clinical.pt"
+    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_clinical.pt"
     print(
         f"[asyncwatchnet] provider='modal' | command='eval' | ckpt='{ckpt_base}' | capture='{capture_mode}' | "
         f"gpu='{resolved_gpu}' (32 GiB RAM) | mimic_cap={mimic_stress_cap:,} | chapman={run_chapman} | "
@@ -897,7 +887,7 @@ def run_manuscript_supplement_on_modal(
     app_name = "asyncwatchnet-eval-supplement"
     timeout_s = int(os.environ.get("MODAL_VAULT_TIMEOUT_SECONDS", "5400"))
 
-    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_v4_3_clinical.pt"
+    ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_clinical.pt"
     print(
         f"[asyncwatchnet] provider='modal' | command='eval-supplement' | ckpt='{ckpt_base}' | "
         f"gpu='{resolved_gpu}' (32 GiB RAM) | n_boot={n_boot} | mimic_misp_cap={mimic_misplacement_cap:,} | "
@@ -1085,7 +1075,7 @@ def run_clinical_train_on_modal(
     volume_name = os.environ.get("MODAL_VOLUME", "asyncwatchnet-training").strip() or "asyncwatchnet-training"
     app_name = "asyncwatchnet-train"
     timeout_s = int(os.environ.get("MODAL_V4_TIMEOUT_SECONDS", "14400"))
-    remote_wdir = _resolve_modal_volume_subdir(out_weights_dir, "weights_v43")
+    remote_wdir = _resolve_modal_volume_subdir(out_weights_dir, "weights")
     remote_adir = _resolve_modal_volume_subdir(out_artifacts_dir, "artifacts")
 
     print(
@@ -1113,7 +1103,7 @@ def run_clinical_train_on_modal(
         retries=modal.Retries(max_retries=2, backoff_coefficient=1.0, initial_delay=5.0),
         serialized=True,
     )
-    def _train_v43_gpu_worker(r_wdir: str, r_adir: str) -> tuple[dict, str, str, str, str]:
+    def _train_clinical_gpu_worker(r_wdir: str, r_adir: str) -> tuple[dict, str, str, str, str]:
         import torch
 
         from asyncwatchnet.app.training.clinical import train_clinical_model
@@ -1163,7 +1153,7 @@ def run_clinical_train_on_modal(
             vol.commit()
 
     with modal.enable_output(), app.run():
-        rep, ckpt_rel, json_rel, svg_rel, pg_rel = _train_v43_gpu_worker.remote(remote_wdir, remote_adir)
+        rep, ckpt_rel, json_rel, svg_rel, pg_rel = _train_clinical_gpu_worker.remote(remote_wdir, remote_adir)
 
     os.makedirs(out_weights_dir, exist_ok=True)
     os.makedirs(out_artifacts_dir, exist_ok=True)

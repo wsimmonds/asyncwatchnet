@@ -56,7 +56,7 @@ from ...core.triage.safety import (
 )
 from ..calibration.capture import BestSQIFallbackConfig, infer_best_sqi_fb_5s
 
-VIRTUAL_TRIAL_ARTIFACT = "asyncwatchnet_v4_3_salinas_virtual_trial.json"
+VIRTUAL_TRIAL_ARTIFACT = "asyncwatchnet_salinas_virtual_trial.json"
 WAVEFORM_VARIANTS: Tuple[str, ...] = ("clean_hospital", "apple_watch_s9_12db", "apple_watch_s9_6db")
 
 

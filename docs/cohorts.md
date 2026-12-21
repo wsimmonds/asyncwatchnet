@@ -25,7 +25,7 @@ AsyncWatchNet is evaluated strictly on held-out hospital ECG archives excluded f
 | Georgia G12EC (Territorial Ischemia) | 10,292 | 0.705 / 0.938 | 95.9% | 64.4% | 94.5% |
 | Chapman–Shaoxing (China) | 45,150 | 0.921 / 0.936 | 99.2% | 58.5% | 94.2% |
 
-*Separate non-combined endpoints in `artifacts/asyncwatchnet_v4_3_clinical_validation.json` (`binary_multi_specificity_sweep`, monotonic `3→4`-lead AUROC): **MIMIC F9** Active Non-STE Ischemia (`H1`, `n=964`) vs. All Controls = `0.972` (Acute MI/STEMI `H0`, `n=1,380` = `0.909`, vs. Pure Normal = `0.966`); **PTB-XL F10** Any Acute Ischemia (`MI/ISC*`, `n=247`) vs. Pure Normal = `0.972` (vs. All Controls = `0.931`); **Georgia 10k** Territorial Non-STE Ischemia (`H1`, `n=1,568`) vs. Pure NSR = `0.972` (Primary STE `H0`, `n=98` = `0.905`).*
+*Separate non-combined endpoints in `artifacts/asyncwatchnet_clinical_validation.json` (`binary_multi_specificity_sweep`, monotonic `3→4`-lead AUROC): **MIMIC F9** Active Non-STE Ischemia (`H1`, `n=964`) vs. All Controls = `0.972` (Acute MI/STEMI `H0`, `n=1,380` = `0.909`, vs. Pure Normal = `0.966`); **PTB-XL F10** Any Acute Ischemia (`MI/ISC*`, `n=247`) vs. Pure Normal = `0.972` (vs. All Controls = `0.931`); **Georgia 10k** Territorial Non-STE Ischemia (`H1`, `n=1,568`) vs. Pure NSR = `0.972` (Primary STE `H0`, `n=98` = `0.905`).*
 
 ## Simulated Smartwatch Hardware & Motion Stress
 

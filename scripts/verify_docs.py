@@ -9,13 +9,13 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODEL_WEIGHT_REL = Path("weights/asyncwatchnet_v4_3_clinical.pt")
+MODEL_WEIGHT_REL = Path("weights/asyncwatchnet_clinical.pt")
 GUARD_WEIGHT_REL = Path("weights/asyncwatchnet_polarity_guard.pt")
 
 MODEL_INDEPENDENT_ARTIFACTS = frozenset(
     {
-        "asyncwatchnet_v4_3_lead_pareto_devselect_1to5L.json",
-        "asyncwatchnet_v4_3_watch_st_step_time_domain_audit.json",
+        "asyncwatchnet_lead_pareto_devselect_1to5L.json",
+        "asyncwatchnet_watch_st_step_time_domain_audit.json",
     }
 )
 
@@ -268,10 +268,10 @@ def verify_all(root: Path, *, check_commands_doc: bool = True) -> tuple[list[str
     errors.extend(sha_errs)
     notes.extend(sha_notes)
 
-    vt = json.loads((root / "artifacts/asyncwatchnet_v4_3_salinas_virtual_trial.json").read_text(encoding="utf-8"))
-    cv = json.loads((root / "artifacts/asyncwatchnet_v4_3_clinical_validation.json").read_text(encoding="utf-8"))
+    vt = json.loads((root / "artifacts/asyncwatchnet_salinas_virtual_trial.json").read_text(encoding="utf-8"))
+    cv = json.loads((root / "artifacts/asyncwatchnet_clinical_validation.json").read_text(encoding="utf-8"))
     rw = json.loads(
-        (root / "artifacts/asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json").read_text(encoding="utf-8")
+        (root / "artifacts/asyncwatchnet_real_wearable_and_polarity_guard_audit.json").read_text(encoding="utf-8")
     )
 
     errors.extend(check_readme_virtual_trial(root, vt))

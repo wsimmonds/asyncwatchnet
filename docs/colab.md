@@ -12,7 +12,7 @@ You can verify the shipped release, reproduce the Salinas-matched case-control v
 ## Which Notebook Should I Use?
 
 ### 1. Zero-Shot Reproduction & Virtual Trial (Free T4)
-Use [`notebooks/colab_reproduce_eval.ipynb`](../notebooks/colab_reproduce_eval.ipynb) if you want to verify the shipped frozen weights (`weights/asyncwatchnet_v4_3_clinical.pt` and `weights/asyncwatchnet_polarity_guard.pt`) and reproduce published tables on open-access hospital cohorts:
+Use [`notebooks/colab_reproduce_eval.ipynb`](../notebooks/colab_reproduce_eval.ipynb) if you want to verify the shipped frozen weights (`weights/asyncwatchnet_clinical.pt` and `weights/asyncwatchnet_polarity_guard.pt`) and reproduce published tables on open-access hospital cohorts:
 
 - Runs `scripts/verify_release.py` (SHA-256 checksums, CycloneDX SBOM, frozen weight load, full unit test suite).
 - Runs `virtual-trial` (Salinas-matched case-control benchmark across PTB-XL Fold 10, US Georgia 10k, and Chapman-Shaoxing 45k under clean leads and simulated Apple Watch S9 +12 dB / +6 dB noise).

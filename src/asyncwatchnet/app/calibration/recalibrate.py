@@ -379,8 +379,8 @@ class RecalibrateCommand(Command):
     memory_gb = 32
     timeout_s = 2400
     expected_outputs = (
-        ("weights_v43/asyncwatchnet_v4_bestsqi_clinical.pt", "{out_weights_dir}/asyncwatchnet_v4_bestsqi_clinical.pt"),
-        ("artifacts/asyncwatchnet_v4_bestsqi_recal_deveval_report.json", "{out_dir}/asyncwatchnet_v4_bestsqi_recal_deveval_report.json"),
+        ("{out_weights_dir_vol}/asyncwatchnet_bestsqi_clinical.pt", "{out_weights_dir}/asyncwatchnet_bestsqi_clinical.pt"),
+        ("artifacts/asyncwatchnet_bestsqi_recal_deveval_report.json", "{out_dir}/asyncwatchnet_bestsqi_recal_deveval_report.json"),
     )
 
     @classmethod

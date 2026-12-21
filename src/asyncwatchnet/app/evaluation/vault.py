@@ -557,16 +557,8 @@ def _eval_binary_sweep_row(
 
 
 def _resolve_validation_json_name(checkpoint_path: str, use_best_sqi: bool) -> str:
-    ckpt_base_l = os.path.basename(checkpoint_path).lower()
-    if "v4_3" in ckpt_base_l or "v43" in ckpt_base_l:
-        return "asyncwatchnet_v4_3_clinical_validation.json"
-    if "v4_2" in ckpt_base_l or "v42" in ckpt_base_l:
-        return "asyncwatchnet_v4_2_clinical_validation.json"
-    if "v4_1" in ckpt_base_l or "v41" in ckpt_base_l:
-        return "asyncwatchnet_v4_1_clinical_validation.json"
-    if use_best_sqi:
-        return "asyncwatchnet_v4_bestsqi_clinical_validation.json"
-    return "asyncwatchnet_v4_clinical_validation.json"
+    del checkpoint_path, use_best_sqi
+    return "asyncwatchnet_clinical_validation.json"
 
 
 

@@ -126,19 +126,19 @@ train:
 eval:
 	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) eval $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-dir "$(OUT_DIR)"
 
 virtual-trial:
 	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) virtual-trial $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-dir "$(OUT_DIR)" --allow-downloads
 
 eval-supplement:
 	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) eval-supplement $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-dir "$(OUT_DIR)"
 
 retrain-all: train eval eval-supplement
@@ -146,16 +146,16 @@ retrain-all: train eval eval-supplement
 audit:
 	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) audit $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-dir "$(OUT_DIR)" --allow-downloads
 
 wearables:
 	@mkdir -p "$(CACHE_DIR)/wearable_audits" "$(OUT_DIR)"
 	$(UV) run --frozen python scripts/run_real_wearable_and_polarity_audit.py \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--pg-ckpt "$(WEIGHTS_DIR)/asyncwatchnet_polarity_guard.pt" \
 		--cache-dir "$(CACHE_DIR)/wearable_audits" \
-		--out-json "$(OUT_DIR)/asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json"
+		--out-json "$(OUT_DIR)/asyncwatchnet_real_wearable_and_polarity_guard_audit.json"
 
 pareto:
 	@mkdir -p "$(CACHE_DIR)" "$(EXP_WEIGHTS_DIR)" "$(OUT_DIR)"
@@ -184,13 +184,13 @@ ablations:
 recalibrate:
 	@mkdir -p "$(CACHE_DIR)" "$(WEIGHTS_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) recalibrate $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-weights-dir "$(WEIGHTS_DIR)" --out-dir "$(OUT_DIR)"
 
 window-benchmark:
 	@mkdir -p "$(CACHE_DIR)" "$(OUT_DIR)"
 	$(RUN_AWN) window-benchmark $(PROVIDER_GPU_ARGS) \
-		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_v4_3_clinical.pt" \
+		--checkpoint "$(WEIGHTS_DIR)/asyncwatchnet_clinical.pt" \
 		--out-dir "$(OUT_DIR)"
 
 pull-modal:

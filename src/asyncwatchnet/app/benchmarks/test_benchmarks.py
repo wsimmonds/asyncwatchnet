@@ -269,7 +269,7 @@ def test_experiment_variant_resumes_from_per_epoch_partial_checkpoint(
         return lg, sq
 
     variant_name = "unit_resume_4L"
-    ckpt_path = tmp_path / f"v43_exp_{variant_name}.pt"
+    ckpt_path = tmp_path / f"exp_{variant_name}.pt"
     init_m = KLeadSequentialNet(n_leads=4, n_heads=6)
     init_ema = KLeadSequentialNet(n_leads=4, n_heads=6)
     init_opt = torch.optim.AdamW(init_m.parameters(), lr=1e-3, weight_decay=3e-4)
@@ -326,7 +326,7 @@ def test_experiment_variant_recovers_cleanly_from_corrupt_partial_checkpoint(
         return lg, sq
 
     variant_name = "unit_corrupt_4L"
-    ckpt_path = tmp_path / f"v43_exp_{variant_name}.pt"
+    ckpt_path = tmp_path / f"exp_{variant_name}.pt"
     ckpt_path.write_bytes(b"not-a-valid-torch-checkpoint")
 
     _, summary = _train_single_6head_variant(
@@ -446,7 +446,7 @@ def test_experiment_reuse_trained_model_ignores_stale_finished_checkpoint_on_dis
         return lg, sq
 
     variant_name = "unit_reuse_no_stale"
-    ckpt_path = tmp_path / f"v43_exp_{variant_name}.pt"
+    ckpt_path = tmp_path / f"exp_{variant_name}.pt"
     stale_model = KLeadSequentialNet(n_leads=4, n_heads=6)
     torch.save(
         {
