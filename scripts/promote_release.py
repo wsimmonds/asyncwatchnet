@@ -24,7 +24,7 @@ from typing import Any
 
 MODEL_FILENAME = "asyncwatchnet_v4_3_clinical.pt"
 GUARD_FILENAME = "asyncwatchnet_polarity_guard.pt"
-CANONICAL_WEIGHTS_DIR = Path("weights.v43")
+CANONICAL_WEIGHTS_DIR = Path("weights")
 CANONICAL_ARTIFACTS_DIR = Path("artifacts")
 
 MODEL_INDEPENDENT_ARTIFACTS: tuple[str, ...] = (

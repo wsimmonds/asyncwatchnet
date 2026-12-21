@@ -6,7 +6,6 @@
 data_cache/
 weights.retrained/
 weights.v*/
-!weights.v43/
 artifacts/report/
 artifacts/mimic_unique_reports.tsv.gz
 artifacts_*/

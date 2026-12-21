@@ -59,12 +59,12 @@ def test_locked_checkpoints_sha256_and_deserialization():
             assert h.hexdigest() == expected, f"SHA-256 mismatch for {rel}"
             verified[rel.strip()] = expected
 
-    assert "weights.v43/asyncwatchnet_v4_3_clinical.pt" in verified
-    assert "weights.v43/asyncwatchnet_polarity_guard.pt" in verified
+    assert "weights/asyncwatchnet_v4_3_clinical.pt" in verified
+    assert "weights/asyncwatchnet_polarity_guard.pt" in verified
 
     # Verify frozen v4.3 ensemble deserializes cleanly on CPU
     models, *_ = load_clinical_checkpoint(
-        os.path.join(repo_root, "weights.v43/asyncwatchnet_v4_3_clinical.pt"),
+        os.path.join(repo_root, "weights/asyncwatchnet_v4_3_clinical.pt"),
         device=torch.device("cpu"),
     )
     assert len(models) == 2
@@ -190,19 +190,19 @@ def test_gcp_vertex_custom_job_spec_and_fuse_path_rewriting(tmp_path):
         [
             "--cache-dir", ".cache",
             "--weights-dir", str(w_dir),
-            "--out-weights-dir", "weights.v43",
+            "--out-weights-dir", "weights",
             "--out-dir", "artifacts",
-            "--checkpoint", "weights.v43/asyncwatchnet_v4_3_clinical.pt",
+            "--checkpoint", "weights/asyncwatchnet_v4_3_clinical.pt",
             "--max-epochs", "20",
         ],
         bucket="gs://my-ecg-bucket/",
         uploaded_rel_map=uploaded,
     )
     assert "/gcs/my-ecg-bucket/cache" in rewritten
-    assert "/gcs/my-ecg-bucket/weights_v43" in rewritten
+    assert "/gcs/my-ecg-bucket/weights" in rewritten
     assert "/gcs/my-ecg-bucket/artifacts" in rewritten
     assert "/tmp/awn_work/weights" in rewritten
-    assert "/gcs/my-ecg-bucket/weights_v43/asyncwatchnet_v4_3_clinical.pt" in rewritten
+    assert "/gcs/my-ecg-bucket/weights/asyncwatchnet_v4_3_clinical.pt" in rewritten
     assert "--max-epochs" in rewritten and "20" in rewritten
 
     spec_spot = build_vertex_custom_job_config(

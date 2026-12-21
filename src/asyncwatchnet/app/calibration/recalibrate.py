@@ -387,7 +387,7 @@ class RecalibrateCommand(Command):
     def register_args(cls, parser: argparse.ArgumentParser) -> None:
         add_runtime_args(parser, default_provider="modal", gpu_hint="L4")
         add_checkpoint_arg(parser, help_text="Frozen source clinical checkpoint path.")
-        parser.add_argument("--out-weights-dir", default="weights.v43", help="Output directory for recalibrated checkpoint.")
+        parser.add_argument("--out-weights-dir", default="weights", help="Output directory for recalibrated checkpoint.")
         parser.add_argument(
             "--sqi-fallback-thr",
             type=float,

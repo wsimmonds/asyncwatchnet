@@ -21,12 +21,12 @@ def _load_verify_docs():
 def _stage_minimal_repo(tmp_path: Path) -> Path:
     (tmp_path / "docs").mkdir()
     (tmp_path / "artifacts").mkdir()
-    (tmp_path / "weights.v43").mkdir()
+    (tmp_path / "weights").mkdir()
     shutil.copy2(REPO_ROOT / "README.md", tmp_path / "README.md")
     for doc_name in ("overview.md", "cohorts.md"):
         shutil.copy2(REPO_ROOT / "docs" / doc_name, tmp_path / "docs" / doc_name)
     for w_name in ("asyncwatchnet_v4_3_clinical.pt", "asyncwatchnet_polarity_guard.pt"):
-        shutil.copy2(REPO_ROOT / "weights.v43" / w_name, tmp_path / "weights.v43" / w_name)
+        shutil.copy2(REPO_ROOT / "weights" / w_name, tmp_path / "weights" / w_name)
     for art in (REPO_ROOT / "artifacts").glob("*.json"):
         shutil.copy2(art, tmp_path / "artifacts" / art.name)
     return tmp_path
@@ -100,7 +100,7 @@ def test_promote_release_updates_docs_archives_old_jsons_and_passes_verify_docs(
 
     cand_w = root / "weights.cand"
     cand_a = root / "artifacts_cand"
-    shutil.copytree(root / "weights.v43", cand_w)
+    shutil.copytree(root / "weights", cand_w)
     shutil.copytree(root / "artifacts", cand_a)
 
     rc = pr.promote_release(

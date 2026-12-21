@@ -1751,7 +1751,7 @@ class TrainCommand(Command):
     @classmethod
     def register_args(cls, parser: argparse.ArgumentParser) -> None:
         add_runtime_args(parser, default_provider="modal", gpu_hint="B200 on modal, A100 on gcp")
-        parser.add_argument("--out-weights-dir", default="weights.v43", help="Output directory for trained checkpoints.")
+        parser.add_argument("--out-weights-dir", default="weights", help="Output directory for trained checkpoints.")
         parser.add_argument("--min-epochs", type=int, default=14, help="Minimum epochs before early stop (default: 14).")
         parser.add_argument("--max-epochs", type=int, default=28, help="Maximum epochs per member (default: 28).")
         parser.add_argument("--batch-size", type=int, default=0, help="Mini-batch size (0 = auto: 1024 on B200/H200).")

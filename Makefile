@@ -25,8 +25,8 @@ TY_VERSION        ?= 1.5.0
 PIP_AUDIT_VERSION ?= 2.10.1
 
 # Release & experiment checkpoint directories
-WEIGHTS_DIR     ?= $(CURDIR)/weights.v43
-EXP_WEIGHTS_DIR ?= $(CURDIR)/weights.v43_experiments
+WEIGHTS_DIR     ?= $(CURDIR)/weights
+EXP_WEIGHTS_DIR ?= $(CURDIR)/weights_experiments
 
 # Data ingestion & training hyperparameters
 DATASET              ?= all

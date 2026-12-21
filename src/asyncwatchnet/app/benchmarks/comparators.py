@@ -1152,7 +1152,7 @@ class _ExperimentCommand(Command, abstract=True):
     @classmethod
     def register_args(cls, parser: argparse.ArgumentParser) -> None:
         add_runtime_args(parser, default_provider="modal", gpu_hint="B200/A100")
-        parser.add_argument("--out-weights-dir", default="weights.v43_experiments", help="Output directory for experiment checkpoints.")
+        parser.add_argument("--out-weights-dir", default="weights_experiments", help="Output directory for experiment checkpoints.")
         parser.add_argument("--epochs", type=int, default=16, help="Training epochs per variant (default: 16).")
         parser.add_argument("--batch-size", type=int, default=512, help="Mini-batch size (default: 512).")
         parser.add_argument("--mimic-pool-cap", type=int, default=0, help="MIMIC Folds 0-7 cap (0 = full clean pool).")

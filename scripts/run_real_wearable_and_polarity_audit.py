@@ -596,8 +596,8 @@ def run_audit(
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--checkpoint", default="weights.v43/asyncwatchnet_v4_3_clinical.pt")
-    ap.add_argument("--pg-ckpt", default="weights.v43/asyncwatchnet_polarity_guard.pt")
+    ap.add_argument("--checkpoint", default="weights/asyncwatchnet_v4_3_clinical.pt")
+    ap.add_argument("--pg-ckpt", default="weights/asyncwatchnet_polarity_guard.pt")
     ap.add_argument("--cache-dir", default=".cache/wearable_audits")
     ap.add_argument("--out-json", default="artifacts/asyncwatchnet_v4_3_real_wearable_and_polarity_guard_audit.json")
     ap.add_argument("--version-tag", default="v4_3")

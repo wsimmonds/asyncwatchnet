@@ -9,8 +9,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-MODEL_WEIGHT_REL = Path("weights.v43/asyncwatchnet_v4_3_clinical.pt")
-GUARD_WEIGHT_REL = Path("weights.v43/asyncwatchnet_polarity_guard.pt")
+MODEL_WEIGHT_REL = Path("weights/asyncwatchnet_v4_3_clinical.pt")
+GUARD_WEIGHT_REL = Path("weights/asyncwatchnet_polarity_guard.pt")
 
 MODEL_INDEPENDENT_ARTIFACTS = frozenset(
     {

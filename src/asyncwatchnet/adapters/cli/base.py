@@ -10,7 +10,7 @@ from typing import ClassVar
 
 from ..providers import JobSpec, ProviderConfigError, list_providers, load_env_file
 
-DEFAULT_CHECKPOINT = "weights.v43/asyncwatchnet_v4_3_clinical.pt"
+DEFAULT_CHECKPOINT = "weights/asyncwatchnet_v4_3_clinical.pt"
 
 
 class CommandStage(str, Enum):
@@ -179,7 +179,7 @@ def build_job_spec(command_cls: type[Command], args: argparse.Namespace, raw_arg
             upload_paths[val] = f"{rel_dir}/{os.path.basename(val)}"
 
     out_dir = str(getattr(args, "out_dir", "artifacts"))
-    out_w_dir = str(getattr(args, "out_weights_dir", "weights.v43"))
+    out_w_dir = str(getattr(args, "out_weights_dir", "weights"))
     out_w_dir_vol = os.path.basename(os.path.normpath(out_w_dir)).replace(".", "_") or "weights_v43"
     download_paths = [
         (
