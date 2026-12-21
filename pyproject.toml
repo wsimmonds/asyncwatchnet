@@ -59,6 +59,7 @@ ignore = ["E501", "S101", "S108"]
 [tool.ruff.lint.per-file-ignores]
 "**/test_*.py" = ["S105"]
 "**/gcp_vertex.py" = ["S603"]
+"notebooks/*.ipynb" = ["E402", "S603", "S607", "BLE001", "S110"]
 
 [tool.ruff.lint.mccabe]
 max-complexity = 18

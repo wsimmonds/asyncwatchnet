@@ -50,7 +50,7 @@ Training runs calibration automatically; you do not need `make recalibrate` afte
 | Advanced | `make test` | - | CPU (offline) | Run only the co-located pytest suite with verbose spec output (already included in `make verify`). |
 | Advanced | `make security` | - | CPU | Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan. |
 | Advanced | `make licenses` | - | CPU (offline) | List every installed dependency with its resolved license and Apache-2.0 compatibility status. |
-| Advanced | `make lint` | - | CPU (offline) | Run Ruff static analysis and McCabe complexity checks across `src/` and `scripts/`. |
+| Advanced | `make lint` | - | CPU (offline) | Run Ruff static analysis and McCabe complexity checks across `src/`, `scripts/`, and `notebooks/`. |
 | Advanced | `make typecheck` | - | CPU (offline) | Run Astral `ty` static type checks across `core/` and `ports/`. |
 | Advanced | `make sbom` | - | CPU (offline) | Regenerate the CycloneDX Software Bill of Materials (`sbom.cdx.json`) from `uv.lock`. |
 | Advanced | `make docs` | - | CPU (offline) | Regenerate `docs/commands.md` from the live CLI command registry. |

@@ -80,7 +80,7 @@ help:
 	@echo ""
 	@echo "  Testing, Linting, Verification & Supply Chain:"
 	@echo "    make test            Run all co-located unit & invariant tests locally (requires uv)"
-	@echo "    make lint            Run Ruff static analysis & complexity checks (src/ and scripts/)"
+	@echo "    make lint            Run Ruff static analysis & complexity checks (src/, scripts/, notebooks/)"
 	@echo "    make typecheck       Run Astral ty static type checks across core/ and ports/"
 	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
 	@echo "    make licenses        Verify all installed dependencies use Apache-2.0-compatible licenses"
@@ -256,7 +256,7 @@ test:
 test-native: test
 
 lint:
-	$(UV)x ruff==$(RUFF_VERSION) check src scripts
+	$(UV)x ruff==$(RUFF_VERSION) check src scripts notebooks
 
 typecheck:
 	$(UV)x ty==$(TY_VERSION) check --python "$(CURDIR)/.venv/bin/python" src/asyncwatchnet/core src/asyncwatchnet/ports

@@ -45,7 +45,7 @@ MAKE_ONLY_COMMANDS: Tuple[MakeOnlyCommand, ...] = (
     MakeOnlyCommand("test", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run only the co-located pytest suite with verbose spec output (already included in `make verify`)."),
     MakeOnlyCommand("security", "verify", CommandTier.ADVANCED, "CPU", "Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan."),
     MakeOnlyCommand("licenses", "verify", CommandTier.ADVANCED, "CPU (offline)", "List every installed dependency with its resolved license and Apache-2.0 compatibility status."),
-    MakeOnlyCommand("lint", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run Ruff static analysis and McCabe complexity checks across `src/` and `scripts/`."),
+    MakeOnlyCommand("lint", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run Ruff static analysis and McCabe complexity checks across `src/`, `scripts/`, and `notebooks/`."),
     MakeOnlyCommand("typecheck", "verify", CommandTier.ADVANCED, "CPU (offline)", "Run Astral `ty` static type checks across `core/` and `ports/`."),
     MakeOnlyCommand("sbom", "verify", CommandTier.ADVANCED, "CPU (offline)", "Regenerate the CycloneDX Software Bill of Materials (`sbom.cdx.json`) from `uv.lock`."),
     MakeOnlyCommand("docs", "verify", CommandTier.ADVANCED, "CPU (offline)", "Regenerate `docs/commands.md` from the live CLI command registry."),
