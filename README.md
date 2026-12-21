@@ -8,7 +8,7 @@
 [![Release](https://img.shields.io/github/v/release/wsimmonds/asyncwatchnet)](https://github.com/wsimmonds/asyncwatchnet/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164134.svg)](https://doi.org/10.5281/zenodo.25164134)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
-[![License](https://img.shields.io/github/license/wsimmonds/asyncwatchnet)](LICENSE)
+[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
 Computational research exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart.
 
