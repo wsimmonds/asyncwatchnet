@@ -5,6 +5,7 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import os
+import re
 import time
 from typing import List, Optional
 
@@ -53,11 +54,28 @@ def _local_file_sha256(path: str) -> str:
     return h.hexdigest()
 
 
+def _resolve_modal_volume_subdir(local_dir: str, default: str) -> str:
+    """Derive a clean single-segment Modal Volume subdirectory name from a local output directory."""
+    if not local_dir or not local_dir.strip():
+        return default
+    base = os.path.basename(os.path.normpath(local_dir.strip()))
+    if not base or base in (".", ".."):
+        return default
+    sanitized = re.sub(r"[^A-Za-z0-9_-]", "_", base.replace(".", "_")).strip("_")
+    return sanitized or default
+
+
 def _resolve_modal_checkpoint_vol_rel(checkpoint_path: str) -> tuple[str, str, str]:
     """Derive `(vol_wdir, ckpt_base, remote_vol_rel)` dynamically from `checkpoint_path`."""
     ckpt_base = os.path.basename(checkpoint_path) if checkpoint_path else "asyncwatchnet_v4_3_clinical.pt"
+    parent_base = os.path.basename(os.path.dirname(os.path.normpath(checkpoint_path))) if checkpoint_path else ""
+    if parent_base.lower().startswith("weights"):
+        vol_wdir = _resolve_modal_volume_subdir(parent_base, "weights_v43")
+        return vol_wdir, ckpt_base, f"{vol_wdir}/{ckpt_base}"
     low = ckpt_base.lower()
-    if "v4_3" in low or "v43" in low:
+    if "v4_4" in low or "v44" in low:
+        vol_wdir = "weights_v44"
+    elif "v4_3" in low or "v43" in low:
         vol_wdir = "weights_v43"
     elif "v4_2" in low or "v42" in low:
         vol_wdir = "weights_v42"
@@ -599,15 +617,7 @@ def run_clinical_eval_on_modal(
         )
     )
     vol = modal.Volume.from_name(volume_name, create_if_missing=True)
-    if "v4_3" in ckpt_base.lower() or "v43" in ckpt_base.lower():
-        vol_wdir = "weights_v43"
-    elif "v4_2" in ckpt_base.lower() or "v42" in ckpt_base.lower():
-        vol_wdir = "weights_v42"
-    elif "v4_1" in ckpt_base.lower() or "v41" in ckpt_base.lower():
-        vol_wdir = "weights_v41"
-    else:
-        vol_wdir = "weights_v4"
-    remote_vol_rel = f"{vol_wdir}/{ckpt_base}"
+    vol_wdir, ckpt_base, remote_vol_rel = _resolve_modal_checkpoint_vol_rel(checkpoint_path)
     expected_ckpt_sha = _local_file_sha256(checkpoint_path) if (checkpoint_path and os.path.isfile(checkpoint_path)) else ""
     if _modal_volume_matches_local_file(vol, remote_vol_rel, checkpoint_path):
         print(
@@ -906,15 +916,7 @@ def run_manuscript_supplement_on_modal(
         )
     )
     vol = modal.Volume.from_name(volume_name, create_if_missing=True)
-    if "v4_3" in ckpt_base.lower() or "v43" in ckpt_base.lower():
-        vol_wdir = "weights_v43"
-    elif "v4_2" in ckpt_base.lower() or "v42" in ckpt_base.lower():
-        vol_wdir = "weights_v42"
-    elif "v4_1" in ckpt_base.lower() or "v41" in ckpt_base.lower():
-        vol_wdir = "weights_v41"
-    else:
-        vol_wdir = "weights_v4"
-    remote_vol_rel = f"{vol_wdir}/{ckpt_base}"
+    vol_wdir, ckpt_base, remote_vol_rel = _resolve_modal_checkpoint_vol_rel(checkpoint_path)
     expected_ckpt_sha = _local_file_sha256(checkpoint_path) if (checkpoint_path and os.path.isfile(checkpoint_path)) else ""
     if _modal_volume_matches_local_file(vol, remote_vol_rel, checkpoint_path):
         print(
@@ -1083,11 +1085,14 @@ def run_clinical_train_on_modal(
     volume_name = os.environ.get("MODAL_VOLUME", "asyncwatchnet-training").strip() or "asyncwatchnet-training"
     app_name = "asyncwatchnet-train"
     timeout_s = int(os.environ.get("MODAL_V4_TIMEOUT_SECONDS", "14400"))
+    remote_wdir = _resolve_modal_volume_subdir(out_weights_dir, "weights_v43")
+    remote_adir = _resolve_modal_volume_subdir(out_artifacts_dir, "artifacts")
 
     print(
         f"[asyncwatchnet] provider='modal' | command='train' (FROM SCRATCH; Verified Deterministic MIMIC Parser; Vault SEALED) | "
         f"gpu='{resolved_gpu}' (64 GiB RAM) | epochs=[{min_epochs}..{max_epochs}] | dry_wander={dry_wander_prob} | "
-        f"lead_gain=[{lead_gain_lo:.2f}..{lead_gain_hi:.2f}] | volume='{volume_name}' -> weights='{out_weights_dir}', artifacts='{out_artifacts_dir}'",
+        f"lead_gain=[{lead_gain_lo:.2f}..{lead_gain_hi:.2f}] | volume='{volume_name}' (/vol/{remote_wdir}, /vol/{remote_adir}) -> "
+        f"weights='{out_weights_dir}', artifacts='{out_artifacts_dir}'",
         flush=True,
     )
 
@@ -1108,7 +1113,7 @@ def run_clinical_train_on_modal(
         retries=modal.Retries(max_retries=2, backoff_coefficient=1.0, initial_delay=5.0),
         serialized=True,
     )
-    def _train_v43_gpu_worker() -> tuple[dict, str, str, str, str]:
+    def _train_v43_gpu_worker(r_wdir: str, r_adir: str) -> tuple[dict, str, str, str, str]:
         import torch
 
         from asyncwatchnet.app.training.clinical import train_clinical_model
@@ -1118,12 +1123,16 @@ def run_clinical_train_on_modal(
             dev = torch.device("cuda" if torch.cuda.is_available() else "cpu")
             if dev.type == "cuda":
                 free_gb, tot_gb = [b / (1024**3) for b in torch.cuda.mem_get_info(dev)]
-                print(f"[modal] Allocated GPU for AsyncWatchNet-v4.3 (Clean From-Scratch): {torch.cuda.get_device_name(0)} ({free_gb:.1f}/{tot_gb:.1f} GiB VRAM free)", flush=True)
+                print(
+                    f"[modal] Allocated GPU for AsyncWatchNet (Clean From-Scratch -> /vol/{r_wdir}): "
+                    f"{torch.cuda.get_device_name(0)} ({free_gb:.1f}/{tot_gb:.1f} GiB VRAM free)",
+                    flush=True,
+                )
 
             rep = train_clinical_model(
                 cache_dir="/vol/cache",
-                out_weights_dir="/vol/weights_v43",
-                out_artifacts_dir="/vol/artifacts",
+                out_weights_dir=f"/vol/{r_wdir}",
+                out_artifacts_dir=f"/vol/{r_adir}",
                 device=dev,
                 packed_mimic_dir="/vol/cache/mimic_iv_ecg_250hz_5lead",
                 min_epochs=min_epochs,
@@ -1148,13 +1157,13 @@ def run_clinical_train_on_modal(
                 on_checkpoint_saved=vol.commit,
             )
             pg = rep.get("polarity_guard") or {}
-            pg_rel = f"weights_v43/{pg['checkpoint_filename']}" if pg.get("checkpoint_filename") else ""
-            return rep, f"weights_v43/{rep['checkpoint_filename']}", f"artifacts/{rep['json_artifact']}", f"artifacts/{rep['svg_artifact']}", pg_rel
+            pg_rel = f"{r_wdir}/{pg['checkpoint_filename']}" if pg.get("checkpoint_filename") else ""
+            return rep, f"{r_wdir}/{rep['checkpoint_filename']}", f"{r_adir}/{rep['json_artifact']}", f"{r_adir}/{rep['svg_artifact']}", pg_rel
         finally:
             vol.commit()
 
     with modal.enable_output(), app.run():
-        rep, ckpt_rel, json_rel, svg_rel, pg_rel = _train_v43_gpu_worker.remote()
+        rep, ckpt_rel, json_rel, svg_rel, pg_rel = _train_v43_gpu_worker.remote(remote_wdir, remote_adir)
 
     os.makedirs(out_weights_dir, exist_ok=True)
     os.makedirs(out_artifacts_dir, exist_ok=True)

@@ -826,6 +826,14 @@ def test_modal_window_benchmark_and_recalibrate_dynamic_ckpt_sha_and_default_thr
         "my_v43.pt",
         "weights_v43/my_v43.pt",
     )
+    assert modal_provider._resolve_modal_checkpoint_vol_rel("weights.v44/asyncwatchnet_v4_3_clinical.pt") == (
+        "weights_v44",
+        "asyncwatchnet_v4_3_clinical.pt",
+        "weights_v44/asyncwatchnet_v4_3_clinical.pt",
+    )
+    assert modal_provider._resolve_modal_volume_subdir("weights.v44", "weights_v43") == "weights_v44"
+    assert modal_provider._resolve_modal_volume_subdir("/tmp/run/artifacts_v44", "artifacts") == "artifacts_v44"
+    assert modal_provider._resolve_modal_volume_subdir("", "weights_v43") == "weights_v43"
 
     # In-worker SHA-256 verification fails loudly when /vol checkpoint bytes differ from local checkpoint
     local_ckpt = tmp_path / "custom_v4_2.pt"
