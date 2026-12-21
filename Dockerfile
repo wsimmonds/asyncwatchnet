@@ -31,6 +31,6 @@ RUN uv sync --frozen --no-cache && \
     mkdir -p /cache /out && \
     chown -R runner:runner /cache /out
 
-USER runner
+USER 10001:10001
 
 CMD ["python", "scripts/verify_release.py"]

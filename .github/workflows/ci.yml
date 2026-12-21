@@ -18,7 +18,7 @@ permissions:
 
 jobs:
   verify:
-    name: Verify (Checksums, SBOM, Lint, Weights & Tests)
+    name: Verify
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -53,12 +53,12 @@ jobs:
           uv build --wheel --out-dir dist
           uv venv /tmp/wheel-smoke
           uv export --frozen --no-emit-project --no-dev -o /tmp/wheel-reqs.txt
-          uv pip install --python /tmp/wheel-smoke/bin/python -r /tmp/wheel-reqs.txt
+          uv pip install --python /tmp/wheel-smoke/bin/python --extra-index-url https://download.pytorch.org/whl/cpu -r /tmp/wheel-reqs.txt
           uv pip install --python /tmp/wheel-smoke/bin/python --no-deps dist/*.whl
           (cd /tmp && /tmp/wheel-smoke/bin/asyncwatchnet --help > /dev/null && /tmp/wheel-smoke/bin/python -c "import asyncwatchnet; from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical; print(f'[OK] Wheel smoke test passed (v{asyncwatchnet.__version__})')")
 
   lint-ci:
-    name: Lint Workflows & Dockerfile (actionlint & hadolint)
+    name: Lint
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -73,7 +73,7 @@ jobs:
           dockerfile: Dockerfile
 
   security:
-    name: Security Scan (SAST & Dependency CVEs)
+    name: Security
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
@@ -91,7 +91,7 @@ jobs:
         run: make security
 
   dependency-review:
-    name: Dependency Review (PR Diffs)
+    name: Dependency Review
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
@@ -104,7 +104,7 @@ jobs:
           deny-licenses: GPL-2.0, GPL-3.0, AGPL-3.0, LGPL-2.1, LGPL-3.0
 
   docker-verify:
-    name: Docker Verification (Immutable Container Parity)
+    name: Docker
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
     steps:
@@ -114,7 +114,7 @@ jobs:
         run: make docker-verify
 
   container-scan:
-    name: Container & OS CVE Scan (Google OSV-Scanner)
+    name: Container Scan
     runs-on: ubuntu-latest
     permissions:
       contents: read
