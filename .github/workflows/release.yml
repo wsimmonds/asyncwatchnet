@@ -68,6 +68,16 @@ jobs:
             release-assets/*.tar.gz
             release-assets/sbom.cdx.json
             release-assets/SHA256SUMS.txt
+            release-assets/RELEASE_SHA256SUMS.txt
+
+      - name: Install Cosign for keyless Sigstore release bundles
+        uses: sigstore/cosign-installer@faadad0cce49287aee09b3a48701e75088a2c6ad # v4.0.0
+
+      - name: Sign release assets with keyless Sigstore bundles
+        run: |
+          for asset in release-assets/*; do
+            cosign sign-blob --yes --bundle "${asset}.sigstore" "${asset}"
+          done
 
       - name: Attach assets to GitHub Release
         env:
