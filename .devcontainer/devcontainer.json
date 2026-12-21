@@ -1,6 +1,6 @@
 {
   "name": "AsyncWatchNet (Python 3.12 + uv + Docker)",
-  "image": "mcr.microsoft.com/devcontainers/python:1-3.12-bookworm",
+  "image": "mcr.microsoft.com/devcontainers/python:3-3.12-trixie",
   "features": {
     "ghcr.io/devcontainers/features/docker-in-docker:2": {}
   },
