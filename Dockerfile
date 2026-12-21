@@ -12,7 +12,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 
 # hadolint ignore=DL3018
 RUN apk add --no-cache libstdc++ && \
-    uv python install 3.12
+    uv python install 3.12 && \
+    rm -rf /opt/python/*/lib/python*/ensurepip /opt/python/*/lib/python*/site-packages/pip* /opt/python/*/bin/pip*
 
 WORKDIR /app
 
