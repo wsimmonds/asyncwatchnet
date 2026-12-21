@@ -19,11 +19,11 @@ See [README.md](../README.md) for the high-level summary, [docs/cohorts.md](coho
 
 Measured on Apple Silicon CPU (batch size 1), including 42 Hz linear-phase filtering, signal-quality checks, median-beat extraction, biophysical features, and neural inference:
 
-| Component | Parameters | Size (FP32 / FP16 / INT8) | Single-Patient Latency |
+| Component | Parameters | Size (FP32) | Single-Patient Latency |
 | :--- | :---: | :---: | :---: |
-| AsyncWatchNet (2-Model Ensemble, 7-Head) | 10.87M | 44.0 MB / 21.7 MB / 10.9 MB | 13.5 ms (3 contacts), 16.1 ms (4 contacts) |
-| Single Ensemble Member | 5.44M | 21.7 MB / 10.9 MB / 5.4 MB | 6.8 ms (3 contacts) |
-| Lead-Flip Detector (LeadPolarityGuardNet) | 29.0k | 125 KB / 58 KB / 29 KB | 1.4 ms |
+| AsyncWatchNet (2-Model Ensemble, 7-Head) | 10.87M | 42.0 MB | 13.5 ms (3 contacts), 16.1 ms (4 contacts) |
+| Single Ensemble Member | 5.44M | 21.0 MB | 6.8 ms (3 contacts) |
+| Lead-Flip Detector (LeadPolarityGuardNet) | 29.0k | 122 KB | 1.4 ms |
 
 ## Case-Control Virtual Trial (4 Held-Out Cohorts + Simulated Watch Noise)
 

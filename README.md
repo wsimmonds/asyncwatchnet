@@ -36,10 +36,10 @@ AsyncWatchNet tests whether 3 to 4 quick sequential contacts and a tiny offline 
 
 Small and fast enough to run directly on a smartwatch or low-cost handheld chip, with no cloud required. Measured on Apple Silicon CPU (full pipeline, batch size 1):
 
-| Model | Size (INT8 / FP32) | Latency |
+| Model | Size (FP32) | Latency |
 | :--- | :---: | :---: |
-| **AsyncWatchNet** (ensemble) | 10.9 MB / 44.0 MB | 13.5 ms (3 contacts), 16.1 ms (4) |
-| **LeadPolarityGuardNet** (lead-flip check) | 29 KB / 125 KB | 1.4 ms |
+| **AsyncWatchNet** (ensemble) | 42.0 MB | 13.5 ms (3 contacts), 16.1 ms (4) |
+| **LeadPolarityGuardNet** (lead-flip check) | 122 KB | 1.4 ms |
 
 Full parameter counts and single-member timings are in [docs/overview.md](docs/overview.md).
 
