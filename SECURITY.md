@@ -31,7 +31,7 @@ Every release and pull request is checked with:
 
 - `make verify`: verifies SHA-256 checksums of shipped weights and JSON artifacts (`SHA256SUMS.txt`), CycloneDX 1.5 SBOM freshness (`sbom.cdx.json`), documentation parity, and the unit test suite.
 - `make security`: runs Apache-2.0 license policy verification, Ruff SAST checks, and hash-verified `pip-audit` CVE scanning.
-- GitHub Actions CI: runs container OS + Python vulnerability scanning (Google OSV-Scanner), dependency review on pull requests, and SLSA build provenance attestations on published releases (verifiable via `gh attestation verify <file> -R wsimmonds/asyncwatchnet`).
+- GitHub Actions CI: runs CodeQL (Python + Actions), OpenSSF Scorecard, dependency review on pull requests, and SLSA build provenance attestations on published releases (verifiable via `gh attestation verify <file> -R wsimmonds/asyncwatchnet`).
 
 ## Research Scope Disclaimer
 

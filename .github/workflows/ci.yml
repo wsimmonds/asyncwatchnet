@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install uv (pinned to match Dockerfile & devcontainer)
+      - name: Install uv (pinned to match devcontainer)
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.10.2"
@@ -157,11 +157,6 @@ jobs:
       - name: Lint GitHub Actions workflows (actionlint + shellcheck)
         uses: raven-actions/actionlint@b2c081142d48083ced1b35912160cab58b91b816 # v2.3.0
 
-      - name: Lint Dockerfile (hadolint)
-        uses: hadolint/hadolint-action@06be81baf89a55ffd0e24b8f04a4185738dd3387 # v3.5.0
-        with:
-          dockerfile: Dockerfile
-
   links:
     name: Links
     runs-on: ubuntu-latest
@@ -182,14 +177,3 @@ jobs:
         with:
           args: --verbose --no-progress --accept 200,202,403,429 --max-retries 2 README.md SECURITY.md docs/*.md
           fail: true
-
-  docker-verify:
-    name: Docker
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Build and verify container (same as local `make docker-verify`)
-        run: make docker-verify

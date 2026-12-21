@@ -1,9 +1,6 @@
 {
-  "name": "AsyncWatchNet (Python 3.12 + uv + Docker)",
+  "name": "AsyncWatchNet (Python 3.12 + uv)",
   "image": "mcr.microsoft.com/devcontainers/python:3-3.12-trixie",
-  "features": {
-    "ghcr.io/devcontainers/features/docker-in-docker:2": {}
-  },
   "hostRequirements": {
     "cpus": 4,
     "memory": "8gb",

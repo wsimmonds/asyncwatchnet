@@ -38,7 +38,7 @@ jobs:
         with:
           ref: ${{ steps.tag.outputs.tag }}
 
-      - name: Install uv (pinned to match Dockerfile & devcontainer)
+      - name: Install uv (pinned to match devcontainer)
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           version: "0.10.2"

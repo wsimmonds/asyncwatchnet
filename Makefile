@@ -3,7 +3,6 @@
 # =============================================================================
 # Usage examples:
 #   make verify                                     # Verify SHA-256, SBOM, weights, tests
-#   make docker-verify                              # Run full verification inside Docker
 #   make train PROVIDER=modal GPU=B200              # Train from scratch on Modal B200
 #   make train PROVIDER=gcp GPU=A100 SPOT=1         # Train from scratch on GCP Spot A100
 #   make eval PROVIDER=local                        # Zero-shot clinical validation locally
@@ -12,7 +11,6 @@
 # (e.g., `make train-gcp GPU=A100`).
 # =============================================================================
 
-IMAGE      ?= asyncwatchnet:0.1.1
 ENV_FILE   ?= $(CURDIR)/.env
 _ENV_PROV  := $(shell [ -f "$(ENV_FILE)" ] && grep -E '^[[:space:]]*PROVIDER[[:space:]]*=' "$(ENV_FILE)" | head -n 1 | cut -d= -f2- | cut -d'\#' -f1 | tr -d '[:space:]"'\''')
 PROVIDER   ?= $(if $(strip $(_ENV_PROV)),$(_ENV_PROV),local)
@@ -25,7 +23,6 @@ UV         ?= uv
 RUFF_VERSION      ?= 0.17.8
 TY_VERSION        ?= 1.5.0
 PIP_AUDIT_VERSION ?= 2.10.1
-DOCKER_TTY := $(shell [ -t 1 ] && echo "-t")
 
 # Release & experiment checkpoint directories
 WEIGHTS_DIR     ?= $(CURDIR)/weights.v43
@@ -68,7 +65,7 @@ SPLIT_CONFOUNDER_FLAG := $(if $(filter 1 true yes,$(SPLIT_CONFOUNDER_HEAD)),--sp
 INGEST_CAP_FLAG       := $(if $(strip $(INGEST_MAX_RECORDS)),--max-records "$(INGEST_MAX_RECORDS)",)
 INGEST_OVERWRITE_FLAG := $(if $(filter 1 true yes,$(INGEST_OVERWRITE)),--overwrite,)
 
-.PHONY: help build verify docker-verify sbom docs test test-native coverage lint typecheck security licenses \
+.PHONY: help verify sbom docs test test-native coverage lint typecheck security licenses \
         ingest ingest-lateral ingest-census \
         train eval virtual-trial eval-supplement retrain-all \
         audit wearables \
@@ -86,7 +83,6 @@ help:
 	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
 	@echo "    make licenses        Verify all installed dependencies use Apache-2.0-compatible licenses"
 	@echo "    make verify          Verify SHA-256 checksums, SBOM, frozen weights, and all tests"
-	@echo "    make docker-verify   Run offline release verification inside a minimal Wolfi container (only current Docker use)"
 	@echo "    make sbom            Regenerate sbom.cdx.json from uv.lock"
 	@echo "    make docs            Regenerate docs/commands.md from the live CLI registry"
 	@echo ""
@@ -233,17 +229,11 @@ ingest-census:
 	@$(MAKE) --no-print-directory $* PROVIDER=local
 
 # =============================================================================
-# Reproducible Verification, Docker, & Supply Chain
+# Reproducible Verification & Supply Chain
 # =============================================================================
-
-build:
-	docker build -t $(IMAGE) .
 
 verify:
 	$(UV) run --frozen python scripts/verify_release.py
-
-docker-verify: build
-	docker run --rm --init $(DOCKER_TTY) $(IMAGE)
 
 sbom:
 	$(UV) run --frozen python scripts/generate_sbom.py
