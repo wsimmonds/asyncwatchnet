@@ -46,7 +46,7 @@ Training runs calibration automatically; you do not need `make recalibrate` afte
 | Tier | Make Target | CLI Equivalent | Default Compute | Description |
 | :---: | :--- | :--- | :---: | :--- |
 | Basic | `make verify` | - | CPU (offline) | Verify SHA-256 checksums of shipped weights/JSONs, SBOM integrity, and all unit tests. |
-| Advanced | `make docker-verify` | - | Docker | Build the immutable Docker image and run `make verify` inside it. |
+| Advanced | `make docker-verify` | - | Docker | Build the minimal Wolfi verification container and run `make verify` inside it (sole current use of `Dockerfile`). |
 | Advanced | `make test` | - | CPU (offline) | Run only the co-located pytest suite with verbose spec output (already included in `make verify`). |
 | Advanced | `make coverage` | - | CPU (offline) | Measure production line coverage (excluding tests), write Cobertura XML/JSON reports, and enforce a 90% floor on `core/`. |
 | Advanced | `make security` | - | CPU | Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan. |

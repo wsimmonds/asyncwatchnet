@@ -86,7 +86,7 @@ help:
 	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
 	@echo "    make licenses        Verify all installed dependencies use Apache-2.0-compatible licenses"
 	@echo "    make verify          Verify SHA-256 checksums, SBOM, frozen weights, and all tests"
-	@echo "    make docker-verify   Run the same verification inside Docker"
+	@echo "    make docker-verify   Run offline release verification inside a minimal Wolfi container (only current Docker use)"
 	@echo "    make sbom            Regenerate sbom.cdx.json from uv.lock"
 	@echo "    make docs            Regenerate docs/commands.md from the live CLI registry"
 	@echo ""

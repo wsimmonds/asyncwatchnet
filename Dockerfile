@@ -1,4 +1,5 @@
-FROM python:3.12.16-slim-trixie@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14
+# Offline release-verification container (currently used only for `make docker-verify`).
+FROM cgr.dev/chainguard/wolfi-base:latest@sha256:08fde33c72c0d405d41a7176291e445d12572ce9adc8fe494aa0be6e92f826a5
 
 COPY --from=ghcr.io/astral-sh/uv:0.10.2@sha256:94a23af2d50e97b87b522d3cea24aaf8a1faedec1344c952767434f69585cbf9 /uv /uvx /bin/
 
@@ -6,17 +7,16 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
-    UV_PYTHON_DOWNLOADS=never \
+    UV_PYTHON_INSTALL_DIR="/opt/python" \
     PATH="/app/.venv/bin:$PATH"
 
-# hadolint ignore=DL3008
-RUN apt-get update && apt-get install -y --no-install-recommends \
-        ca-certificates \
-    && rm -rf /var/lib/apt/lists/*
+# hadolint ignore=DL3018
+RUN apk add --no-cache libstdc++ && \
+    uv python install 3.12
 
 WORKDIR /app
 
-COPY pyproject.toml uv.lock /app/
+COPY pyproject.toml uv.lock .python-version /app/
 RUN uv sync --frozen --no-cache --no-install-project
 
 COPY README.md LICENSE SHA256SUMS.txt sbom.cdx.json /app/
@@ -27,10 +27,9 @@ COPY weights.v43 /app/weights.v43
 COPY artifacts/*.json /app/artifacts/
 
 RUN uv sync --frozen --no-cache && \
-    useradd --create-home --uid 10001 runner && \
     mkdir -p /cache /out && \
-    chown -R runner:runner /cache /out
+    chown -R 65532:65532 /cache /out
 
-USER 10001:10001
+USER 65532:65532
 
 CMD ["python", "scripts/verify_release.py"]
