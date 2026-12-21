@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+title: "AsyncWatchNet"
+message: "If you use this software, model checkpoints, or evaluation benchmarks in your research, please cite it using the metadata below."
+type: software
+authors:
+  - family-names: Simmonds
+    given-names: William
+repository-code: "https://github.com/wsimmonds/asyncwatchnet"
+url: "https://github.com/wsimmonds/asyncwatchnet"
+abstract: >-
+  Retrospective computational research software for asynchronous sequential
+  3-to-4-lead smartwatch ECG triage with 2D Mondrian split-conformal
+  abstention and lead-polarity verification.
+keywords:
+  - ecg
+  - smartwatch
+  - myocardial-infarction
+  - conformal-prediction
+  - triage
+  - deep-learning
+license: Apache-2.0
+version: "0.1.1"

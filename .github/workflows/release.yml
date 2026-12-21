@@ -1,0 +1,77 @@
+name: Release Provenance
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing release tag to build, attest, and attach assets to (e.g. v0.1.1)"
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  attest-and-upload:
+    name: Build, Attest & Upload
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          EVENT_TAG: ${{ github.event.release.tag_name }}
+          INPUT_TAG: ${{ inputs.tag }}
+        run: |
+          if [ -n "${EVENT_TAG}" ]; then
+            echo "tag=${EVENT_TAG}" >> "${GITHUB_OUTPUT}"
+          else
+            echo "tag=${INPUT_TAG}" >> "${GITHUB_OUTPUT}"
+          fi
+
+      - name: Checkout release tag
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ steps.tag.outputs.tag }}
+
+      - name: Install uv (pinned to match Dockerfile & devcontainer)
+        uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86 # v5.4.2
+        with:
+          version: "0.10.2"
+          enable-cache: true
+
+      - name: Install Python 3.12 (pinned via .python-version)
+        run: uv python install
+
+      - name: Sync frozen environment
+        run: uv sync --frozen
+
+      - name: Verify release integrity before signing
+        run: make verify
+
+      - name: Build distributions and stage release assets
+        run: |
+          uv build --out-dir dist
+          mkdir -p release-assets
+          cp dist/*.whl dist/*.tar.gz sbom.cdx.json SHA256SUMS.txt release-assets/
+          (cd release-assets && sha256sum -- * > RELEASE_SHA256SUMS.txt)
+
+      - name: Generate SLSA build provenance attestations
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: |
+            release-assets/*.whl
+            release-assets/*.tar.gz
+            release-assets/sbom.cdx.json
+            release-assets/SHA256SUMS.txt
+
+      - name: Attach assets to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          gh release upload "${RELEASE_TAG}" release-assets/* --clobber
