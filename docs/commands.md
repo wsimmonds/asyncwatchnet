@@ -51,6 +51,7 @@ Training runs calibration automatically; you do not need `make recalibrate` afte
 | Advanced | `make security` | - | CPU | Run Apache-2.0 license policy check, Ruff SAST, and full-tree dependency CVE scan. |
 | Advanced | `make licenses` | - | CPU (offline) | List every installed dependency with its resolved license and Apache-2.0 compatibility status. |
 | Advanced | `make lint` | - | CPU (offline) | Run Ruff static analysis and McCabe complexity checks across `src/` and `scripts/`. |
+| Advanced | `make typecheck` | - | CPU (offline) | Run Astral `ty` static type checks across `core/` and `ports/`. |
 | Advanced | `make sbom` | - | CPU (offline) | Regenerate the CycloneDX Software Bill of Materials (`sbom.cdx.json`) from `uv.lock`. |
 | Advanced | `make docs` | - | CPU (offline) | Regenerate `docs/commands.md` from the live CLI command registry. |
 
@@ -109,4 +110,4 @@ make train PROVIDER=gcp GPU=A100 SPOT=1
 | :--- | :---: | :--- |
 | `make pull-modal` | CPU (Modal) | Download completed checkpoints and evaluation JSON artifacts from your Modal Volume into `./artifacts`. |
 
-_Generated automatically from 11 registered CLI commands and 12 Make targets across 6 lifecycle stages._
+_Generated automatically from 11 registered CLI commands and 13 Make targets across 6 lifecycle stages._

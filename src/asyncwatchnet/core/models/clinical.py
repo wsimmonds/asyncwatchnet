@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import os
 from enum import Enum
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import Any, Dict, List, Optional, Sequence, Tuple, cast
 
 import numpy as np
 import torch
@@ -102,6 +102,7 @@ class AsyncWatchNetClinical(nn.Module):
         super().__init__()
         self.n_heads = n_heads
         self.slab_ab_drop_prob = float(slab_ab_drop_prob)
+        self.trunk_lpf_kernel: torch.Tensor
         self.register_buffer("trunk_lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
 
         self.t0 = make_single_lead_tower()
@@ -266,7 +267,7 @@ def maybe_compile_model(
         finally:
             raw_model.train(was_training)
         runtime_cfg["torch_compile_active"] = True
-        return compiled
+        return cast(nn.Module, compiled)
     except Exception as exc:  # noqa: BLE001
         print(f"[runtime] torch.compile unavailable ({exc}); falling back safely to eager execution.", flush=True)
         runtime_cfg["torch_compile_active"] = False
@@ -366,8 +367,8 @@ def audit_slab_energy(
     for m in models:
         m.eval()
         z = m.encode_fused(xb, has_lead4=hlb, precomputed_beats=b10, precomputed_sqi=lsqi, precomputed_phys=phi).float()
-        w0 = m.heads[0][0].weight.float()  # (128, 768)
-        w4 = m.heads[4][0].weight.float()
+        w0 = cast(nn.Linear, cast(nn.Sequential, m.heads[0])[0]).weight.float()  # (128, 768)
+        w4 = cast(nn.Linear, cast(nn.Sequential, m.heads[4])[0]).weight.float()
         f_vals, h0_vals, h4_vals = [], [], []
         for _, st, ed in slices:
             zs = z[:, st:ed]

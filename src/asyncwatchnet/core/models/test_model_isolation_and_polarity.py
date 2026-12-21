@@ -505,6 +505,7 @@ def test_phys_encoder_hl4_indicator_immune_to_pure_batch_bn_collapse() -> None:
         _ = enc(phi)
 
     # Simulate worst-case subnormal running_var[106] as seen in pre-fix checkpoints
+    assert enc.in_bn.running_var is not None and enc.in_bn.running_mean is not None
     with torch.no_grad():
         enc.in_bn.running_var[HL4_PHYS_IDX] = 5.6e-45
         enc.in_bn.running_mean[HL4_PHYS_IDX] = 0.8942

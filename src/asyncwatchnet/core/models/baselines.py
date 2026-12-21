@@ -61,6 +61,7 @@ class KLeadSequentialNet(nn.Module):
         self.n_leads = int(n_leads)
         self.n_heads = int(n_heads)
         self.use_lpf = bool(use_lpf)
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
 
         self.towers = nn.ModuleList([make_single_lead_tower() for _ in range(self.n_leads)])
@@ -103,6 +104,7 @@ class Simultaneous12LeadHospitalCeiling(nn.Module):
 
     def __init__(self, n_heads: int = 6):
         super().__init__()
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
         self.stem = nn.Sequential(nn.Conv1d(12, 64, 11, stride=2, padding=5, bias=False), nn.BatchNorm1d(64), nn.SiLU())
         self.layer1 = nn.Sequential(_ResBlock1D(64, 96, 2), _ResBlock1D(96, 96, 1))
@@ -127,6 +129,7 @@ class SyncWatchNetControl(nn.Module):
 
     def __init__(self, n_heads: int = 6):
         super().__init__()
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
         self.stem = nn.Sequential(nn.Conv1d(4, 64, 11, stride=2, padding=5, bias=False), nn.BatchNorm1d(64), nn.SiLU())
         self.layer1 = nn.Sequential(_ResBlock1D(64, 96, 2), _ResBlock1D(96, 96, 1))
@@ -155,6 +158,7 @@ class Han2021AsyncCrossLeadBaseline(nn.Module):
     def __init__(self, max_leads: int = 4, n_heads: int = 6):
         super().__init__()
         self.max_leads = int(max_leads)
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
         self.encoders = nn.ModuleList([
             nn.Sequential(
@@ -228,6 +232,7 @@ class LightX3ECGSequentialBaseline(nn.Module):
     def __init__(self, max_leads: int = 4, n_heads: int = 6):
         super().__init__()
         self.max_leads = int(max_leads)
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
         self.streams = nn.ModuleList([
             nn.Sequential(
@@ -271,6 +276,7 @@ class SEResNet18PerLeadBaseline(nn.Module):
     def __init__(self, max_leads: int = 4, n_heads: int = 6):
         super().__init__()
         self.max_leads = int(max_leads)
+        self.lpf_kernel: torch.Tensor
         self.register_buffer("lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
         self.towers = nn.ModuleList([
             nn.Sequential(

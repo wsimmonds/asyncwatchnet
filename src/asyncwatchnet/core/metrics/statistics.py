@@ -61,7 +61,8 @@ def _encode_clusters(cluster_ids: Optional[np.ndarray], n: int) -> Tuple[np.ndar
     if cluster_ids is None:
         return np.arange(n, dtype=np.int64), n
     _, inv = np.unique(np.asarray(cluster_ids), return_inverse=True)
-    return inv.astype(np.int64), int(inv.max() + 1) if len(inv) > 0 else 0
+    inv_i64 = inv.astype(np.int64)
+    return inv_i64, int(np.max(inv_i64)) + 1 if len(inv_i64) > 0 else 0
 
 
 def patient_clustered_auroc_ci95(

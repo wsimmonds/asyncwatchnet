@@ -42,6 +42,9 @@ jobs:
       - name: Run static analysis & complexity checks (same as local `make lint`)
         run: make lint
 
+      - name: Run static type checks on core & ports (same as local `make typecheck`)
+        run: make typecheck
+
       - name: Verify CLI command auto-discovery
         run: uv run --frozen asyncwatchnet --help
 

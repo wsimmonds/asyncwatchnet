@@ -23,6 +23,7 @@ CACHE_DIR  ?= $(CURDIR)/.cache
 OUT_DIR    ?= $(CURDIR)/artifacts
 UV         ?= uv
 RUFF_VERSION      ?= 0.17.8
+TY_VERSION        ?= 1.5.0
 PIP_AUDIT_VERSION ?= 2.10.1
 DOCKER_TTY := $(shell [ -t 1 ] && echo "-t")
 
@@ -67,7 +68,7 @@ SPLIT_CONFOUNDER_FLAG := $(if $(filter 1 true yes,$(SPLIT_CONFOUNDER_HEAD)),--sp
 INGEST_CAP_FLAG       := $(if $(strip $(INGEST_MAX_RECORDS)),--max-records "$(INGEST_MAX_RECORDS)",)
 INGEST_OVERWRITE_FLAG := $(if $(filter 1 true yes,$(INGEST_OVERWRITE)),--overwrite,)
 
-.PHONY: help build verify docker-verify sbom docs test test-native lint security licenses \
+.PHONY: help build verify docker-verify sbom docs test test-native lint typecheck security licenses \
         ingest ingest-lateral ingest-census \
         train eval virtual-trial eval-supplement retrain-all \
         audit wearables \
@@ -80,6 +81,7 @@ help:
 	@echo "  Testing, Linting, Verification & Supply Chain:"
 	@echo "    make test            Run all co-located unit & invariant tests locally (requires uv)"
 	@echo "    make lint            Run Ruff static analysis & complexity checks (src/ and scripts/)"
+	@echo "    make typecheck       Run Astral ty static type checks across core/ and ports/"
 	@echo "    make security        Run SAST (Ruff S-rules), CVE scan (pip-audit), & license policy check"
 	@echo "    make licenses        Verify all installed dependencies use Apache-2.0-compatible licenses"
 	@echo "    make verify          Verify SHA-256 checksums, SBOM, frozen weights, and all tests"
@@ -255,6 +257,9 @@ test-native: test
 
 lint:
 	$(UV)x ruff==$(RUFF_VERSION) check src scripts
+
+typecheck:
+	$(UV)x ty==$(TY_VERSION) check --python "$(CURDIR)/.venv/bin/python" src/asyncwatchnet/core src/asyncwatchnet/ports
 
 licenses:
 	$(UV) run --frozen --all-extras python scripts/check_licenses.py --list
