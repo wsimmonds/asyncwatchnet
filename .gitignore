@@ -23,3 +23,5 @@ htmlcov/
 .DS_Store
 .agents
 .research/
+.evidence_cache/
+_site/

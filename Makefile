@@ -65,7 +65,7 @@ SPLIT_CONFOUNDER_FLAG := $(if $(filter 1 true yes,$(SPLIT_CONFOUNDER_HEAD)),--sp
 INGEST_CAP_FLAG       := $(if $(strip $(INGEST_MAX_RECORDS)),--max-records "$(INGEST_MAX_RECORDS)",)
 INGEST_OVERWRITE_FLAG := $(if $(filter 1 true yes,$(INGEST_OVERWRITE)),--overwrite,)
 
-.PHONY: help verify sbom docs test test-native coverage lint typecheck security licenses \
+.PHONY: help verify sbom docs evidence evidence-serve test test-native coverage lint typecheck security licenses \
         ingest ingest-lateral ingest-census \
         train eval virtual-trial eval-supplement retrain-all \
         audit wearables \
@@ -240,6 +240,15 @@ sbom:
 
 docs:
 	$(UV) run --frozen python scripts/generate_commands_doc.py
+
+EVIDENCE_PORT ?= 8450
+
+evidence:
+	$(UV) run --frozen python scripts/build_evidence_site.py --out-dir _site
+
+evidence-serve: evidence
+	@echo "Serving Evidence Observatory at http://127.0.0.1:$(EVIDENCE_PORT) (Ctrl-C to stop)..."
+	$(UV) run --frozen python -m http.server "$(EVIDENCE_PORT)" --bind 127.0.0.1 --directory _site
 
 test:
 	$(UV) run --frozen pytest -v
