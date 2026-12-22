@@ -4,8 +4,8 @@ You can verify the shipped release, reproduce the Salinas-matched case-control v
 
 | Workflow | Recommended Runtime | Typical Time | Launch |
 | :--- | :--- | :---: | :---: |
-| **Zero-Shot Reproduction & Virtual Trial** (`verify`, `virtual-trial`, `eval`, `audit`, `window-benchmark`) | Free Colab **T4 GPU** | ~5–15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_reproduce_eval.ipynb) |
-| **From-Scratch Training & Full MIMIC-IV-ECG** (`ingest`, `train`, `virtual-trial`, `eval`, `eval-supplement`) | Colab Pro/Pro+ **H100 / A100 + High-RAM** | ≈40–60 min (H100) / ≈1.5–2 h (A100) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_train_full.ipynb) |
+| **Zero-Shot Reproduction & Virtual Trial** (`verify`, `virtual-trial`, `eval`, `audit`, `window-benchmark`) | Free Colab **T4 GPU** | ~5–15 min | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/smartwatch-cardiac-triage/blob/main/notebooks/colab_reproduce_eval.ipynb) |
+| **From-Scratch Training & Full MIMIC-IV-ECG** (`ingest`, `train`, `virtual-trial`, `eval`, `eval-supplement`) | Colab Pro/Pro+ **H100 / A100 + High-RAM** | ≈40–60 min (H100) / ≈1.5–2 h (A100) | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/smartwatch-cardiac-triage/blob/main/notebooks/colab_train_full.ipynb) |
 
 ---
 

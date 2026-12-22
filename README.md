@@ -1,16 +1,16 @@
-# AsyncWatchNet
+# Smartwatch Cardiac Triage
 
-[![CI](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml)
-[![Security](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/security.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/security.yml)
-[![CodeQL](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/codeql.yml/badge.svg)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/codeql.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wsimmonds/asyncwatchnet/badge)](https://scorecard.dev/viewer/?uri=github.com/wsimmonds/asyncwatchnet)
-[![Core Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/wsimmonds/asyncwatchnet/badges/core-coverage.json)](https://github.com/wsimmonds/asyncwatchnet/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/wsimmonds/asyncwatchnet)](https://github.com/wsimmonds/asyncwatchnet/releases)
+[![CI](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/ci.yml/badge.svg)](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/ci.yml)
+[![Security](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/security.yml/badge.svg)](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/security.yml)
+[![CodeQL](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/codeql.yml/badge.svg)](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/codeql.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/wsimmonds/smartwatch-cardiac-triage/badge)](https://scorecard.dev/viewer/?uri=github.com/wsimmonds/smartwatch-cardiac-triage)
+[![Core Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/wsimmonds/smartwatch-cardiac-triage/badges/core-coverage.json)](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/wsimmonds/smartwatch-cardiac-triage)](https://github.com/wsimmonds/smartwatch-cardiac-triage/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164134.svg)](https://doi.org/10.5281/zenodo.25164134)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Computational research exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart.
+Computational research (**AsyncWatchNet**) exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart.
 
 This repository contains retrospective computational research code and simulations, not a clinical tool, medical device, or consumer app. A standard wrist-to-finger smartwatch ECG measures a single voltage difference (Lead I), missing most inferior and anterior heart attacks.
 
@@ -49,14 +49,14 @@ Retrospective simulation on **derived 12-lead hospital ECGs** (not live patient-
 
 | Held-Out Cohort | Variant | AUROC | 3-Zone Flagged (`T+` or `T?`) | 3-Zone Ctrl FA (`T+`) | **Sens. @ `95.9%` Spec.** | **Sens. @ `94.1%` Spec.** |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
-| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.978 | 96.3% | 0.24% | 87.7% | 91.6% |
-|  | Apple Watch S9 (+12 dB) | 0.974 | 97.2% | 0.03% | 86.6% | 90.4% |
-| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.983 | 95.6% | 0.00% | 87.6% | 92.5% |
-|  | Apple Watch S9 (+12 dB) | 0.980 | 95.4% | 0.00% | 87.0% | 91.7% |
-| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.947 | 95.4% | 1.79% | 75.0% | 80.0% |
-|  | Apple Watch S9 (+12 dB) | 0.946 | 94.3% | 1.96% | 75.8% | 80.5% |
-| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.938 | 93.6% | 0.57% | 68.2% | 75.4% |
-|  | Apple Watch S9 (+12 dB) | 0.927 | 96.2% | 0.54% | 67.0% | 72.7% |
+| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.978 | 96.1% | 0.38% | 88.0% | 91.5% |
+|  | Apple Watch S9 (+12 dB) | 0.974 | 96.5% | 0.04% | 86.9% | 90.6% |
+| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.984 | 95.3% | 0.09% | 87.9% | 92.9% |
+|  | Apple Watch S9 (+12 dB) | 0.980 | 94.6% | 0.00% | 88.0% | 91.9% |
+| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.949 | 96.0% | 1.49% | 76.3% | 80.6% |
+|  | Apple Watch S9 (+12 dB) | 0.950 | 93.9% | 1.54% | 76.7% | 81.5% |
+| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.944 | 94.3% | 0.37% | 70.3% | 77.5% |
+|  | Apple Watch S9 (+12 dB) | 0.933 | 95.9% | 0.41% | 69.7% | 75.2% |
 
 *Salinas et al. reader reference (non-equivalent live patient-worn recordings, N=309): **1 blinded cardiologist = `93.2%` sens. @ `95.9%` spec.** | **2 clinical cardiologists = `86.6%` sens. @ `94.1%` spec.***
 
@@ -74,6 +74,7 @@ This is the author's first project of this kind. Whilst best endeavours have bee
 - Derived hospital leads vs. live acute chest pain
 - Ventricular bigeminy, trigeminy, and frequent premature beats
 - Chest hand-swap detection
+- Single-tier Rule-In (`T+`) vs. locked 4-zone high-confidence stratification (`T++ / T+ / T? / T−`, future regulatory & clinical pathway alignment with FDA, EU MDR, MHRA, and ESC/AHA)
 
 For full descriptions, see **[docs/limitations.md](docs/limitations.md)**.
 
@@ -81,12 +82,12 @@ For full descriptions, see **[docs/limitations.md](docs/limitations.md)**.
 
 ### Run in Google Colab
 
-- Zero-shot reproduction & virtual trial (Free T4): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_reproduce_eval.ipynb)
-- From-scratch training & full MIMIC-IV-ECG (Colab Pro/Pro+): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/asyncwatchnet/blob/main/notebooks/colab_train_full.ipynb)
+- Zero-shot reproduction & virtual trial (Free T4): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/smartwatch-cardiac-triage/blob/main/notebooks/colab_reproduce_eval.ipynb)
+- From-scratch training & full MIMIC-IV-ECG (Colab Pro/Pro+): [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/wsimmonds/smartwatch-cardiac-triage/blob/main/notebooks/colab_train_full.ipynb)
 
 ### Run in GitHub Codespaces / Dev Container
 
-- Pre-configured isolated Python 3.12 + `uv` devcontainer (runs `make verify` automatically on startup; works in GitHub Codespaces or locally via VS Code Dev Containers): [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/wsimmonds/asyncwatchnet)
+- Pre-configured isolated Python 3.12 + `uv` devcontainer (runs `make verify` automatically on startup; works in GitHub Codespaces or locally via VS Code Dev Containers): [![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/wsimmonds/smartwatch-cardiac-triage)
 
 ### Run locally (inference via Modal or GCP)
 

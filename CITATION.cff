@@ -5,8 +5,8 @@ type: software
 authors:
   - family-names: Simmonds
     given-names: William John
-repository-code: "https://github.com/wsimmonds/asyncwatchnet"
-url: "https://github.com/wsimmonds/asyncwatchnet"
+repository-code: "https://github.com/wsimmonds/smartwatch-cardiac-triage"
+url: "https://github.com/wsimmonds/smartwatch-cardiac-triage"
 abstract: >-
   Retrospective computational research software for asynchronous sequential
   3-to-4-lead smartwatch ECG triage with 2D Mondrian split-conformal
