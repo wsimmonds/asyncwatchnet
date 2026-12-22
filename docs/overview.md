@@ -40,18 +40,18 @@ How to read the two sets of columns below:
 
 | Held-Out Cohort (N / Draw) | Waveform Variant | AUROC | 3-Zone Flagged (`T+` or `T?`) | 3-Zone Referral (`T?`) | 3-Zone Control False Alert | Forced-Binary Sens. @ 95.9% Spec. | Forced-Binary Sens. @ 94.1% Spec. |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.978 | 96.3% | 37.8% | 0.24% | 87.7% | 91.6% |
-|  | Apple Watch S9 (+12 dB) | 0.974 | 97.2% | 41.4% | 0.03% | 86.6% | 90.4% |
-|  | Apple Watch S9 (+6 dB) | 0.968 | 97.2% | 46.0% | 0.30% | 83.2% | 87.6% |
-| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.983 | 95.6% | 40.0% | 0.00% | 87.6% | 92.5% |
-|  | Apple Watch S9 (+12 dB) | 0.980 | 95.4% | 35.4% | 0.00% | 87.0% | 91.7% |
-|  | Apple Watch S9 (+6 dB) | 0.970 | 95.5% | 41.6% | 0.43% | 85.1% | 90.1% |
-| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.947 | 95.4% | 36.2% | 1.79% | 75.0% | 80.0% |
-|  | Apple Watch S9 (+12 dB) | 0.946 | 94.3% | 36.2% | 1.96% | 75.8% | 80.5% |
-|  | Apple Watch S9 (+6 dB) | 0.944 | 97.8% | 41.9% | 2.05% | 74.3% | 79.6% |
-| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.938 | 93.6% | 53.3% | 0.57% | 68.2% | 75.4% |
-|  | Apple Watch S9 (+12 dB) | 0.927 | 96.2% | 63.4% | 0.54% | 67.0% | 72.7% |
-|  | Apple Watch S9 (+6 dB) | 0.910 | 97.4% | 77.1% | 0.28% | 63.4% | 69.2% |
+| **MIMIC-IV Fold 9** (Boston, N=309) | Clean Hospital | 0.978 | 96.1% | 38.5% | 0.38% | 88.0% | 91.5% |
+|  | Apple Watch S9 (+12 dB) | 0.974 | 96.5% | 41.3% | 0.04% | 86.9% | 90.6% |
+|  | Apple Watch S9 (+6 dB) | 0.970 | 96.8% | 45.2% | 0.26% | 84.5% | 88.7% |
+| **PTB-XL Fold 10** (Germany, N=100) | Clean Hospital | 0.984 | 95.3% | 36.3% | 0.09% | 87.9% | 92.9% |
+|  | Apple Watch S9 (+12 dB) | 0.980 | 94.6% | 37.5% | 0.00% | 88.0% | 91.9% |
+|  | Apple Watch S9 (+6 dB) | 0.975 | 95.9% | 41.5% | 0.00% | 88.2% | 91.5% |
+| **Georgia G12EC** (Atlanta, N=252) | Clean Hospital | 0.949 | 96.0% | 37.4% | 1.49% | 76.3% | 80.6% |
+|  | Apple Watch S9 (+12 dB) | 0.950 | 93.9% | 37.4% | 1.54% | 76.7% | 81.5% |
+|  | Apple Watch S9 (+6 dB) | 0.950 | 95.7% | 40.9% | 1.75% | 75.9% | 81.3% |
+| **Chapman–Shaoxing** (China, N=309) | Clean Hospital | 0.944 | 94.3% | 53.2% | 0.37% | 70.3% | 77.5% |
+|  | Apple Watch S9 (+12 dB) | 0.933 | 95.9% | 62.7% | 0.41% | 69.7% | 75.2% |
+|  | Apple Watch S9 (+6 dB) | 0.917 | 97.1% | 77.0% | 0.17% | 64.1% | 70.7% |
 
 *Each draw combines **both** acute MI/STEMI and non-STE active ischemia in a 1:1 ratio (e.g., PTB-XL Fold 10 uses `39` acute MI + `39` non-STE active ischemia = `78` positives per draw). So `3-Zone Flagged` here reflects **combined ACS**, whereas the archive table in [docs/cohorts.md](cohorts.md) evaluates **acute MI/STEMI only** (e.g., `100.0%` on PTB-XL's `39` acute MIs).*
 
