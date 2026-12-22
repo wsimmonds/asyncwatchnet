@@ -7,10 +7,11 @@
 [![Core Coverage](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/wsimmonds/smartwatch-cardiac-triage/badges/core-coverage.json)](https://github.com/wsimmonds/smartwatch-cardiac-triage/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/wsimmonds/smartwatch-cardiac-triage)](https://github.com/wsimmonds/smartwatch-cardiac-triage/releases)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25164134.svg)](https://doi.org/10.5281/zenodo.25164134)
+[![Evidence Observatory](https://img.shields.io/badge/Evidence%20Observatory-GitHub%20Pages-0969da)](https://wsimmonds.github.io/smartwatch-cardiac-triage/)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue)](pyproject.toml)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 
-Computational research (**AsyncWatchNet**) exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart.
+Computational research (**AsyncWatchNet**) exploring whether suspected heart attacks could be triaged directly on consumer smartwatches (or future low-cost handheld ECG hardware) in milliseconds, without a cloud server or a 12-lead ECG cart. Track full model evolution (`v2.0 → v4.5`), virtual-trial trends, and cited clinical deployment scenarios on the **[Live Evidence Observatory](https://wsimmonds.github.io/smartwatch-cardiac-triage/)**.
 
 This repository contains retrospective computational research code and simulations, not a clinical tool, medical device, or consumer app. A standard wrist-to-finger smartwatch ECG measures a single voltage difference (Lead I), missing most inferior and anterior heart attacks.
 
