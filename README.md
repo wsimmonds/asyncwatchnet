@@ -76,6 +76,7 @@ This is the author's first project of this kind. Whilst best endeavours have bee
 - Ventricular bigeminy, trigeminy, and frequent premature beats
 - Chest hand-swap detection
 - Single-tier Rule-In (`T+`) vs. locked 4-zone high-confidence stratification (`T++ / T+ / T? / T−`, future regulatory & clinical pathway alignment with FDA, EU MDR, MHRA, and ESC/AHA)
+- Inter-scan heart-rate drift (`|ΔHR|`) across sequential 45–70 s contacts
 
 For full descriptions, see **[docs/limitations.md](docs/limitations.md)**.
 
