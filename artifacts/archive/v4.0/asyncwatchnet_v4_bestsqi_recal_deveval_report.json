@@ -1,0 +1,81 @@
+{
+  "suite": "AsyncWatchNet-v4 Best-SQI (`2.5s -> 5.0s`) Zero-Retraining Conformal Recalibration",
+  "source_checkpoint_sha256": "8029cbf9d593253467ae86d4e0848ad188f65db084202c938e74232630e5f2c5",
+  "output_checkpoint_filename": "asyncwatchnet_v4_bestsqi_clinical.pt",
+  "output_checkpoint_sha256": "305f53c203859a522b9738038ac8d43fb72c5e94554dc7f95d7852fdf9d97641",
+  "capture_mode": "best_sqi_2.5s_fb_5s",
+  "sqi_fallback_thr": 0.65,
+  "dev_eval_4l_5s_fallback_pct": 0.11,
+  "old_t_safe_4l": {
+    "p_safe_isch_2d": {
+      "0": 0.10594828426837921,
+      "1": 0.0832919254899025
+    },
+    "p_safe_ste_2d": {
+      "0": 0.030908958986401558,
+      "1": 0.023870835080742836
+    },
+    "p_alert_ste_2d": {
+      "0": 0.475605309009552,
+      "1": 0.4709799289703369
+    },
+    "p_alert_isch_2d": {
+      "0": 0.8283842206001282,
+      "1": 0.818156361579895
+    },
+    "p_veto_ste_diff_2d": {
+      "0": 0.41494256258010864,
+      "1": 0.3964918553829193
+    }
+  },
+  "new_t_safe_4l": {
+    "p_safe_isch_2d": {
+      "0": 0.10669059306383133,
+      "1": 0.07751765847206116
+    },
+    "p_safe_ste_2d": {
+      "0": 0.032584935426712036,
+      "1": 0.02328483946621418
+    },
+    "p_alert_ste_2d": {
+      "0": 0.5500897765159607,
+      "1": 0.48092201352119446
+    },
+    "p_alert_isch_2d": {
+      "0": 0.8638516664505005,
+      "1": 0.8267117738723755
+    },
+    "p_veto_ste_diff_2d": {
+      "0": 0.5152075290679932,
+      "1": 0.5152075290679932
+    }
+  },
+  "mimic_f8_deveval_before_fixed25": {
+    "auroc_ste_vs_ctrl": 0.9232,
+    "auroc_ste_vs_ber": 0.8842,
+    "acute_cov_pct": 97.26,
+    "acute_ri_sens_pct": 42.86,
+    "ctrl_ro_spec_pct": 51.85,
+    "ctrl_ri_spec_pct": 97.46,
+    "norm_clear_pct": 74.22,
+    "sqi_fail_pct": 11.07,
+    "ber_fa_pct": 6.09,
+    "peric_safe_pct": 0.0,
+    "old_scar_fa_pct": 6.19
+  },
+  "mimic_f8_deveval_after_bestsqi": {
+    "auroc_ste_vs_ctrl": 0.9212,
+    "auroc_ste_vs_ber": 0.8783,
+    "acute_cov_pct": 96.48,
+    "acute_ri_sens_pct": 45.4,
+    "ctrl_ro_spec_pct": 56.3,
+    "ctrl_ri_spec_pct": 97.2,
+    "norm_clear_pct": 78.93,
+    "sqi_fail_pct": 1.22,
+    "ber_fa_pct": 7.39,
+    "peric_safe_pct": 6.12,
+    "old_scar_fa_pct": 6.42
+  },
+  "test_vault_status": "SEALED (PTB-XL Fold 10, US Georgia G12EC, MIMIC Fold 9, Chapman 45k untouched)",
+  "elapsed_seconds": 312.77
+}

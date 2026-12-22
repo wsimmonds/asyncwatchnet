@@ -1,0 +1,4014 @@
+{
+  "suite": "AsyncWatchNet Salinas-Matched Virtual Trial (Clean Hospital vs. Apple Watch S9 Noise)",
+  "checkpoint_filename": "asyncwatchnet_v4_bestsqi_clinical.pt",
+  "checkpoint_sha256": "305f53c203859a522b9738038ac8d43fb72c5e94554dc7f95d7852fdf9d97641",
+  "salinas_reference": {
+    "study": "Alonso Salinas et al., JACC: Advances 2027 (N = 309: 120 STEMI, 120 NSTEMI, 69 healthy controls)",
+    "blinded_cardiologist_1": {
+      "sens_pct": 93.2,
+      "spec_pct": 95.9,
+      "fa_pct": 4.1
+    },
+    "clinical_cardiologists_2": {
+      "sens_pct": 86.6,
+      "spec_pct": 94.1,
+      "fa_pct": 5.9
+    }
+  },
+  "variants_description": {
+    "clean_hospital": "Clean derived hospital sequential bipolar leads [I, III, CR2] (+CR4)",
+    "apple_watch_s9_12db": "Apple Watch S9 causal min-phase Bode TF + 8.6% sub-0.5 Hz dry-electrode wander + NSTDB +12 dB motion",
+    "apple_watch_s9_6db": "Apple Watch S9 causal min-phase Bode TF + 8.6% sub-0.5 Hz dry-electrode wander + NSTDB +6 dB heavier motion"
+  },
+  "n_draws": 200,
+  "cohorts": {
+    "georgia_atlanta": {
+      "pool_sizes": {
+        "stemi": 98,
+        "nste": 1566,
+        "norm": 1732
+      },
+      "variants": {
+        "clean_hospital": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9485,
+                "ci95": [
+                  0.9145,
+                  0.9749
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 73.04,
+                "ci95": [
+                  41.33,
+                  89.8
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 79.24,
+                "ci95": [
+                  51.48,
+                  90.83
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 73.04,
+                "ci95": [
+                  41.33,
+                  89.8
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 78.94,
+                "ci95": [
+                  66.07,
+                  89.29
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 90.54,
+                "ci95": [
+                  80.36,
+                  98.21
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 38.14,
+                "ci95": [
+                  34.91,
+                  41.67
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 42.47,
+                "ci95": [
+                  38.89,
+                  47.22
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 19.39,
+                "ci95": [
+                  16.67,
+                  22.22
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.3,
+                "ci95": [
+                  93.37,
+                  96.94
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 48.53,
+                "ci95": [
+                  44.38,
+                  52.56
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 46.78,
+                "ci95": [
+                  42.86,
+                  50.52
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.7,
+                "ci95": [
+                  3.06,
+                  6.63
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.81,
+                "ci95": [
+                  0.0,
+                  5.4
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 27.39,
+                "ci95": [
+                  16.07,
+                  39.33
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 70.79,
+                "ci95": [
+                  58.93,
+                  80.4
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 91.17,
+                "ci95": [
+                  87.5,
+                  94.12
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 97.51,
+                "ci95": [
+                  91.43,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 57.53,
+                "ci95": [
+                  52.78,
+                  61.11
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9514,
+                "ci95": [
+                  0.9169,
+                  0.9753
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 74.06,
+                "ci95": [
+                  42.31,
+                  90.83
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 80.0,
+                "ci95": [
+                  59.69,
+                  92.36
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 74.06,
+                "ci95": [
+                  42.31,
+                  90.83
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 82.76,
+                "ci95": [
+                  69.64,
+                  92.86
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 90.48,
+                "ci95": [
+                  82.1,
+                  98.21
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 43.12,
+                "ci95": [
+                  40.07,
+                  46.03
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 38.31,
+                "ci95": [
+                  34.51,
+                  42.48
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 18.58,
+                "ci95": [
+                  15.48,
+                  21.44
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.3,
+                "ci95": [
+                  93.37,
+                  96.94
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 54.93,
+                "ci95": [
+                  51.02,
+                  58.69
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 40.37,
+                "ci95": [
+                  36.22,
+                  44.39
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.7,
+                "ci95": [
+                  3.06,
+                  6.63
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.77,
+                "ci95": [
+                  0.0,
+                  5.4
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 31.08,
+                "ci95": [
+                  19.64,
+                  44.64
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 67.15,
+                "ci95": [
+                  55.36,
+                  78.57
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 92.12,
+                "ci95": [
+                  88.79,
+                  94.78
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 97.43,
+                "ci95": [
+                  91.29,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 61.69,
+                "ci95": [
+                  57.52,
+                  65.49
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9566,
+                "ci95": [
+                  0.9222,
+                  0.9804
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 75.02,
+                "ci95": [
+                  44.39,
+                  91.84
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 80.51,
+                "ci95": [
+                  62.72,
+                  92.87
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 75.02,
+                "ci95": [
+                  44.39,
+                  91.84
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 84.44,
+                "ci95": [
+                  75.0,
+                  92.9
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 91.0,
+                "ci95": [
+                  82.14,
+                  98.21
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 40.09,
+                "ci95": [
+                  37.3,
+                  43.26
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 40.1,
+                "ci95": [
+                  36.11,
+                  44.06
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 19.81,
+                "ci95": [
+                  17.06,
+                  22.23
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.76,
+                "ci95": [
+                  93.37,
+                  97.45
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 51.16,
+                "ci95": [
+                  47.45,
+                  55.61
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 44.6,
+                "ci95": [
+                  40.29,
+                  48.48
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.24,
+                "ci95": [
+                  2.55,
+                  6.63
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.35,
+                "ci95": [
+                  0.0,
+                  5.36
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 24.36,
+                "ci95": [
+                  14.29,
+                  35.71
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 74.29,
+                "ci95": [
+                  64.29,
+                  83.97
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 92.35,
+                "ci95": [
+                  88.6,
+                  95.33
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.23,
+                "ci95": [
+                  93.87,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 59.9,
+                "ci95": [
+                  55.94,
+                  63.89
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_12db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9411,
+                "ci95": [
+                  0.9102,
+                  0.9653
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 71.0,
+                "ci95": [
+                  46.34,
+                  86.24
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 77.14,
+                "ci95": [
+                  53.55,
+                  89.3
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 71.0,
+                "ci95": [
+                  46.34,
+                  86.24
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 76.15,
+                "ci95": [
+                  62.5,
+                  87.54
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 88.97,
+                "ci95": [
+                  80.36,
+                  94.69
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 39.51,
+                "ci95": [
+                  35.7,
+                  43.66
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 45.77,
+                "ci95": [
+                  41.67,
+                  50.4
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 14.71,
+                "ci95": [
+                  11.9,
+                  17.46
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.23,
+                "ci95": [
+                  95.91,
+                  98.47
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 50.32,
+                "ci95": [
+                  44.9,
+                  55.64
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 46.91,
+                "ci95": [
+                  42.32,
+                  51.53
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.77,
+                "ci95": [
+                  1.53,
+                  4.09
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.68,
+                "ci95": [
+                  0.0,
+                  5.4
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 41.81,
+                "ci95": [
+                  30.31,
+                  53.57
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 56.51,
+                "ci95": [
+                  44.64,
+                  67.86
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 94.77,
+                "ci95": [
+                  91.82,
+                  97.22
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 97.15,
+                "ci95": [
+                  89.64,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 54.23,
+                "ci95": [
+                  49.6,
+                  58.33
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9474,
+                "ci95": [
+                  0.916,
+                  0.9729
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 74.51,
+                "ci95": [
+                  46.94,
+                  90.31
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 80.69,
+                "ci95": [
+                  60.69,
+                  91.84
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 74.51,
+                "ci95": [
+                  46.94,
+                  90.31
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 80.24,
+                "ci95": [
+                  66.07,
+                  91.07
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 91.12,
+                "ci95": [
+                  82.14,
+                  98.21
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 45.47,
+                "ci95": [
+                  42.06,
+                  48.81
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 40.91,
+                "ci95": [
+                  36.9,
+                  45.24
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 13.62,
+                "ci95": [
+                  11.1,
+                  16.67
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.3,
+                "ci95": [
+                  95.91,
+                  98.47
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 57.9,
+                "ci95": [
+                  53.56,
+                  61.75
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 39.4,
+                "ci95": [
+                  35.71,
+                  43.88
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.7,
+                "ci95": [
+                  1.53,
+                  4.09
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.96,
+                "ci95": [
+                  0.0,
+                  7.14
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 46.18,
+                "ci95": [
+                  33.93,
+                  57.19
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 51.87,
+                "ci95": [
+                  41.03,
+                  62.54
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 95.55,
+                "ci95": [
+                  92.92,
+                  97.52
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 96.41,
+                "ci95": [
+                  88.46,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 59.09,
+                "ci95": [
+                  54.76,
+                  63.1
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9518,
+                "ci95": [
+                  0.9237,
+                  0.9762
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 74.85,
+                "ci95": [
+                  49.91,
+                  90.31
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 80.83,
+                "ci95": [
+                  62.23,
+                  91.84
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 74.85,
+                "ci95": [
+                  49.91,
+                  90.31
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 81.71,
+                "ci95": [
+                  67.86,
+                  91.07
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 90.99,
+                "ci95": [
+                  82.14,
+                  98.21
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 40.51,
+                "ci95": [
+                  36.9,
+                  43.65
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 44.3,
+                "ci95": [
+                  39.29,
+                  48.42
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 15.19,
+                "ci95": [
+                  12.69,
+                  17.86
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.23,
+                "ci95": [
+                  95.41,
+                  98.47
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 51.58,
+                "ci95": [
+                  47.44,
+                  55.61
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 45.65,
+                "ci95": [
+                  41.84,
+                  50.01
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.77,
+                "ci95": [
+                  1.53,
+                  4.59
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.75,
+                "ci95": [
+                  0.0,
+                  5.4
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 39.58,
+                "ci95": [
+                  28.57,
+                  51.79
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 58.67,
+                "ci95": [
+                  48.17,
+                  69.64
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 94.91,
+                "ci95": [
+                  91.45,
+                  97.25
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 97.11,
+                "ci95": [
+                  91.13,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 55.7,
+                "ci95": [
+                  51.58,
+                  60.71
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_6db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9315,
+                "ci95": [
+                  0.8927,
+                  0.9581
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 68.66,
+                "ci95": [
+                  40.28,
+                  85.2
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 74.61,
+                "ci95": [
+                  52.55,
+                  86.75
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 68.66,
+                "ci95": [
+                  40.28,
+                  85.2
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 70.98,
+                "ci95": [
+                  55.36,
+                  83.93
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 85.26,
+                "ci95": [
+                  74.96,
+                  94.64
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 40.21,
+                "ci95": [
+                  36.9,
+                  44.06
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 47.77,
+                "ci95": [
+                  42.46,
+                  51.6
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 12.02,
+                "ci95": [
+                  9.13,
+                  15.09
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.21,
+                "ci95": [
+                  95.4,
+                  98.47
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 51.2,
+                "ci95": [
+                  46.94,
+                  56.63
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 46.0,
+                "ci95": [
+                  40.8,
+                  50.51
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.79,
+                "ci95": [
+                  1.53,
+                  4.6
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.75,
+                "ci95": [
+                  0.0,
+                  5.36
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 53.95,
+                "ci95": [
+                  39.29,
+                  66.07
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 44.3,
+                "ci95": [
+                  32.14,
+                  57.19
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 94.83,
+                "ci95": [
+                  91.5,
+                  97.17
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 96.22,
+                "ci95": [
+                  87.99,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 52.23,
+                "ci95": [
+                  48.4,
+                  57.54
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9443,
+                "ci95": [
+                  0.9113,
+                  0.9698
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 72.75,
+                "ci95": [
+                  47.44,
+                  87.24
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 78.26,
+                "ci95": [
+                  59.17,
+                  89.81
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 72.75,
+                "ci95": [
+                  47.44,
+                  87.24
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 78.48,
+                "ci95": [
+                  66.03,
+                  91.07
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 88.36,
+                "ci95": [
+                  80.31,
+                  96.43
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 46.48,
+                "ci95": [
+                  43.24,
+                  50.4
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 42.12,
+                "ci95": [
+                  37.3,
+                  46.43
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 11.4,
+                "ci95": [
+                  8.73,
+                  14.3
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.26,
+                "ci95": [
+                  95.41,
+                  98.47
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 59.09,
+                "ci95": [
+                  54.59,
+                  64.29
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 38.17,
+                "ci95": [
+                  33.66,
+                  42.35
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.74,
+                "ci95": [
+                  1.53,
+                  4.59
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 2.35,
+                "ci95": [
+                  0.0,
+                  5.36
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 55.91,
+                "ci95": [
+                  42.81,
+                  67.86
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 41.74,
+                "ci95": [
+                  30.36,
+                  55.36
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 95.57,
+                "ci95": [
+                  92.74,
+                  97.62
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 94.69,
+                "ci95": [
+                  86.36,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 57.88,
+                "ci95": [
+                  53.57,
+                  62.7
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 252,
+              "stemi": 98,
+              "nste_ischemia": 98,
+              "pure_normals": 56
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9448,
+                "ci95": [
+                  0.9093,
+                  0.9691
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 73.38,
+                "ci95": [
+                  49.95,
+                  86.22
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 78.31,
+                "ci95": [
+                  60.15,
+                  89.31
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 73.38,
+                "ci95": [
+                  49.95,
+                  86.22
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 77.9,
+                "ci95": [
+                  64.29,
+                  89.29
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 88.16,
+                "ci95": [
+                  80.31,
+                  94.64
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 40.22,
+                "ci95": [
+                  36.51,
+                  44.46
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 46.97,
+                "ci95": [
+                  41.66,
+                  51.6
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 12.81,
+                "ci95": [
+                  9.51,
+                  15.88
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.94,
+                "ci95": [
+                  96.43,
+                  98.98
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 51.25,
+                "ci95": [
+                  46.94,
+                  56.66
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 46.69,
+                "ci95": [
+                  41.31,
+                  51.53
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.06,
+                "ci95": [
+                  1.02,
+                  3.57
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.6,
+                "ci95": [
+                  0.0,
+                  5.36
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 47.98,
+                "ci95": [
+                  35.67,
+                  62.5
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 50.42,
+                "ci95": [
+                  35.71,
+                  64.33
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 96.13,
+                "ci95": [
+                  93.51,
+                  98.08
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 96.94,
+                "ci95": [
+                  90.31,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 53.03,
+                "ci95": [
+                  48.4,
+                  58.34
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "chapman_china": {
+      "pool_sizes": {
+        "stemi": 1047,
+        "nste": 2000,
+        "norm": 2000
+      },
+      "variants": {
+        "clean_hospital": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9275,
+                "ci95": [
+                  0.8931,
+                  0.9537
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 62.32,
+                "ci95": [
+                  45.42,
+                  77.52
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 70.19,
+                "ci95": [
+                  56.64,
+                  81.68
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 66.88,
+                "ci95": [
+                  52.88,
+                  79.18
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 71.7,
+                "ci95": [
+                  57.97,
+                  84.06
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 80.83,
+                "ci95": [
+                  69.57,
+                  89.86
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 24.36,
+                "ci95": [
+                  19.41,
+                  29.13
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 55.31,
+                "ci95": [
+                  50.15,
+                  61.17
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 20.33,
+                "ci95": [
+                  17.15,
+                  23.95
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 92.44,
+                "ci95": [
+                  89.16,
+                  95.83
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 31.11,
+                "ci95": [
+                  24.58,
+                  36.67
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 61.32,
+                "ci95": [
+                  55.41,
+                  67.51
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 7.56,
+                "ci95": [
+                  4.17,
+                  10.84
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.88,
+                "ci95": [
+                  0.0,
+                  2.9
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 34.41,
+                "ci95": [
+                  23.15,
+                  46.38
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 64.71,
+                "ci95": [
+                  53.62,
+                  75.4
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 80.44,
+                "ci95": [
+                  72.32,
+                  88.37
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.67,
+                "ci95": [
+                  95.34,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 44.69,
+                "ci95": [
+                  38.83,
+                  49.85
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9306,
+                "ci95": [
+                  0.8979,
+                  0.9554
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 62.85,
+                "ci95": [
+                  45.81,
+                  76.67
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 70.75,
+                "ci95": [
+                  57.05,
+                  82.09
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 68.0,
+                "ci95": [
+                  51.66,
+                  79.58
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 72.16,
+                "ci95": [
+                  57.93,
+                  82.61
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 82.04,
+                "ci95": [
+                  72.43,
+                  91.3
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 27.71,
+                "ci95": [
+                  22.65,
+                  33.01
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 53.79,
+                "ci95": [
+                  48.22,
+                  59.23
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 18.5,
+                "ci95": [
+                  15.21,
+                  21.37
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 93.47,
+                "ci95": [
+                  90.41,
+                  96.25
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 35.37,
+                "ci95": [
+                  28.75,
+                  42.09
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 58.1,
+                "ci95": [
+                  51.66,
+                  64.59
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 6.53,
+                "ci95": [
+                  3.75,
+                  9.59
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.07,
+                "ci95": [
+                  0.0,
+                  2.9
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 38.77,
+                "ci95": [
+                  27.5,
+                  50.76
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 60.16,
+                "ci95": [
+                  47.83,
+                  72.46
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 84.42,
+                "ci95": [
+                  77.11,
+                  90.62
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.26,
+                "ci95": [
+                  94.59,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 46.21,
+                "ci95": [
+                  40.77,
+                  51.78
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9329,
+                "ci95": [
+                  0.8999,
+                  0.959
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 63.31,
+                "ci95": [
+                  47.49,
+                  75.83
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 71.27,
+                "ci95": [
+                  59.14,
+                  83.35
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 68.35,
+                "ci95": [
+                  54.57,
+                  81.26
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 72.09,
+                "ci95": [
+                  57.93,
+                  82.64
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 83.31,
+                "ci95": [
+                  72.46,
+                  91.3
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 23.98,
+                "ci95": [
+                  19.09,
+                  28.81
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 56.81,
+                "ci95": [
+                  51.45,
+                  62.14
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 19.22,
+                "ci95": [
+                  16.5,
+                  22.01
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 93.99,
+                "ci95": [
+                  90.83,
+                  96.67
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 30.66,
+                "ci95": [
+                  24.57,
+                  37.08
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 63.34,
+                "ci95": [
+                  56.67,
+                  70.0
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 6.01,
+                "ci95": [
+                  3.33,
+                  9.17
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.75,
+                "ci95": [
+                  0.0,
+                  2.9
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 34.09,
+                "ci95": [
+                  24.64,
+                  44.93
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 65.15,
+                "ci95": [
+                  55.07,
+                  75.36
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 83.59,
+                "ci95": [
+                  74.11,
+                  90.8
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.86,
+                "ci95": [
+                  95.45,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 43.19,
+                "ci95": [
+                  37.86,
+                  48.55
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_12db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.896,
+                "ci95": [
+                  0.8568,
+                  0.9259
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 54.16,
+                "ci95": [
+                  39.56,
+                  70.83
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 62.2,
+                "ci95": [
+                  46.23,
+                  75.42
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 58.13,
+                "ci95": [
+                  42.07,
+                  72.55
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 59.43,
+                "ci95": [
+                  46.38,
+                  71.05
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 72.96,
+                "ci95": [
+                  60.83,
+                  85.51
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 22.24,
+                "ci95": [
+                  17.8,
+                  25.89
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 65.77,
+                "ci95": [
+                  61.16,
+                  70.57
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 11.98,
+                "ci95": [
+                  8.41,
+                  15.22
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.86,
+                "ci95": [
+                  93.33,
+                  98.33
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 28.02,
+                "ci95": [
+                  22.91,
+                  32.51
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 67.83,
+                "ci95": [
+                  62.5,
+                  73.33
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.14,
+                "ci95": [
+                  1.67,
+                  6.67
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 2.14,
+                "ci95": [
+                  0.0,
+                  5.8
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 58.6,
+                "ci95": [
+                  47.83,
+                  71.05
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 39.26,
+                "ci95": [
+                  27.54,
+                  50.76
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 87.15,
+                "ci95": [
+                  79.39,
+                  94.29
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 94.84,
+                "ci95": [
+                  86.19,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 34.23,
+                "ci95": [
+                  29.43,
+                  38.84
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.904,
+                "ci95": [
+                  0.8714,
+                  0.9348
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 56.81,
+                "ci95": [
+                  44.58,
+                  69.58
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 64.34,
+                "ci95": [
+                  52.48,
+                  75.02
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 61.08,
+                "ci95": [
+                  48.75,
+                  72.5
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 61.64,
+                "ci95": [
+                  49.24,
+                  73.91
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 73.36,
+                "ci95": [
+                  62.25,
+                  84.09
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 26.07,
+                "ci95": [
+                  22.01,
+                  29.45
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 63.33,
+                "ci95": [
+                  58.9,
+                  67.98
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 10.6,
+                "ci95": [
+                  7.44,
+                  13.92
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 96.68,
+                "ci95": [
+                  94.56,
+                  98.75
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 32.96,
+                "ci95": [
+                  27.91,
+                  37.5
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 63.72,
+                "ci95": [
+                  59.17,
+                  69.17
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 3.32,
+                "ci95": [
+                  1.25,
+                  5.44
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 2.09,
+                "ci95": [
+                  0.0,
+                  4.38
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 61.98,
+                "ci95": [
+                  50.72,
+                  73.95
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 35.93,
+                "ci95": [
+                  24.64,
+                  47.83
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 90.88,
+                "ci95": [
+                  84.36,
+                  96.43
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 94.49,
+                "ci95": [
+                  85.7,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 36.67,
+                "ci95": [
+                  32.02,
+                  41.1
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9101,
+                "ci95": [
+                  0.8686,
+                  0.9372
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 58.95,
+                "ci95": [
+                  44.12,
+                  71.67
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 65.82,
+                "ci95": [
+                  53.32,
+                  76.25
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 63.1,
+                "ci95": [
+                  50.0,
+                  73.77
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 63.89,
+                "ci95": [
+                  50.65,
+                  75.4
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 75.8,
+                "ci95": [
+                  63.73,
+                  85.51
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 21.48,
+                "ci95": [
+                  17.48,
+                  25.9
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 67.64,
+                "ci95": [
+                  62.77,
+                  72.17
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 10.88,
+                "ci95": [
+                  8.08,
+                  14.24
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.28,
+                "ci95": [
+                  95.0,
+                  99.17
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 27.17,
+                "ci95": [
+                  22.08,
+                  32.93
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 70.1,
+                "ci95": [
+                  64.57,
+                  75.83
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.73,
+                "ci95": [
+                  0.83,
+                  5.0
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.67,
+                "ci95": [
+                  0.0,
+                  4.35
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 59.08,
+                "ci95": [
+                  47.83,
+                  69.6
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 39.25,
+                "ci95": [
+                  28.99,
+                  50.72
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 90.91,
+                "ci95": [
+                  84.21,
+                  97.14
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 95.9,
+                "ci95": [
+                  87.5,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 32.36,
+                "ci95": [
+                  27.83,
+                  37.23
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_6db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.8826,
+                "ci95": [
+                  0.8401,
+                  0.9218
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 52.48,
+                "ci95": [
+                  37.04,
+                  67.11
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 59.76,
+                "ci95": [
+                  44.17,
+                  72.53
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 56.6,
+                "ci95": [
+                  40.41,
+                  70.43
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 55.77,
+                "ci95": [
+                  43.44,
+                  72.46
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 68.44,
+                "ci95": [
+                  56.52,
+                  81.16
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 14.57,
+                "ci95": [
+                  11.0,
+                  18.12
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 77.47,
+                "ci95": [
+                  72.48,
+                  81.88
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 7.96,
+                "ci95": [
+                  5.18,
+                  10.69
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.41,
+                "ci95": [
+                  95.41,
+                  99.17
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 18.54,
+                "ci95": [
+                  14.17,
+                  22.92
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 78.88,
+                "ci95": [
+                  73.74,
+                  83.75
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.59,
+                "ci95": [
+                  0.83,
+                  4.59
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.78,
+                "ci95": [
+                  0.0,
+                  2.9
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 72.58,
+                "ci95": [
+                  60.87,
+                  82.61
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 26.64,
+                "ci95": [
+                  15.94,
+                  37.68
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 87.79,
+                "ci95": [
+                  78.26,
+                  95.02
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 97.06,
+                "ci95": [
+                  88.22,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 22.53,
+                "ci95": [
+                  18.12,
+                  27.52
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.8874,
+                "ci95": [
+                  0.8428,
+                  0.9229
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 53.41,
+                "ci95": [
+                  39.16,
+                  67.97
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 60.7,
+                "ci95": [
+                  46.25,
+                  74.19
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 57.8,
+                "ci95": [
+                  44.14,
+                  70.85
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 56.41,
+                "ci95": [
+                  43.48,
+                  69.57
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 69.59,
+                "ci95": [
+                  56.49,
+                  82.61
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 16.32,
+                "ci95": [
+                  12.61,
+                  20.06
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 76.83,
+                "ci95": [
+                  72.16,
+                  80.91
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 6.85,
+                "ci95": [
+                  4.53,
+                  9.06
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.79,
+                "ci95": [
+                  95.83,
+                  99.18
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 20.71,
+                "ci95": [
+                  15.83,
+                  25.01
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 77.08,
+                "ci95": [
+                  71.66,
+                  82.5
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.21,
+                "ci95": [
+                  0.82,
+                  4.17
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.04,
+                "ci95": [
+                  0.0,
+                  4.35
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 75.97,
+                "ci95": [
+                  66.67,
+                  84.09
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 22.99,
+                "ci95": [
+                  14.46,
+                  33.33
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 90.4,
+                "ci95": [
+                  83.33,
+                  96.8
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 95.65,
+                "ci95": [
+                  84.96,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 23.17,
+                "ci95": [
+                  19.09,
+                  27.84
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 309,
+              "stemi": 120,
+              "nste_ischemia": 120,
+              "pure_normals": 69
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.8994,
+                "ci95": [
+                  0.8652,
+                  0.9294
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 56.96,
+                "ci95": [
+                  40.82,
+                  68.77
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 63.81,
+                "ci95": [
+                  51.24,
+                  77.93
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 60.72,
+                "ci95": [
+                  46.65,
+                  73.35
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 59.11,
+                "ci95": [
+                  44.93,
+                  71.01
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 72.64,
+                "ci95": [
+                  60.87,
+                  82.61
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 10.51,
+                "ci95": [
+                  7.12,
+                  13.92
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 83.74,
+                "ci95": [
+                  79.6,
+                  87.71
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 5.76,
+                "ci95": [
+                  3.56,
+                  8.09
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 98.86,
+                "ci95": [
+                  97.5,
+                  100.0
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 13.23,
+                "ci95": [
+                  8.75,
+                  17.5
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 85.62,
+                "ci95": [
+                  80.83,
+                  90.42
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 1.14,
+                "ci95": [
+                  0.0,
+                  2.5
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 1.03,
+                "ci95": [
+                  0.0,
+                  2.93
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 77.17,
+                "ci95": [
+                  68.12,
+                  86.96
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 21.8,
+                "ci95": [
+                  13.04,
+                  30.43
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 92.14,
+                "ci95": [
+                  82.75,
+                  100.0
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 95.41,
+                "ci95": [
+                  84.61,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 16.26,
+                "ci95": [
+                  12.29,
+                  20.4
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "ptbxl_germany": {
+      "pool_sizes": {
+        "stemi": 39,
+        "nste": 208,
+        "norm": 779
+      },
+      "variants": {
+        "clean_hospital": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9817,
+                "ci95": [
+                  0.9569,
+                  0.9994
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 85.79,
+                "ci95": [
+                  58.94,
+                  98.72
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 92.44,
+                "ci95": [
+                  83.3,
+                  100.0
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 92.44,
+                "ci95": [
+                  83.3,
+                  100.0
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 92.66,
+                "ci95": [
+                  77.27,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 97.45,
+                "ci95": [
+                  90.8,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 40.99,
+                "ci95": [
+                  34.0,
+                  48.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 37.41,
+                "ci95": [
+                  30.0,
+                  45.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 21.59,
+                "ci95": [
+                  17.0,
+                  26.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.36,
+                "ci95": [
+                  91.03,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 52.56,
+                "ci95": [
+                  43.59,
+                  61.54
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 42.8,
+                "ci95": [
+                  33.33,
+                  51.28
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.64,
+                "ci95": [
+                  1.28,
+                  8.97
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 18.3,
+                "ci95": [
+                  4.55,
+                  31.93
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 81.7,
+                "ci95": [
+                  68.07,
+                  95.45
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 91.91,
+                "ci95": [
+                  84.09,
+                  97.78
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 100.0,
+                "ci95": [
+                  100.0,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 62.59,
+                "ci95": [
+                  55.0,
+                  70.0
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9843,
+                "ci95": [
+                  0.9609,
+                  0.9994
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 88.29,
+                "ci95": [
+                  66.67,
+                  98.72
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 93.67,
+                "ci95": [
+                  84.58,
+                  100.0
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 93.67,
+                "ci95": [
+                  84.58,
+                  100.0
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 94.18,
+                "ci95": [
+                  81.7,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 98.2,
+                "ci95": [
+                  90.91,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 47.31,
+                "ci95": [
+                  40.98,
+                  53.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 32.55,
+                "ci95": [
+                  25.0,
+                  40.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 20.14,
+                "ci95": [
+                  15.0,
+                  25.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.36,
+                "ci95": [
+                  91.03,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 60.65,
+                "ci95": [
+                  52.53,
+                  67.95
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 34.71,
+                "ci95": [
+                  26.92,
+                  43.59
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.64,
+                "ci95": [
+                  1.28,
+                  8.97
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 24.91,
+                "ci95": [
+                  9.09,
+                  40.91
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 75.09,
+                "ci95": [
+                  59.09,
+                  90.91
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 92.91,
+                "ci95": [
+                  86.0,
+                  98.04
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 100.0,
+                "ci95": [
+                  100.0,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 67.45,
+                "ci95": [
+                  60.0,
+                  75.0
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9868,
+                "ci95": [
+                  0.9702,
+                  0.9989
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 88.99,
+                "ci95": [
+                  66.67,
+                  98.75
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 94.46,
+                "ci95": [
+                  84.62,
+                  100.0
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 94.46,
+                "ci95": [
+                  84.62,
+                  100.0
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 95.02,
+                "ci95": [
+                  81.82,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 98.45,
+                "ci95": [
+                  90.91,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 45.04,
+                "ci95": [
+                  38.0,
+                  51.03
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 33.91,
+                "ci95": [
+                  26.98,
+                  42.03
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 21.05,
+                "ci95": [
+                  16.0,
+                  25.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 96.53,
+                "ci95": [
+                  92.31,
+                  100.0
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 57.74,
+                "ci95": [
+                  48.72,
+                  65.42
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 38.79,
+                "ci95": [
+                  29.49,
+                  48.72
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 3.47,
+                "ci95": [
+                  0.0,
+                  7.69
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.0,
+                "ci95": [
+                  0.0,
+                  0.0
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 16.61,
+                "ci95": [
+                  4.55,
+                  31.82
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 83.39,
+                "ci95": [
+                  68.18,
+                  95.45
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 94.36,
+                "ci95": [
+                  88.37,
+                  100.0
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 100.0,
+                "ci95": [
+                  100.0,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 66.09,
+                "ci95": [
+                  57.98,
+                  73.03
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_12db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9721,
+                "ci95": [
+                  0.9441,
+                  0.9907
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 82.61,
+                "ci95": [
+                  61.51,
+                  94.9
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 89.47,
+                "ci95": [
+                  76.89,
+                  97.44
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 89.47,
+                "ci95": [
+                  76.89,
+                  97.44
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 86.82,
+                "ci95": [
+                  68.07,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 95.93,
+                "ci95": [
+                  81.82,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 42.38,
+                "ci95": [
+                  34.0,
+                  50.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 41.03,
+                "ci95": [
+                  33.0,
+                  49.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 16.59,
+                "ci95": [
+                  11.0,
+                  23.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.79,
+                "ci95": [
+                  92.31,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 54.2,
+                "ci95": [
+                  43.59,
+                  62.85
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 41.6,
+                "ci95": [
+                  32.05,
+                  51.28
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.21,
+                "ci95": [
+                  1.28,
+                  7.69
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.45,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 39.05,
+                "ci95": [
+                  18.18,
+                  59.2
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 60.5,
+                "ci95": [
+                  40.8,
+                  81.82
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 92.8,
+                "ci95": [
+                  86.05,
+                  97.87
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 99.28,
+                "ci95": [
+                  92.31,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 58.97,
+                "ci95": [
+                  51.0,
+                  67.0
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9761,
+                "ci95": [
+                  0.9528,
+                  0.9948
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 84.56,
+                "ci95": [
+                  64.1,
+                  96.15
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 90.33,
+                "ci95": [
+                  78.21,
+                  98.72
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 90.33,
+                "ci95": [
+                  78.21,
+                  98.72
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 89.64,
+                "ci95": [
+                  72.73,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 96.55,
+                "ci95": [
+                  86.36,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 49.34,
+                "ci95": [
+                  41.0,
+                  58.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 35.7,
+                "ci95": [
+                  27.0,
+                  44.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 14.96,
+                "ci95": [
+                  9.0,
+                  21.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.79,
+                "ci95": [
+                  92.31,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 63.07,
+                "ci95": [
+                  52.56,
+                  73.11
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 32.72,
+                "ci95": [
+                  23.08,
+                  42.31
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.21,
+                "ci95": [
+                  1.28,
+                  7.69
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.66,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 46.27,
+                "ci95": [
+                  22.73,
+                  68.18
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 53.07,
+                "ci95": [
+                  31.82,
+                  77.27
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 93.75,
+                "ci95": [
+                  87.76,
+                  98.15
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.79,
+                "ci95": [
+                  90.0,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 64.3,
+                "ci95": [
+                  56.0,
+                  73.0
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.98,
+                "ci95": [
+                  0.9586,
+                  0.9971
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 85.96,
+                "ci95": [
+                  62.82,
+                  97.44
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 91.64,
+                "ci95": [
+                  82.02,
+                  100.0
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 91.64,
+                "ci95": [
+                  82.02,
+                  100.0
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 91.16,
+                "ci95": [
+                  77.27,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 97.34,
+                "ci95": [
+                  86.36,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 46.02,
+                "ci95": [
+                  37.0,
+                  54.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 38.01,
+                "ci95": [
+                  28.98,
+                  48.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 15.97,
+                "ci95": [
+                  11.0,
+                  21.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 97.21,
+                "ci95": [
+                  93.59,
+                  100.0
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 58.9,
+                "ci95": [
+                  47.44,
+                  69.23
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 38.31,
+                "ci95": [
+                  28.21,
+                  50.0
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 2.79,
+                "ci95": [
+                  0.0,
+                  6.41
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.39,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 36.93,
+                "ci95": [
+                  18.18,
+                  59.09
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 62.68,
+                "ci95": [
+                  40.91,
+                  81.82
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 95.47,
+                "ci95": [
+                  90.67,
+                  100.0
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 99.4,
+                "ci95": [
+                  92.84,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 61.99,
+                "ci95": [
+                  52.0,
+                  71.03
+                ]
+              }
+            }
+          }
+        },
+        "apple_watch_s9_6db": {
+          "always_3l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9574,
+                "ci95": [
+                  0.9061,
+                  0.9854
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 78.67,
+                "ci95": [
+                  30.74,
+                  93.62
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 87.22,
+                "ci95": [
+                  71.79,
+                  96.15
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 87.22,
+                "ci95": [
+                  71.79,
+                  96.15
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 79.91,
+                "ci95": [
+                  45.45,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 93.39,
+                "ci95": [
+                  77.27,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 41.33,
+                "ci95": [
+                  34.0,
+                  50.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 44.4,
+                "ci95": [
+                  35.0,
+                  52.0
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 14.27,
+                "ci95": [
+                  8.0,
+                  19.0
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.27,
+                "ci95": [
+                  90.99,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 52.88,
+                "ci95": [
+                  43.59,
+                  64.1
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 42.39,
+                "ci95": [
+                  32.05,
+                  51.28
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.73,
+                "ci95": [
+                  1.28,
+                  9.01
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.39,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 51.52,
+                "ci95": [
+                  31.7,
+                  72.84
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 48.09,
+                "ci95": [
+                  22.73,
+                  68.3
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 91.82,
+                "ci95": [
+                  84.3,
+                  97.83
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 99.22,
+                "ci95": [
+                  89.97,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 55.6,
+                "ci95": [
+                  48.0,
+                  65.0
+                ]
+              }
+            }
+          },
+          "monotonic_3to4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9662,
+                "ci95": [
+                  0.9347,
+                  0.9913
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 83.72,
+                "ci95": [
+                  66.67,
+                  94.87
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 89.22,
+                "ci95": [
+                  78.17,
+                  96.19
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 89.22,
+                "ci95": [
+                  78.17,
+                  96.19
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 84.23,
+                "ci95": [
+                  59.09,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 95.07,
+                "ci95": [
+                  81.82,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 51.23,
+                "ci95": [
+                  43.98,
+                  59.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 36.6,
+                "ci95": [
+                  28.98,
+                  45.05
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 12.17,
+                "ci95": [
+                  6.0,
+                  17.03
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 95.27,
+                "ci95": [
+                  90.99,
+                  98.72
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 65.55,
+                "ci95": [
+                  56.38,
+                  74.39
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 29.72,
+                "ci95": [
+                  20.51,
+                  39.74
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 4.73,
+                "ci95": [
+                  1.28,
+                  9.01
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.43,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 61.02,
+                "ci95": [
+                  40.91,
+                  81.82
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 38.55,
+                "ci95": [
+                  18.18,
+                  59.09
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 93.27,
+                "ci95": [
+                  86.2,
+                  98.25
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 98.86,
+                "ci95": [
+                  87.5,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 63.4,
+                "ci95": [
+                  54.95,
+                  71.03
+                ]
+              }
+            }
+          },
+          "fixed_4l": {
+            "n_per_draw": {
+              "total": 100,
+              "stemi": 39,
+              "nste_ischemia": 39,
+              "pure_normals": 22
+            },
+            "n_draws": 200,
+            "binary_exact": {
+              "auroc": {
+                "mean": 0.9701,
+                "ci95": [
+                  0.9394,
+                  0.9942
+                ]
+              },
+              "sens_at_95_9_spec_pct": {
+                "mean": 83.67,
+                "ci95": [
+                  62.82,
+                  97.44
+                ]
+              },
+              "sens_at_94_1_spec_pct": {
+                "mean": 90.12,
+                "ci95": [
+                  78.21,
+                  97.44
+                ]
+              },
+              "sens_at_95_0_spec_pct": {
+                "mean": 90.12,
+                "ci95": [
+                  78.21,
+                  97.44
+                ]
+              },
+              "spec_at_93_2_sens_pct": {
+                "mean": 87.82,
+                "ci95": [
+                  68.18,
+                  100.0
+                ]
+              },
+              "spec_at_86_6_sens_pct": {
+                "mean": 95.77,
+                "ci95": [
+                  86.36,
+                  100.0
+                ]
+              }
+            },
+            "three_zone": {
+              "overall_t_plus_pct": {
+                "mean": 46.73,
+                "ci95": [
+                  39.98,
+                  54.0
+                ]
+              },
+              "overall_t_q_pct": {
+                "mean": 39.34,
+                "ci95": [
+                  31.0,
+                  47.03
+                ]
+              },
+              "overall_t_minus_pct": {
+                "mean": 13.93,
+                "ci95": [
+                  8.0,
+                  19.03
+                ]
+              },
+              "acs_non_missed_pct": {
+                "mean": 96.91,
+                "ci95": [
+                  93.56,
+                  100.0
+                ]
+              },
+              "acs_t_plus_pct": {
+                "mean": 59.79,
+                "ci95": [
+                  50.0,
+                  69.23
+                ]
+              },
+              "acs_t_q_pct": {
+                "mean": 37.12,
+                "ci95": [
+                  28.21,
+                  46.19
+                ]
+              },
+              "acs_t_minus_pct": {
+                "mean": 3.09,
+                "ci95": [
+                  0.0,
+                  6.44
+                ]
+              },
+              "ctrl_fa_pct": {
+                "mean": 0.43,
+                "ci95": [
+                  0.0,
+                  4.55
+                ]
+              },
+              "ctrl_t_q_pct": {
+                "mean": 47.23,
+                "ci95": [
+                  27.27,
+                  68.18
+                ]
+              },
+              "ctrl_t_minus_pct": {
+                "mean": 52.34,
+                "ci95": [
+                  31.82,
+                  72.73
+                ]
+              },
+              "selective_sens_pct": {
+                "mean": 95.1,
+                "ci95": [
+                  89.35,
+                  100.0
+                ]
+              },
+              "selective_spec_pct": {
+                "mean": 99.16,
+                "ci95": [
+                  90.0,
+                  100.0
+                ]
+              },
+              "decisive_share_pct": {
+                "mean": 60.66,
+                "ci95": [
+                  52.98,
+                  69.0
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "elapsed_seconds": 4222.0
+}

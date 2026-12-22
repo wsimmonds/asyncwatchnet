@@ -1,0 +1,76 @@
+{
+  "schema_version": "asyncwatchnet_v4_2_real_wearable_and_polarity_guard_audit_v1",
+  "date_utc": "2026-12-18",
+  "checkpoints": {
+    "asyncwatchnet_v4_2": {
+      "filename": "weights.v42/asyncwatchnet_v4_2_clinical.pt",
+      "version": "4.2.0-dry-electrode-best-sqi",
+      "sha256_prefix": "40b5857cdf926e8f",
+      "capture_mode": "best_sqi_2.5s_fb_5s",
+      "dry_wander_prob": 0.7,
+      "lead_gain_range": [0.72, 1.42]
+    },
+    "polarity_guard": {
+      "filename": "weights.v42/asyncwatchnet_polarity_guard.pt",
+      "architecture": "LeadPolarityGuardNet",
+      "sha256_prefix": "51cce7ba8a9a",
+      "size_kb": 122.2,
+      "decoupled_from_asyncwatchnet": true,
+      "auto_flip_forbidden": true,
+      "thresholds": {"lead_i_inverted": 0.77995, "chest_anomaly": 0.92469}
+    }
+  },
+  "v4_2_vs_v4_1_real_human_wearable_comparison": {
+    "sjlife_live_apple_watch_s7_n243": {
+      "v4_1_0": {"clin_safe_pct": 69.5, "clin_alert_pct": 1.2, "apple_med_p0": 0.0154, "apple_safe_pct": 57.6, "apple_alert_pct": 2.1, "delta_l0_med": 0.347, "zone_concordance_pct": 86.4},
+      "v4_2_0": {"clin_safe_pct": 68.3, "clin_alert_pct": 1.2, "apple_med_p0": 0.0127, "apple_safe_pct": 57.2, "apple_alert_pct": 1.6, "delta_l0_med": 0.326, "zone_concordance_pct": 87.7}
+    },
+    "wecgdb_real_ami_wearable": {
+      "clinical_12l_cr2_cr4_n92": {
+        "v4_1_0": {"stemi_uni_auroc": 0.8783, "ami_vs_ctrl_auroc": 0.8626, "ami_vs_hlth_auroc": 0.9527, "stemi_cov_pct": 95.2, "stemi_ri_pct": 14.3, "ctrl_tplus_spec_pct": 96.8, "hlth_tplus_spec_pct": 100.0},
+        "v4_2_0": {"stemi_uni_auroc": 0.8844, "ami_vs_ctrl_auroc": 0.8637, "ami_vs_hlth_auroc": 0.9567, "stemi_cov_pct": 95.2, "stemi_ri_pct": 19.0, "ctrl_tplus_spec_pct": 98.4, "hlth_tplus_spec_pct": 100.0}
+      },
+      "paired_clinical_cr3_cr5_n64": {
+        "v4_1_0": {"stemi_uni_auroc": 0.8299, "ami_vs_ctrl_auroc": 0.8259, "ami_vs_hlth_auroc": 0.8985, "stemi_cov_pct": 88.9, "stemi_ri_pct": 11.1, "ctrl_tplus_spec_pct": 95.9, "hlth_tplus_spec_pct": 100.0},
+        "v4_2_0": {"stemi_uni_auroc": 0.8821, "ami_vs_ctrl_auroc": 0.8544, "ami_vs_hlth_auroc": 0.9258, "stemi_cov_pct": 88.9, "stemi_ri_pct": 11.1, "ctrl_tplus_spec_pct": 95.9, "hlth_tplus_spec_pct": 100.0}
+      },
+      "real_async_wearable_wi_wiii_wcr3_wcr5_n64": {
+        "v4_1_0": {"stemi_uni_auroc": 0.8730, "ami_vs_ctrl_auroc": 0.8327, "ami_vs_hlth_auroc": 0.8773, "stemi_cov_pct": 88.9, "stemi_ri_pct": 33.3, "ctrl_tplus_spec_pct": 98.0, "hlth_tplus_spec_pct": 100.0},
+        "v4_2_0": {"stemi_uni_auroc": 0.8707, "ami_vs_ctrl_auroc": 0.8177, "ami_vs_hlth_auroc": 0.8652, "stemi_cov_pct": 88.9, "stemi_ri_pct": 22.2, "ctrl_tplus_spec_pct": 95.9, "hlth_tplus_spec_pct": 100.0}
+      }
+    }
+  },
+  "polarity_guard_zero_shot_validation": {
+    "mimic_ptbxl_deveval": {
+      "lead_i_inversion_auroc": 0.9989,
+      "lead_i_inversion_sens_pct": 96.4,
+      "lead_i_false_warn_pct": 0.38,
+      "acute_stemi_false_warn_pct": 1.98,
+      "chest_inversion_auroc": 0.9935,
+      "chest_inversion_sens_pct": 89.2,
+      "chest_hand_swap_auroc": 0.9777,
+      "chest_hand_swap_sens_pct": 67.0,
+      "chest_false_warn_pct": 0.51
+    },
+    "sjlife_n243_best_sqi": {
+      "pure_clinical_false_warn_lead_i": 0,
+      "pure_clinical_false_warn_chest": 0,
+      "live_apple_s7_flagged_pids": ["PID_248", "PID_286"],
+      "pid_286_undocumented_inversion_prob": 0.9871,
+      "live_apple_s7_false_warn_non_inverted_pct": 0.41,
+      "live_apple_s7_intentionally_inverted_caught_pct": 94.2,
+      "live_apple_s7_intentionally_inverted_caught_count": [229, 243]
+    },
+    "wecgdb_real_ami_wearable": {
+      "clinical_12l_n92_false_warn_lead_i": 1,
+      "clinical_12l_n92_false_warn_chest": 0,
+      "real_wearable_n64_false_warn_lead_i": 0,
+      "real_wearable_n64_false_warn_chest": 0,
+      "real_wearable_ami_n15_false_warn": 0,
+      "real_wearable_lead_i_inverted_caught_pct": 98.4,
+      "real_wearable_lead_i_inverted_caught_count": [63, 64],
+      "real_wearable_hand_swap_cr3_caught_pct": 9.4,
+      "hand_swap_note": "Subtle CL3 = CR3 - I hand-swap is low-contrast when Lead I is small; pair with explicit UI hand-placement coaching."
+    }
+  }
+}

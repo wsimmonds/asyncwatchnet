@@ -1,0 +1,312 @@
+{
+  "model": "AsyncWatchNetV21 (Biophysical mV Bypass + Reciprocal Lead Attention + Dynamic Plateau EMA)",
+  "protocol": {
+    "patient_disjoint_5way_verified": true,
+    "locked_test_vault_evaluated": false,
+    "ptbxl_cardiologist_domain_weight": 4.0,
+    "ema_decay": 0.994,
+    "dynamic_schedule": {
+      "min_epochs": 10,
+      "max_epochs": 26,
+      "lr_patience": 2,
+      "stop_patience": 5,
+      "min_delta": 0.0004
+    }
+  },
+  "checkpoint_filename": "asyncwatchnet_v2_1_biophysical.pt",
+  "checkpoint_sha256": "fdd55757a45fd6d11428787e21b446b46125e9c118d936c75e9e0845ff0ed860",
+  "seed_histories": [
+    {
+      "rng_seed": 101,
+      "stopped_epoch": 26,
+      "best_epoch": 23,
+      "best_dev_select_score": 0.9172
+    },
+    {
+      "rng_seed": 102,
+      "stopped_epoch": 26,
+      "best_epoch": 25,
+      "best_dev_select_score": 0.9188
+    }
+  ],
+  "training_pool_total": 659819,
+  "training_pool_mimic_folds_0_7": 642401,
+  "epoch_sample_budget": 0,
+  "dev_select_records": 15713,
+  "conformal_cal_records": 27466,
+  "conformal_2d_thresholds": {
+    "calibration_partition": "Untouched CONFORMAL-CAL (disjoint from TRAIN, DEV-SELECT, DEV-EVAL, and TEST_VAULT)",
+    "n_calibration_strips_per_snr": 27466,
+    "sqi_low": 0.72,
+    "sqi_mid": 0.85,
+    "alpha_per_head": 0.05,
+    "head0_acute_ste": {
+      "p_safe_2d": {
+        "0": 0.05411966145038605,
+        "1": 0.03796188160777092
+      },
+      "p_alert_2d": {
+        "0": 0.31963855028152466,
+        "1": 0.3075236678123474
+      }
+    },
+    "head1_active_isch": {
+      "p_safe_2d": {
+        "0": 0.08713926374912262,
+        "1": 0.09675229340791702
+      },
+      "p_alert_2d": {
+        "0": 0.7240691184997559,
+        "1": 0.7714413404464722
+      }
+    },
+    "head2_prior_scar": {
+      "p_safe_2d": {
+        "0": 0.06727153807878494,
+        "1": 0.05699596181511879
+      },
+      "p_alert_2d": {
+        "0": 0.42466819286346436,
+        "1": 0.3957251012325287
+      }
+    },
+    "coronary_noisy_or": {
+      "p_safe_2d": {
+        "0": 0.1461561918258667,
+        "1": 0.15282654762268066
+      },
+      "p_alert_2d": {
+        "0": 0.8153331279754639,
+        "1": 0.8382850289344788
+      }
+    },
+    "unified_acute_triage": {
+      "p_safe_isch_2d": {
+        "0": 0.08713926374912262,
+        "1": 0.09675229340791702
+      },
+      "p_alert_isch_2d": {
+        "0": 0.8097895383834839,
+        "1": 0.8522957563400269
+      },
+      "p_alert_ste_2d": {
+        "0": 0.47920411825180054,
+        "1": 0.5151517391204834
+      }
+    },
+    "p_safe_active_isch_2d": {
+      "0": 0.08713926374912262,
+      "1": 0.09675229340791702
+    },
+    "p_alert_active_isch_2d": {
+      "0": 0.7240691184997559,
+      "1": 0.7714413404464722
+    },
+    "p_alert_acute_ste_2d": {
+      "0": 0.31963855028152466,
+      "1": 0.3075236678123474
+    }
+  },
+  "dev_eval_false_alarm_disentanglement": {
+    "Pure Normal": {
+      "n": 4965,
+      "v1_false_alert_pct": 1.09,
+      "v21_false_alert_pct": 0.56,
+      "v20_false_alert_pct": 0.83
+    },
+    "Isolated Old Scar": {
+      "n": 434,
+      "v1_false_alert_pct": 57.14,
+      "v21_false_alert_pct": 3.46,
+      "v20_false_alert_pct": 4.38
+    },
+    "BBB/LVH/Paced": {
+      "n": 3785,
+      "v1_false_alert_pct": 28.77,
+      "v21_false_alert_pct": 4.86,
+      "v20_false_alert_pct": 5.68
+    }
+  },
+  "dev_eval_v1_vs_v20_vs_v21": [
+    {
+      "Phenotype": "DEV-EVAL (PTB-XL): Acute / Subacute MI (Unified)",
+      "n_pos": 16,
+      "v1_AUROC": 0.9233,
+      "v20_AUROC": 0.886,
+      "v21_AUROC": 0.9649,
+      "Delta_v21_vs_v20": 0.0789,
+      "Delta_v21_vs_v1": 0.0416,
+      "v1_Coverage%": 93.8,
+      "v20_Coverage%": 87.5,
+      "v21_Coverage%": 93.8,
+      "v1_Alert%": 62.5,
+      "v20_Alert%": 0.0,
+      "v21_Alert%": 43.8,
+      "v21_Miss%": 6.2
+    },
+    {
+      "Phenotype": "DEV-EVAL (PTB-XL): Acute / Subacute MI (Head 0 STE)",
+      "n_pos": 16,
+      "v1_AUROC": 0.9233,
+      "v20_AUROC": 0.633,
+      "v21_AUROC": 0.9608,
+      "Delta_v21_vs_v20": 0.3278,
+      "Delta_v21_vs_v1": 0.0375,
+      "v1_Coverage%": 93.8,
+      "v20_Coverage%": 100.0,
+      "v21_Coverage%": 100.0,
+      "v1_Alert%": 62.5,
+      "v20_Alert%": 12.5,
+      "v21_Alert%": 56.2,
+      "v21_Miss%": 0.0
+    },
+    {
+      "Phenotype": "DEV-EVAL (PTB-XL): Non-MI Diagnostic Ischemia (ISC*)",
+      "n_pos": 69,
+      "v1_AUROC": 0.7497,
+      "v20_AUROC": 0.8728,
+      "v21_AUROC": 0.951,
+      "Delta_v21_vs_v20": 0.0782,
+      "Delta_v21_vs_v1": 0.2013,
+      "v1_Coverage%": 63.8,
+      "v20_Coverage%": 79.7,
+      "v21_Coverage%": 92.8,
+      "v1_Alert%": 14.5,
+      "v20_Alert%": 13.0,
+      "v21_Alert%": 47.8,
+      "v21_Miss%": 7.2
+    },
+    {
+      "Phenotype": "DEV-EVAL (PTB-XL): Acute MI vs Isolated Old Scar",
+      "n_pos": 16,
+      "v1_AUROC": 0.5237,
+      "v20_AUROC": 0.556,
+      "v21_AUROC": 0.8168,
+      "Delta_v21_vs_v20": 0.2608,
+      "Delta_v21_vs_v1": 0.2931,
+      "v1_Coverage%": 93.8,
+      "v20_Coverage%": 100.0,
+      "v21_Coverage%": 100.0,
+      "v1_Alert%": 62.5,
+      "v20_Alert%": 12.5,
+      "v21_Alert%": 56.2,
+      "v21_Miss%": 0.0
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Acute MI / STEMI (Unified Triage)",
+      "n_pos": 511,
+      "v1_AUROC": 0.6597,
+      "v20_AUROC": 0.8979,
+      "v21_AUROC": 0.9231,
+      "Delta_v21_vs_v20": 0.0252,
+      "Delta_v21_vs_v1": 0.2634,
+      "v1_Coverage%": 73.2,
+      "v20_Coverage%": 92.4,
+      "v21_Coverage%": 91.6,
+      "v1_Alert%": 30.7,
+      "v20_Alert%": 46.2,
+      "v21_Alert%": 52.1,
+      "v21_Miss%": 8.4
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Acute MI / STEMI (Head 0 STE)",
+      "n_pos": 511,
+      "v1_AUROC": 0.6597,
+      "v20_AUROC": 0.8869,
+      "v21_AUROC": 0.9316,
+      "Delta_v21_vs_v20": 0.0447,
+      "Delta_v21_vs_v1": 0.2719,
+      "v1_Coverage%": 73.2,
+      "v20_Coverage%": 96.9,
+      "v21_Coverage%": 95.3,
+      "v1_Alert%": 30.7,
+      "v20_Alert%": 55.0,
+      "v21_Alert%": 60.9,
+      "v21_Miss%": 4.7
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Acute MI / STEMI (0.5 Hz HPF)",
+      "n_pos": 511,
+      "v1_AUROC": 0.6412,
+      "v20_AUROC": 0.8888,
+      "v21_AUROC": 0.9146,
+      "Delta_v21_vs_v20": 0.0258,
+      "Delta_v21_vs_v1": 0.2734,
+      "v1_Coverage%": 73.4,
+      "v20_Coverage%": 93.5,
+      "v21_Coverage%": 90.6,
+      "v1_Alert%": 31.5,
+      "v20_Alert%": 46.0,
+      "v21_Alert%": 52.4,
+      "v21_Miss%": 9.4
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Primary ST Elevation (Head 0)",
+      "n_pos": 659,
+      "v1_AUROC": 0.5971,
+      "v20_AUROC": 0.8998,
+      "v21_AUROC": 0.9384,
+      "Delta_v21_vs_v20": 0.0386,
+      "Delta_v21_vs_v1": 0.3413,
+      "v1_Coverage%": 63.7,
+      "v20_Coverage%": 97.4,
+      "v21_Coverage%": 95.6,
+      "v1_Alert%": 25.5,
+      "v20_Alert%": 59.8,
+      "v21_Alert%": 65.9,
+      "v21_Miss%": 4.4
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Active Non-STE Ischemia (Head 1)",
+      "n_pos": 3254,
+      "v1_AUROC": 0.7557,
+      "v20_AUROC": 0.9429,
+      "v21_AUROC": 0.9514,
+      "Delta_v21_vs_v20": 0.0085,
+      "Delta_v21_vs_v1": 0.1957,
+      "v1_Coverage%": 84.4,
+      "v20_Coverage%": 96.9,
+      "v21_Coverage%": 96.3,
+      "v1_Alert%": 42.1,
+      "v20_Alert%": 58.9,
+      "v21_Alert%": 61.6,
+      "v21_Miss%": 3.7
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Isolated Old Prior Scar (Head 2)",
+      "n_pos": 434,
+      "v1_AUROC": 0.8285,
+      "v20_AUROC": 0.9116,
+      "v21_AUROC": 0.9481,
+      "Delta_v21_vs_v20": 0.0365,
+      "Delta_v21_vs_v1": 0.1196,
+      "v1_Coverage%": 93.3,
+      "v20_Coverage%": 91.5,
+      "v21_Coverage%": 94.7,
+      "v1_Alert%": 57.1,
+      "v20_Alert%": 58.1,
+      "v21_Alert%": 72.1,
+      "v21_Miss%": 5.3
+    },
+    {
+      "Phenotype": "DEV-EVAL (MIMIC F8): Acute MI vs Isolated Old Scar",
+      "n_pos": 511,
+      "v1_AUROC": 0.3247,
+      "v20_AUROC": 0.8194,
+      "v21_AUROC": 0.8929,
+      "Delta_v21_vs_v20": 0.0735,
+      "Delta_v21_vs_v1": 0.5682,
+      "v1_Coverage%": 73.2,
+      "v20_Coverage%": 96.9,
+      "v21_Coverage%": 95.3,
+      "v1_Alert%": 30.7,
+      "v20_Alert%": 55.0,
+      "v21_Alert%": 60.9,
+      "v21_Miss%": 4.7
+    }
+  ],
+  "locked_vault_georgia": "SEALED",
+  "svg_artifact": "asyncwatchnet_v2_1_vs_v2_0_deveval.svg",
+  "json_artifact": "asyncwatchnet_v2_1_deveval_report.json",
+  "elapsed_seconds": 3717.79
+}
