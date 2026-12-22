@@ -23,7 +23,6 @@ _INDEX_HTML = """<!doctype html>
       <div class="brand">
         <div class="brand-row">
           <span class="brand-name">Smartwatch Cardiac Triage</span>
-          <span id="sb-gate-dot" class="dot" title="Safety gates"></span>
         </div>
         <div id="sb-sub" class="brand-sub">Evidence Ledger</div>
       </div>
@@ -63,7 +62,6 @@ _INDEX_HTML = """<!doctype html>
             <h1 id="ov-title">Release Overview</h1>
             <div id="ov-meta" class="meta"></div>
           </div>
-          <div id="ov-gate-summary" class="gate-inline"></div>
         </header>
 
         <div class="intro-strip">
@@ -163,13 +161,6 @@ _INDEX_HTML = """<!doctype html>
             </div>
             <ul id="ov-watch" class="compact-list"></ul>
           </div>
-        </div>
-
-        <div class="block">
-          <div class="block-head">
-            <h2>Clinical Safety Gates</h2>
-          </div>
-          <div id="ov-gates" class="gates-row"></div>
         </div>
       </section>
 
@@ -445,7 +436,6 @@ _INDEX_HTML = """<!doctype html>
                   <th>Date</th>
                   <th>Checkpoint Version String</th>
                   <th>Checkpoint SHA-256</th>
-                  <th>Gates</th>
                   <th>Benchmarks</th>
                 </tr>
               </thead>
@@ -564,15 +554,7 @@ h2 { margin: 0; font-size: 13px; font-weight: 700; }
 
 .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; margin-bottom: 10px; }
 
-/* Inline gates & lists */
-.gate-inline { font-size: 12px; font-weight: 600; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-.gate-inline.pass { color: var(--good); }
-.gate-inline.warn { color: var(--warn); }
-.gate-inline.fail { color: var(--bad); }
-
-.gates-row { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 12px; font-variant-numeric: tabular-nums; }
-.gate-item { display: inline-flex; align-items: center; gap: 5px; }
-
+/* Lists */
 .compact-list { margin: 0; padding-left: 16px; font-size: 12.5px; }
 .compact-list li { margin-bottom: 4px; font-variant-numeric: tabular-nums; }
 
@@ -719,8 +701,6 @@ _APP_JS = """(async function () {
   // --- VIEW 1: OVERVIEW ---
   function renderOverview() {
     const curr = getCurr(), base = getBase();
-    const gs = (curr.safety_gates?.overall || "WARN").toLowerCase();
-    document.getElementById("sb-gate-dot").className = `dot ${gs}`;
     document.getElementById("sb-sub").textContent = `${curr.release_tag} · ${(curr.checkpoint_sha256 || "").slice(0, 10)}`;
     const repoUrl = `https://github.com/${ledger.repo_slug || "wsimmonds/smartwatch-cardiac-triage"}`;
     document.getElementById("sb-repo-link").href = repoUrl;
@@ -729,9 +709,6 @@ _APP_JS = """(async function () {
     document.getElementById("ov-title").textContent = `${curr.release_tag} Overview`;
     document.getElementById("ov-meta").textContent =
       `${curr.date || "local"} · ${curr.model_version || ""} · SHA ${(curr.checkpoint_sha256 || "n/a").slice(0, 16)}`;
-    const gsEl = document.getElementById("ov-gate-summary");
-    gsEl.textContent = `GATES: ${gs.toUpperCase()}`;
-    gsEl.className = `gate-inline ${gs}`;
     document.getElementById("ov-delta-note").textContent = base ? `inline Δ vs ${base.release_tag}` : "no baseline selected";
 
     const cohorts = ["ptbxl_f10", "mimic_f9", "georgia_10k", "georgia_10k_terr_isch", "chapman_45k"];
@@ -749,12 +726,6 @@ _APP_JS = """(async function () {
         <td class="num" data-label="Norm T-">${cellVal(c.norm_t_minus_pct, b.norm_t_minus_pct, 1, "%")}</td>
         <td class="num" data-label="BER">${cellVal(c.ber_auroc, b.ber_auroc, 4)}</td>
       </tr>`;
-    }).join("");
-
-    // Safety gates inline row
-    document.getElementById("ov-gates").innerHTML = (curr.safety_gates?.checks || []).map((chk) => {
-      const st = chk.status.toLowerCase();
-      return `<span class="gate-item"><span class="dot ${st}"></span><strong>${chk.label}:</strong> ${chk.value == null ? "n/a" : chk.value + "%"} <span class="meta">(${chk.threshold})</span></span>`;
     }).join("");
 
     // Wins / Watch items from precomputed release diff for curr
@@ -1229,17 +1200,13 @@ _APP_JS = """(async function () {
 
   // --- VIEW 6: MODEL VERSIONS ---
   function renderReleases() {
-    document.getElementById("rel-tbody").innerHTML = [...releases].reverse().map((r) => {
-      const st = (r.safety_gates?.overall || "WARN").toLowerCase();
-      return `<tr>
+    document.getElementById("rel-tbody").innerHTML = [...releases].reverse().map((r) => `<tr>
         <th>${r.release_tag}${r.is_current ? " (current)" : ""}</th>
         <td data-label="Date">${r.date || "—"}</td>
         <td data-label="Version"><code>${r.model_version || "—"}</code></td>
         <td data-label="SHA-256"><code>${(r.checkpoint_sha256 || "—").slice(0, 16)}</code></td>
-        <td data-label="Gates"><span class="gate-inline ${st}">${st.toUpperCase()}</span></td>
         <td data-label="Benchmarks">${r.benchmarks_present.length} JSONs</td>
-      </tr>`;
-    }).join("");
+      </tr>`).join("");
   }
 
   function renderAll() {
