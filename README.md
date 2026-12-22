@@ -111,7 +111,15 @@ See **[docs/colab.md](docs/colab.md)** for hardware tiers, runtime estimates, an
 
 ## Architecture
 
-Detailed architectural documentation and the companion preprint manuscript are currently being finalised and will be added progressively.
+Full technical specifications — verified directly against `src/asyncwatchnet/` — live under **[docs/architecture/](docs/architecture/README.md)**:
+
+- **[Architecture Overview](docs/architecture/README.md)** — End-to-end pipeline flowchart, system specs at a glance, and why asynchronous modeling beats synthetic 12-lead reconstruction
+- **[Signal Physics & Adaptive Capture](docs/architecture/signal-and-capture.md)** — Bipolar `[I, III, CR2]` + `CR4` geometry, 42 Hz FIR harmonization, `2.5 s → 5.0 s` Best-SQI capture, and Beat-SQI floors
+- **[Neural Network Architecture](docs/architecture/neural-model.md)** — 4-branch `AsyncWatchNet` topology (`768-D` fusion, 7 clinical heads, exact parameter counts) and standalone `LeadPolarityGuardNet`
+- **[Clinical Triage, Calibration & Safety](docs/architecture/triage-and-calibration.md)** — Locked 3-zone Mondrian conformal triage, Regime-A `3→4L` escalation, Stage-2 BER brake, pericarditis interlock, and planned `T++` 4-zone roadmap
+- **[Software Architecture & Reproducibility](docs/architecture/software-and-reproducibility.md)** — Hexagonal zero-I/O `core/` boundary, Sealed Test Vault splits, `make verify`, SBOM, and Evidence Observatory
+
+The companion preprint manuscript is being finalized separately.
 
 ## Foundational Work and Thanks
 
