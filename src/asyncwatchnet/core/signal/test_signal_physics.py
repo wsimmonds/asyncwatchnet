@@ -534,4 +534,109 @@ def test_lead4_gated_phys_indices_zero_in_3l_and_used_tp_frac_uses_active_lead_c
     assert float(phi_3l[0, used_tp_idx].item()) > math.log1p(3.0 * 0.90)
 
 
+def test_j_point_rolling_max_ignores_m_notch_zero_crossing_on_wide_lbbb() -> None:
+    """5-sample forward rolling-max prevents a brief LBBB M-notch dV/dt=0 crossing from clamping J to 60 ms."""
+    from asyncwatchnet.core.signal.beats import BEAT_ANCHOR, BEAT_LEN, _detect_j_idx_from_b8
+
+    t_ms = (np.arange(BEAT_LEN, dtype=np.float32) - float(BEAT_ANCHOR)) * (1000.0 / float(FS))
+    # Wide M-notched LBBB QRS (peaks at +32 ms and +92 ms, local saddle/notch with dV/dt=0 right around +62 ms!)
+    beat = (
+        1.15 * np.exp(-0.5 * ((t_ms - 32.0) / 11.0) ** 2)
+        + 1.15 * np.exp(-0.5 * ((t_ms - 92.0) / 13.0) ** 2)
+        - 0.25 * np.exp(-0.5 * ((t_ms - 250.0) / 38.0) ** 2)
+    ).astype(np.float32)
+    b8 = torch.from_numpy(beat).view(1, 1, BEAT_LEN).expand(1, 8, BEAT_LEN).clone()
+    valid8 = torch.ones((1, 8), dtype=torch.float32)
+
+    j_idx = _detect_j_idx_from_b8(b8, valid8)
+    qrs_ms = (j_idx - BEAT_ANCHOR).float() * (1000.0 / float(FS))
+    assert float(qrs_ms.min()) >= 120.0, f"M-notch zero-crossing prematurely clamped J-point: qrs_ms={qrs_ms}"
+
+
+def test_vcg_segments_anchor_dynamically_to_j_point_with_3l_isolation() -> None:
+    """3D VCG QRS, ST-T, and T-loop features must shift with dynamic j_idx while maintaining 0-ULP 3L isolation."""
+    from asyncwatchnet.core.signal.beats import (
+        BEAT_ANCHOR,
+        BEAT_LEN,
+        compute_watch_3d_vcg_features_gpu,
+    )
+
+    t_ms = (np.arange(BEAT_LEN, dtype=np.float32) - float(BEAT_ANCHOR)) * (1000.0 / float(FS))
+    b8 = torch.zeros((2, 8, BEAT_LEN), dtype=torch.float32)
+    # Orthogonal synthetic X/Y/Z leads with distinct wide QRS (+0..136 ms) and discordant T-wave (+240..360 ms)
+    b8[:, 0, :] = torch.from_numpy(1.2 * np.exp(-0.5 * ((t_ms - 45.0) / 18.0) ** 2) + 0.9 * np.exp(-0.5 * ((t_ms - 105.0) / 16.0) ** 2))
+    b8[:, 1, :] = torch.from_numpy(0.8 * np.exp(-0.5 * ((t_ms - 70.0) / 22.0) ** 2) - 0.5 * np.exp(-0.5 * ((t_ms - 280.0) / 35.0) ** 2))
+    b8[:, 6, :] = torch.from_numpy(-1.3 * np.exp(-0.5 * ((t_ms - 85.0) / 20.0) ** 2) + 0.6 * np.exp(-0.5 * ((t_ms - 295.0) / 35.0) ** 2))
+    b8[:, 7, :] = 0.5 * b8[:, 6, :]
+    lead_sqi = torch.full((2, 4), 0.95, dtype=torch.float32)
+
+    j_narrow = torch.full((2, 8), BEAT_ANCHOR + 16, dtype=torch.int64)  # 64 ms
+    j_wide = torch.full((2, 8), BEAT_ANCHOR + 34, dtype=torch.int64)    # 136 ms
+    vcg_narrow = compute_watch_3d_vcg_features_gpu(b8, lead_sqi, torch.ones(2), j_idx=j_narrow)
+    vcg_wide = compute_watch_3d_vcg_features_gpu(b8, lead_sqi, torch.ones(2), j_idx=j_wide)
+
+    assert torch.isfinite(vcg_narrow).all() and torch.isfinite(vcg_wide).all()
+    assert float((vcg_wide - vcg_narrow).abs().max().item()) > 0.05
+
+    # Strict 0-ULP 3L invariance when V4 channel (index 7) is corrupted
+    b8_corrupt = b8.clone()
+    b8_corrupt[:, 7, :] = -77.0
+    vcg_3l_a = compute_watch_3d_vcg_features_gpu(b8, lead_sqi, torch.zeros(2), j_idx=j_wide)
+    vcg_3l_b = compute_watch_3d_vcg_features_gpu(b8_corrupt, lead_sqi, torch.zeros(2), j_idx=j_wide)
+    assert torch.equal(vcg_3l_a, vcg_3l_b)
+
+
+def test_adaptive_isoelectric_tp_late_guard_rejects_prolonged_qt_tail() -> None:
+    """Late TP candidate [176:196] must be rejected when RR < 0.90 s or shifted >= 0.08 mV from pre-P TP."""
+    t_rel = (np.arange(BEAT_LEN) - BEAT_ANCHOR) * (1000.0 / float(FS))
+    beat = _synth_single_beat(t_rel, st_elev_mv=0.0)
+    # Slightly noisy pre-P TP around 0.00 mV and noisy PR so TP fallback activates
+    beat[2:22] = np.linspace(-0.015, 0.015, 20, dtype=np.float32)
+    beat[BEAT_ANCHOR - 10 : BEAT_ANCHOR - 2] = np.array([0.08, -0.08, 0.08, -0.08, 0.08, -0.08, 0.08, -0.08], dtype=np.float32)
+    # Flat prolonged-QT T-tail sitting at +0.18 mV in tp_late [176:196] (zero variance, so naive std-only picks it!)
+    beat[176:196] = 0.18
+    beats_t = torch.from_numpy(beat.astype(np.float32)).view(1, 1, BEAT_LEN)
+
+    # Case 1: RR = 0.85 s (< 0.90 s) -> must reject tp_late and keep pre-P TP (~0.00 mV)
+    iso_fast, _, used_tp_fast = compute_adaptive_isoelectric_baseline_gpu(beats_t, torch.tensor([0.85]))
+    assert float(used_tp_fast[0, 0]) == 1.0
+    assert abs(float(iso_fast[0, 0, 0])) < 0.03
+
+    # Case 2: RR = 1.05 s (>= 0.90 s) but |tp_late - tp_pre| = 0.18 mV >= 0.08 mV -> still must reject tp_late!
+    iso_slow, _, used_tp_slow = compute_adaptive_isoelectric_baseline_gpu(beats_t, torch.tensor([1.05]))
+    assert float(used_tp_slow[0, 0]) == 1.0
+    assert abs(float(iso_slow[0, 0, 0])) < 0.03
+
+
+def test_soft_sqi_weight_ramps_continuously_and_preserves_3l_isolation() -> None:
+    """_soft_sqi_weight must remove the hard 0.35 cliff on virtual 8-lead reconstruction while keeping 0-ULP 3L."""
+    from asyncwatchnet.core.signal.beats import (
+        BEAT_LEN,
+        _soft_sqi_weight,
+        reconstruct_virtual_8lead_beats,
+    )
+
+    grid = torch.tensor([0.0, 0.225, 0.34, 0.35, 0.36, 0.475, 0.95], dtype=torch.float32)
+    w = _soft_sqi_weight(grid, sqi_thresh=0.35, half_width=0.125)
+    assert float(w[0]) == 0.0 and float(w[1]) == 0.0
+    assert abs(float(w[3]) - 0.5) < 1e-6
+    assert float(w[5]) == 1.0 and float(w[6]) == 1.0
+    # Smooth across 0.35: jump between 0.34 and 0.36 is only 0.08 (never a 1.0 binary cliff!)
+    assert abs(float(w[4] - w[2]) - 0.08) < 1e-5
+
+    beats4 = torch.randn((1, 4, BEAT_LEN), generator=torch.Generator().manual_seed(91))
+    b8_lo = reconstruct_virtual_8lead_beats(beats4, torch.tensor([[0.34, 0.90, 0.90, 0.90]]), torch.tensor([1.0]))
+    b8_hi = reconstruct_virtual_8lead_beats(beats4, torch.tensor([[0.36, 0.90, 0.90, 0.90]]), torch.tensor([1.0]))
+    # Continuous transition across 0.35 (small perturbation produces bounded small output delta)
+    assert float((b8_hi - b8_lo).abs().max().item()) < 0.25 * float(beats4[:, 0, :].abs().max().item())
+
+    # 3L isolation: corrupting Lead 4 beat and SQI produces 0-ULP identical virtual beats when hl4 == 0
+    beats4_c = beats4.clone()
+    beats4_c[:, 3, :] = 99.0
+    b8_3l_a = reconstruct_virtual_8lead_beats(beats4, torch.tensor([[0.90, 0.90, 0.90, 0.10]]), torch.tensor([0.0]))
+    b8_3l_b = reconstruct_virtual_8lead_beats(beats4_c, torch.tensor([[0.90, 0.90, 0.90, 0.99]]), torch.tensor([0.0]))
+    assert torch.equal(b8_3l_a, b8_3l_b)
+
+
+
 

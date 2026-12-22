@@ -56,19 +56,29 @@ LEAD4_GATED_PHYS_INDICES: Tuple[int, ...] = (
 def _detect_j_idx_from_b8(b8: torch.Tensor, valid8: torch.Tensor) -> torch.Tensor:
     """Detect J-point sample indices `(B, 8)` from QRS-onset-aligned beats without hard-capping wide QRS.
 
-    Searches `[Q_on + 14 .. Q_on + 50]` (`56 .. 200 ms`). Uses `j_search_len` (outside `[0 .. j_search_len - 1]`)
-    as the non-matching sentinel for `amin`, only falling back to `10` (`96 ms`) when no quiet sample exists.
+    Searches `[Q_on + 14 .. Q_on + 50]` (`56 .. 200 ms`) using a 5-sample (`20 ms`) forward rolling max of `|dV/dt|`
+    so single-sample R-peak, S-trough, or LBBB M-notch zero-slope crossings never prematurely clamp J-point to `60 ms`.
+    Uses `j_search_len` (outside `[0 .. j_search_len - 1]`) as the non-matching sentinel for `amin`, only falling back
+    to `10` (`96 ms`) when no quiet window exists.
     """
     d1 = F.pad(b8[:, :, 2:] - b8[:, :, :-2], (1, 1), mode="replicate").abs()
     qrs_slope_peak = d1[:, :, BEAT_ANCHOR : BEAT_ANCHOR + 42].amax(dim=-1, keepdim=True).clamp(min=0.02)
+    d1_roll = F.max_pool1d(F.pad(d1, (0, 4), mode="replicate"), kernel_size=5, stride=1)
     j_search_st = BEAT_ANCHOR + 14
     j_search_len = 36
-    j_cand_slope = d1[:, :, j_search_st : j_search_st + j_search_len]
+    j_cand_slope = d1_roll[:, :, j_search_st : j_search_st + j_search_len]
     is_quiet_j = j_cand_slope < (0.14 * qrs_slope_peak)
     j_rel_grid = torch.arange(j_search_len, device=b8.device, dtype=torch.int64).view(1, 1, j_search_len)
     j_off = torch.where(is_quiet_j, j_rel_grid, torch.full_like(j_rel_grid, j_search_len)).amin(dim=-1)
     j_off = torch.where(is_quiet_j.any(dim=-1), j_off, torch.full_like(j_off, 10))
     return (j_search_st + j_off).clamp(BEAT_ANCHOR + 15, BEAT_ANCHOR + 48)
+
+
+def _soft_sqi_weight(lead_sqi: torch.Tensor, sqi_thresh: float = 0.35, half_width: float = 0.125) -> torch.Tensor:
+    """Continuous linear SQI ramp (`0.0` below `sqi_thresh - half_width`, `1.0` above `sqi_thresh + half_width`)."""
+    lo = float(sqi_thresh) - float(half_width)
+    span = max(2.0 * float(half_width), 1e-6)
+    return ((lead_sqi - lo) / span).clamp(0.0, 1.0)
 
 
 def reconstruct_virtual_8lead_beats(
@@ -79,7 +89,7 @@ def reconstruct_virtual_8lead_beats(
 ) -> torch.Tensor:
     """Reconstruct synchronized 10-ch `[I, II, III, aVR, aVL, aVF, V2, V4, CR2, CR4]` beats `(B, 10, L)` in physical mV."""
     hl4 = has_lead4.float().view(-1, 1)
-    valid = (lead_sqi >= sqi_thresh).float()
+    valid = _soft_sqi_weight(lead_sqi, sqi_thresh=sqi_thresh)
     v_i = valid[:, 0:1].unsqueeze(-1)
     v_iii = valid[:, 1:2].unsqueeze(-1)
     v_cr2 = valid[:, 2:3].unsqueeze(-1)
@@ -319,11 +329,16 @@ def compute_adaptive_isoelectric_baseline_gpu(
     tp_best_mean = torch.where(use_tp2, tp2_mean, tp1_mean)
     tp_best_std = torch.where(use_tp2, tp2_std, tp1_std)
 
-    # Candidate 3: Late post-T diastolic TP segment `[176:196]` (+504 .. +584 ms) when RR >= 0.75 s
+    # Candidate 3: Late post-T diastolic TP segment `[176:196]` (+504 .. +584 ms) when RR >= 0.90 s
+    # and amplitude agrees with pre-P TP (< 0.08 mV) to avoid prolonged-QT T-wave tails or U-waves.
     if beat_len >= 196:
         tp_late = beats_raw[:, :, 176:196]
         tp3_mean, tp3_std = tp_late.mean(dim=-1), tp_late.std(dim=-1)
-        can_use_late = (rr_med_flat.unsqueeze(-1) >= 0.75) & (tp3_std < tp_best_std)
+        can_use_late = (
+            (rr_med_flat.unsqueeze(-1) >= 0.90)
+            & (tp3_std < tp_best_std)
+            & ((tp3_mean - tp_best_mean).abs() < 0.08)
+        )
         tp_best_mean = torch.where(can_use_late, tp3_mean, tp_best_mean)
         tp_best_std = torch.where(can_use_late, tp3_std, tp_best_std)
 
@@ -492,7 +507,7 @@ def extract_base_beats_and_features_gpu(
     # 5. Synchronized Virtual 8-Lead + Raw Chest Fail-Safe Stack `(B, 10, 200)`
     beats_10 = reconstruct_virtual_8lead_beats(med4, lead_sqi, hl4, sqi_thresh=0.35)
     b8 = beats_10[:, :8, :]  # [I, II, III, aVR, aVL, aVF, V2, V4]
-    valid4 = (lead_sqi >= 0.35).float()
+    valid4 = _soft_sqi_weight(lead_sqi, sqi_thresh=0.35)
     v_limb = valid4[:, 0:1] * valid4[:, 1:2]
     v_v2 = v_limb * valid4[:, 2:3]
     v_v4 = v_limb * valid4[:, 3:4] * hl4.unsqueeze(-1)
@@ -690,25 +705,37 @@ def compute_watch_3d_vcg_features_gpu(
     vcg = torch.stack([vx, vy, vz], dim=1)  # (B, 3, 200)
 
     a = BEAT_ANCHOR
-    qrs_seg = vcg[:, :, a : a + 36]       # [0 .. 144 ms]
+    qrs_mask: Optional[torch.Tensor] = None
     if j_idx is not None:
-        # Wide-QRS-safe J-point & ST60 anchoring (strict 0-ULP 3L invariance: never read V4 when use_v4 == 0).
+        # Wide-QRS-safe QRS, J-point, ST60, ST-T, & T-wave anchoring (strict 0-ULP 3L invariance: never read V4 when use_v4 == 0).
         j_c = torch.where(use_v4 > 0.5, torch.maximum(j_idx[:, 6:7], j_idx[:, 7:8]), j_idx[:, 6:7])
         j_c = j_c.clamp(a + 15, a + 48).unsqueeze(1)  # (B, 1, 1)
+        qrs_seg = vcg[:, :, a : a + 48]  # [0 .. 192 ms], masked dynamically to [a .. j_c)
+        qrs_ar = torch.arange(48, device=b8.device, dtype=torch.int64).view(1, 1, 48)
+        qrs_mask = (qrs_ar < (j_c - a)).float()  # (B, 1, 48), >= 15 active samples
         j_off = torch.arange(-4, 4, device=b8.device, dtype=torch.int64).view(1, 1, 8)
         st_off = torch.arange(10, 20, device=b8.device, dtype=torch.int64).view(1, 1, 10)
+        t_off = torch.arange(12, 72, device=b8.device, dtype=torch.int64).view(1, 1, 60)
+        stt_off = torch.arange(4, 79, device=b8.device, dtype=torch.int64).view(1, 1, 75)
         j_g = (j_c + j_off).clamp(0, BEAT_LEN - 1).expand(bsz, 3, 8)
         st_g = (j_c + st_off).clamp(0, BEAT_LEN - 1).expand(bsz, 3, 10)
+        t_g = (j_c + t_off).clamp(0, BEAT_LEN - 1).expand(bsz, 3, 60)
+        stt_g = (j_c + stt_off).clamp(0, BEAT_LEN - 1).expand(bsz, 3, 75)
         j_seg = torch.gather(vcg, dim=2, index=j_g)
         st60_seg = torch.gather(vcg, dim=2, index=st_g)
+        t_seg = torch.gather(vcg, dim=2, index=t_g)
+        stt_seg = torch.gather(vcg, dim=2, index=stt_g)
     else:
+        qrs_seg = vcg[:, :, a : a + 36]       # [0 .. 144 ms]
         j_seg = vcg[:, :, a + 12 : a + 20]    # [+48 .. +80 ms]
         st60_seg = vcg[:, :, a + 18 : a + 28] # [+72 .. +112 ms]
-    t_seg = vcg[:, :, a + 40 : a + 95]    # [+160 .. +380 ms]
-    stt_seg = vcg[:, :, a + 16 : a + 95]  # [+64 .. +380 ms]
+        t_seg = vcg[:, :, a + 40 : a + 95]    # [+160 .. +380 ms]
+        stt_seg = vcg[:, :, a + 16 : a + 95]  # [+64 .. +380 ms]
 
-    # Peak-magnitude QRS 3D vector (captures depolarization spatial axis cleanly)
-    qrs_mag_t = torch.sqrt((qrs_seg * qrs_seg).sum(dim=1) + 1e-8)  # (B, 36)
+    # Peak-magnitude QRS 3D vector (captures depolarization spatial axis cleanly across narrow & wide QRS)
+    qrs_mag_t = torch.sqrt((qrs_seg * qrs_seg).sum(dim=1) + 1e-8)
+    if qrs_mask is not None:
+        qrs_mag_t = torch.where(qrs_mask.squeeze(1) > 0.5, qrs_mag_t, torch.full_like(qrs_mag_t, -1.0))
     qrs_pk_idx = qrs_mag_t.argmax(dim=-1)  # (B,)
     qrs_pk_gather = qrs_pk_idx.view(bsz, 1, 1).expand(bsz, 3, 1)
     qrs_v = torch.gather(qrs_seg, dim=2, index=qrs_pk_gather).squeeze(-1)  # (B, 3)
@@ -740,16 +767,25 @@ def compute_watch_3d_vcg_features_gpu(
     r_j_qrs = (j_m / (qrs_m + 0.10)).clamp(0.0, 3.0)
     r_t_qrs = (t_m / (qrs_m + 0.10)).clamp(0.0, 3.0)
 
-    def _loop_shape_metrics(seg_3t: torch.Tensor) -> Tuple[torch.Tensor, torch.Tensor]:
-        c_seg = seg_3t - seg_3t.mean(dim=-1, keepdim=True)
-        cov = torch.bmm(c_seg, c_seg.transpose(1, 2)) / float(max(seg_3t.shape[-1], 1))
+    def _loop_shape_metrics(
+        seg_3t: torch.Tensor,
+        mask_1t: Optional[torch.Tensor] = None,
+    ) -> Tuple[torch.Tensor, torch.Tensor]:
+        if mask_1t is None:
+            c_seg = seg_3t - seg_3t.mean(dim=-1, keepdim=True)
+            cov = torch.bmm(c_seg, c_seg.transpose(1, 2)) / float(max(seg_3t.shape[-1], 1))
+        else:
+            denom = mask_1t.sum(dim=-1, keepdim=True).clamp(min=1.0)
+            mu = (seg_3t * mask_1t).sum(dim=-1, keepdim=True) / denom
+            c_seg = (seg_3t - mu) * mask_1t
+            cov = torch.bmm(c_seg, c_seg.transpose(1, 2)) / denom
         eye = torch.eye(3, device=seg_3t.device, dtype=torch.float32).unsqueeze(0)
         eigs = torch.linalg.eigvalsh(cov + 1e-6 * eye).clamp(min=1e-7)  # ascending: (e0, e1, e2)
         planarity = (1.0 - torch.sqrt(eigs[:, 0:1] / eigs[:, 2:3])).clamp(0.0, 1.0)
         elongation = torch.sqrt(eigs[:, 1:2] / eigs[:, 2:3]).clamp(0.0, 1.0)
         return planarity, elongation
 
-    qrs_plan, _ = _loop_shape_metrics(qrs_seg)
+    qrs_plan, _ = _loop_shape_metrics(qrs_seg, mask_1t=qrs_mask)
     _, stt_elong = _loop_shape_metrics(stt_seg)
 
     vcg_feat = torch.cat(

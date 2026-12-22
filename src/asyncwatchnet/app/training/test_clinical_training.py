@@ -185,7 +185,7 @@ def test_clinical_member_invokes_on_checkpoint_saved_every_epoch(tmp_path, monke
     monkeypatch.setattr(
         ct_mod,
         "compute_dev_select_metrics",
-        lambda _y, _p: {"composite": 0.80, "acute_ste": 0.80, "active_isch": 0.80, "ste_vs_ber": 0.80, "acute_pericarditis": 0.80},
+        lambda _y, _p, _m=None: {"composite": 0.80, "acute_ste": 0.80, "active_isch": 0.80, "ste_vs_ber": 0.80, "acute_pericarditis": 0.80},
     )
 
     saved_calls: list[int] = []
@@ -394,7 +394,7 @@ def test_clinical_plateau_rollback_skips_untrained_epoch0_when_sel_score_is_nan(
     monkeypatch.setattr(
         ct_mod,
         "compute_dev_select_metrics",
-        lambda _y, _p: {
+        lambda _y, _p, _m=None: {
             "composite": float("nan"),
             "acute_ste": float("nan"),
             "active_isch": float("nan"),
@@ -528,7 +528,7 @@ def test_clinical_resume_logs_warning_on_corrupt_checkpoint_and_resuming_message
     monkeypatch.setattr(
         ct_mod,
         "compute_dev_select_metrics",
-        lambda _y, _p: {"composite": 0.80, "acute_ste": 0.80, "active_isch": 0.80, "ste_vs_ber": 0.80, "acute_pericarditis": 0.80},
+        lambda _y, _p, _m=None: {"composite": 0.80, "acute_ste": 0.80, "active_isch": 0.80, "ste_vs_ber": 0.80, "acute_pericarditis": 0.80},
     )
 
     partial_file = str(tmp_path / "member_ep1.pt")
@@ -619,5 +619,138 @@ def test_close_memmap_releases_underlying_mmap_handle(tmp_path) -> None:
     # Idempotent on already-closed memmap and non-memmap arrays
     ct_mod._close_memmap(mm)
     ct_mod._close_memmap(np.zeros((2, 2), dtype=np.float32))
+
+
+def test_stem_stopband_penalty_separates_lowpass_from_nyquist_and_is_scale_invariant() -> None:
+    """Stopband >42 Hz penalty must penalize Nyquist kernels near 1.0, spare DC low-pass near 0.0, and stay scale-invariant."""
+    from asyncwatchnet.app.training.clinical import _build_stopband_energy_matrix, _stem_stopband_penalty
+    from asyncwatchnet.core.models.clinical import AsyncWatchNetClinical
+
+    model = AsyncWatchNetClinical(n_heads=6)
+    s_by_k = {5: _build_stopband_energy_matrix(5), 11: _build_stopband_energy_matrix(11)}
+
+    # Pure DC low-pass kernels -> very small >42 Hz stopband fraction
+    with torch.no_grad():
+        for name in ("t0", "t1", "t2", "t3"):
+            stem = getattr(model, name)[0]
+            stem.b1.weight.fill_(1.0)
+            stem.b2.weight.fill_(1.0)
+    pen_dc = float(_stem_stopband_penalty(model, s_by_k).item())
+    assert pen_dc < 0.08, f"Expected DC low-pass stopband fraction < 0.08, got {pen_dc:.4f}"
+
+    # Pure Nyquist alternating [+1, -1, ...] kernels -> stopband fraction near 1.0
+    with torch.no_grad():
+        for name in ("t0", "t1", "t2", "t3"):
+            stem = getattr(model, name)[0]
+            for conv in (stem.b1, stem.b2):
+                k = conv.weight.shape[-1]
+                alt = torch.tensor([1.0 if i % 2 == 0 else -1.0 for i in range(k)], dtype=torch.float32)
+                conv.weight.copy_(alt.view(1, 1, k).expand_as(conv.weight))
+    pen_nyq = _stem_stopband_penalty(model, s_by_k)
+    assert float(pen_nyq.item()) > 0.90, f"Expected Nyquist stopband fraction > 0.90, got {float(pen_nyq.item()):.4f}"
+
+    # Scale invariance under BatchNorm weight scaling (25x weights -> identical penalty)
+    with torch.no_grad():
+        for name in ("t0", "t1", "t2", "t3"):
+            stem = getattr(model, name)[0]
+            stem.b1.weight.mul_(25.0)
+            stem.b2.weight.mul_(25.0)
+    pen_scaled = float(_stem_stopband_penalty(model, s_by_k).item())
+    assert abs(pen_scaled - float(pen_nyq.item())) < 1e-5
+
+    # Differentiable with finite gradients on stem kernels
+    model.zero_grad(set_to_none=True)
+    # Perturb slightly off pure eigenvector so gradient is non-zero
+    with torch.no_grad():
+        model.t0[0].b1.weight.add_(0.15)
+    loss = _stem_stopband_penalty(model, s_by_k)
+    loss.backward()
+    assert model.t0[0].b1.weight.grad is not None and torch.isfinite(model.t0[0].b1.weight.grad).all()
+    assert float(model.t0[0].b1.weight.grad.abs().max().item()) > 0.0
+
+
+def test_refresh_ema_bn_stats_updates_buffers_and_rolls_back_atomically_on_error(monkeypatch) -> None:
+    """_refresh_ema_bn_stats must refresh BN running stats with Dropout OFF and roll back cleanly if forward raises."""
+    import asyncwatchnet.app.training.clinical as ct_mod
+
+    class _BnDropNet(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.bn = torch.nn.BatchNorm1d(4, momentum=0.1)
+            self.drop = torch.nn.Dropout(p=0.5)
+            self.drop_was_training: list[bool] = []
+            self.fail_on_call: int = -1
+            self.calls: int = 0
+
+        def forward(self, xb, hlb, b10, lsqi, phi, all_lead4_mode=False):
+            del hlb, b10, lsqi, phi, all_lead4_mode
+            self.calls += 1
+            self.drop_was_training.append(self.drop.training)
+            if self.fail_on_call > 0 and self.calls >= self.fail_on_call:
+                raise RuntimeError("simulated bn refresh crash")
+            return self.drop(self.bn(xb))
+
+    monkeypatch.setattr(
+        ct_mod,
+        "augment_clinical_batch_on_device",
+        lambda _xp, idx, *_a, seg_len=624, lead4_prob=1.0, **_kw: (
+            torch.full((len(idx), 4, seg_len), 3.0, dtype=torch.float32),
+            torch.full((len(idx),), float(lead4_prob), dtype=torch.float32),
+        ),
+    )
+    monkeypatch.setattr(ct_mod, "apply_linear_phase_fir_gpu", lambda xb, _k: xb)
+    monkeypatch.setattr(
+        ct_mod,
+        "extract_beats_and_features_gpu",
+        lambda xb, has_lead4=None: (
+            torch.zeros((xb.shape[0], 10, 200)),
+            torch.ones((xb.shape[0], 4)),
+            torch.zeros((xb.shape[0], 150)),
+        ),
+    )
+
+    net = _BnDropNet().eval()
+    common_kw = dict(
+        ep_idx_t=torch.arange(16, dtype=torch.long),
+        eff_bsz=4,
+        x_pool_t=torch.zeros((16, 8, 2500), dtype=torch.float16),
+        nst_em_t=torch.zeros((2, 1000)),
+        nst_ma_t=torch.zeros((2, 1000)),
+        nst_bw_t=torch.zeros((2, 1000)),
+        hpf_bank_3l=None,
+        hpf_bank_4l=None,
+        lpf_bank=None,
+        frontend_lpf_kern=torch.ones(1),
+        device=torch.device("cpu"),
+        dev_gen=torch.Generator().manual_seed(7),
+        best_starts_t=None,
+        best_sqi_train_prob=0.0,
+        hpf_prob=0.0,
+        lead_gain_range=(1.0, 1.0),
+        dry_wander_prob=0.0,
+        use_bf16=False,
+        n_batches=4,
+    )
+
+    ct_mod._refresh_ema_bn_stats(net, **common_kw)
+    assert net.calls == 4
+    assert all(not t for t in net.drop_was_training), "Dropout must remain OFF during EMA BN refresh!"
+    assert net.training is False and net.bn.training is False
+    assert net.bn.momentum == pytest.approx(0.1)
+    assert net.bn.running_mean is not None and torch.allclose(net.bn.running_mean, torch.full((4,), 3.0), atol=1e-5)
+
+    # Atomic rollback on exception mid-refresh
+    assert net.bn.running_mean is not None and net.bn.running_var is not None
+    saved_mean = net.bn.running_mean.clone()
+    saved_var = net.bn.running_var.clone()
+    net.calls = 0
+    net.fail_on_call = 2
+    with pytest.raises(RuntimeError, match="simulated bn refresh crash"):
+        ct_mod._refresh_ema_bn_stats(net, **common_kw)
+    assert net.training is False and net.bn.training is False
+    assert net.bn.momentum == pytest.approx(0.1)
+    assert torch.equal(net.bn.running_mean, saved_mean)
+    assert torch.equal(net.bn.running_var, saved_var)
+
 
 

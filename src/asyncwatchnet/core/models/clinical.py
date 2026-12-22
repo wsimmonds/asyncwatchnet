@@ -98,17 +98,26 @@ def _resolve_has_lead4(
 class AsyncWatchNetClinical(nn.Module):
     """Hospital-Invariant Dual-Mode 3/4-Scan `AsyncWatchNet-v4` with 42 Hz FIR Front-End, RMS Slab C, & 150-D VCG Slab D."""
 
-    def __init__(self, n_heads: int = 6, slab_ab_drop_prob: float = 0.15, recip_rms_equilibrate: bool = True):
+    def __init__(
+        self,
+        n_heads: int = 6,
+        slab_ab_drop_prob: float = 0.15,
+        recip_rms_equilibrate: bool = True,
+        stem_short_bn_eps: float = 3e-3,
+        deep_se_floor: float = 0.25,
+    ):
         super().__init__()
         self.n_heads = n_heads
         self.slab_ab_drop_prob = float(slab_ab_drop_prob)
+        self.stem_short_bn_eps = float(stem_short_bn_eps)
+        self.deep_se_floor = float(deep_se_floor)
         self.trunk_lpf_kernel: torch.Tensor
         self.register_buffer("trunk_lpf_kernel", build_linear_phase_lpf_kernel(TRUNK_LPF_CUTOFF_HZ, TRUNK_LPF_TAPS))
 
-        self.t0 = make_single_lead_tower()
-        self.t1 = make_single_lead_tower()
-        self.t2 = make_single_lead_tower()
-        self.t3 = make_single_lead_tower()
+        self.t0 = make_single_lead_tower(stem_short_bn_eps=self.stem_short_bn_eps, deep_se_floor=self.deep_se_floor)
+        self.t1 = make_single_lead_tower(stem_short_bn_eps=self.stem_short_bn_eps, deep_se_floor=self.deep_se_floor)
+        self.t2 = make_single_lead_tower(stem_short_bn_eps=self.stem_short_bn_eps, deep_se_floor=self.deep_se_floor)
+        self.t3 = make_single_lead_tower(stem_short_bn_eps=self.stem_short_bn_eps, deep_se_floor=self.deep_se_floor)
         self.p0 = MultiHeadAttnPool1D(192)
         self.p1 = MultiHeadAttnPool1D(192)
         self.p2 = MultiHeadAttnPool1D(192)
@@ -409,6 +418,8 @@ def load_clinical_checkpoint(
         raise RuntimeError(f"No state_dicts found inside clinical checkpoint '{ckpt_path}'.")
     head_names_ck = ck.get("head_names")
     models: List[AsyncWatchNetClinical] = []
+    stem_short_bn_eps = float(ck.get("stem_short_bn_eps", 1e-5))
+    deep_se_floor = float(ck.get("deep_se_floor", 0.0))
     for sd in sds:
         clean_sd = {k.replace("_orig_mod.", ""): v for k, v in sd.items()}
         if isinstance(head_names_ck, (list, tuple)) and len(head_names_ck) >= 6:
@@ -416,7 +427,12 @@ def load_clinical_checkpoint(
         else:
             n_h = sum(1 for k in clean_sd if k.startswith("heads.") and k.endswith(".0.weight")) or 6
         has_recip_rms = "reciprocal.rms_gain" in clean_sd
-        m = AsyncWatchNetClinical(n_heads=n_h, recip_rms_equilibrate=has_recip_rms).to(device)
+        m = AsyncWatchNetClinical(
+            n_heads=n_h,
+            recip_rms_equilibrate=has_recip_rms,
+            stem_short_bn_eps=stem_short_bn_eps,
+            deep_se_floor=deep_se_floor,
+        ).to(device)
         m.load_state_dict(clean_sd)
         m.eval()
         for p in m.parameters():

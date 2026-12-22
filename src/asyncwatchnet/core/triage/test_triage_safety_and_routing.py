@@ -1106,5 +1106,45 @@ def test_seven_head_combiner_stage2_ber_veto_and_scar_diagnostic() -> None:
         assert p_sc.shape == (n,) and np.isfinite(p_sc).all()
 
 
+def test_dev_select_metrics_excludes_ambiguous_zero_masked_rows() -> None:
+    """compute_dev_select_metrics must ignore m_true_6 == 0 rows in both per-head AUROCs and pair AUROCs."""
+    from .safety import compute_dev_select_metrics
+
+    n_clean, n_masked = 60, 60
+    y = np.zeros((n_clean + n_masked, 6), dtype=np.float32)
+    m = np.ones_like(y)
+    p = np.full_like(y, 0.1)
+
+    # Clean rows (m == 1): perfect separation across STE (0), Isch (1), Scar (2), BER (4), Peric (5)
+    y[0:15, 0] = 1.0
+    y[0:25, 1] = 1.0
+    y[25:35, 2] = 1.0
+    y[35:45, 4] = 1.0
+    y[45:55, 5] = 1.0
+    p[:n_clean] = np.where(y[:n_clean] > 0.5, 0.95, 0.05)
+
+    # Ambiguous masked rows (m == 0): completely inverted predictions that would tank AUROC if unmasked!
+    y[n_clean : n_clean + 20, 0] = 1.0
+    y[n_clean : n_clean + 30, 1] = 1.0
+    y[n_clean + 30 : n_clean + 40, 2] = 1.0
+    y[n_clean + 40 : n_clean + 50, 4] = 1.0
+    y[n_clean + 50 : n_clean + 60, 5] = 1.0
+    p[n_clean:] = np.where(y[n_clean:] > 0.5, 0.01, 0.99)
+    m[n_clean:] = 0.0
+
+    masked_metrics = compute_dev_select_metrics(y, p, m_true_6=m)
+    unmasked_metrics = compute_dev_select_metrics(y, p)
+
+    assert masked_metrics["acute_ste"] == pytest.approx(1.0)
+    assert masked_metrics["active_isch"] == pytest.approx(1.0)
+    assert masked_metrics["ste_vs_ber"] == pytest.approx(1.0)
+    assert masked_metrics["ste_vs_pericarditis"] == pytest.approx(1.0)
+    assert masked_metrics["ste_vs_scar"] == pytest.approx(1.0)
+    assert masked_metrics["composite"] == pytest.approx(1.0)
+    assert unmasked_metrics["acute_ste"] < 0.75
+    assert unmasked_metrics["composite"] < 0.75
+
+
+
 
 

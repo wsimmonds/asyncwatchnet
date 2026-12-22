@@ -449,7 +449,15 @@ def test_seven_head_cd_lvh_split_checkpoint_combiner_and_labelers_roundtrip(tmp_
     assert sq_before.shape == (4, 4)
 
     ckpt_path = str(tmp_path / "clinical_7head.pt")
-    torch.save({"head_names": list(HEAD_NAMES_7), "state_dicts": [m7.state_dict()]}, ckpt_path)
+    torch.save(
+        {
+            "head_names": list(HEAD_NAMES_7),
+            "stem_short_bn_eps": m7.stem_short_bn_eps,
+            "deep_se_floor": m7.deep_se_floor,
+            "state_dicts": [m7.state_dict()],
+        },
+        ckpt_path,
+    )
     reloaded, *_ = load_clinical_checkpoint(ckpt_path, device=dev)
     assert len(reloaded) == 1 and reloaded[0].n_heads == 7
     lg_after, _ = infer_ensemble_logits_and_sqi(reloaded, x4, device=dev)
@@ -602,6 +610,56 @@ def test_beat_encoder_rms_equilibration_precedes_dropout() -> None:
     # Exact inverted dropout after RMS equilibration keeps E[z_train] == z_eval (no 0.9055x shrinkage)
     ratio = float((z_train_mean * z_eval).sum() / (z_eval * z_eval).sum())
     assert abs(ratio - 1.0) < 0.02, f"Expected train/eval scale ratio ~1.0, got {ratio:.4f}"
+
+
+def test_stem_bn_eps_deep_se_floor_and_legacy_checkpoint_backward_compatibility(tmp_path) -> None:
+    """Default models apply stem BN eps=3e-3 and deep SE floor=0.25; legacy checkpoints default to (1e-5, 0.0)."""
+    from .blocks import InceptionBlock1DAntiAliased
+    from .clinical import HEAD_NAMES, load_clinical_checkpoint
+
+    m_new = AsyncWatchNetClinical(n_heads=6).eval()
+    assert m_new.stem_short_bn_eps == pytest.approx(3e-3)
+    assert m_new.deep_se_floor == pytest.approx(0.25)
+    for tower in (m_new.t0, m_new.t1, m_new.t2, m_new.t3):
+        blk0, blk1 = tower[0], tower[1]
+        assert isinstance(blk0, InceptionBlock1DAntiAliased) and isinstance(blk1, InceptionBlock1DAntiAliased)
+        assert isinstance(blk0.short, torch.nn.Sequential) and isinstance(blk1.short, torch.nn.Sequential)
+        short_bn0, short_bn1 = blk0.short[1], blk1.short[1]
+        assert isinstance(short_bn0, torch.nn.BatchNorm1d) and isinstance(short_bn1, torch.nn.BatchNorm1d)
+        assert short_bn0.eps == pytest.approx(3e-3)
+        assert short_bn1.eps == pytest.approx(1e-5)
+        assert blk0.se_floor == pytest.approx(0.0)
+        assert blk1.se_floor == pytest.approx(0.0)
+        for blk_idx in range(2, 6):
+            deep_blk = tower[blk_idx]
+            assert isinstance(deep_blk, InceptionBlock1DAntiAliased)
+            assert deep_blk.se_floor == pytest.approx(0.25)
+
+    # Verify bounded deep SE gate never collapses below se_floor=0.25 even under extreme negative SE bias
+    blk = m_new.t0[2]
+    assert isinstance(blk, InceptionBlock1DAntiAliased)
+    with torch.no_grad():
+        blk.se2.weight.zero_()
+        blk.se2.bias.fill_(-100.0)
+        x_in = torch.ones((2, 64, 32), dtype=torch.float32)
+        z = blk.bot(x_in)
+        h_before_se = torch.nn.functional.silu(blk.bn(torch.cat([blk.b1(z), blk.b2(z), blk.b3(z), blk.b4(z)], dim=1)))
+        se_raw = torch.sigmoid(blk.se2(torch.nn.functional.silu(blk.se1(h_before_se.mean(-1)))))
+        gate = blk.se_floor + (1.0 - blk.se_floor) * se_raw
+        assert float(gate.min().item()) >= 0.25 - 1e-6
+
+    # Legacy checkpoint without stem_short_bn_eps/deep_se_floor must load with (1e-5, 0.0) bit-exact
+    m_legacy = AsyncWatchNetClinical(n_heads=6, stem_short_bn_eps=1e-5, deep_se_floor=0.0).eval()
+    legacy_ckpt = str(tmp_path / "legacy_clinical.pt")
+    torch.save({"head_names": list(HEAD_NAMES), "state_dicts": [m_legacy.state_dict()]}, legacy_ckpt)
+    reloaded, *_ = load_clinical_checkpoint(legacy_ckpt, device=torch.device("cpu"))
+    assert reloaded[0].stem_short_bn_eps == pytest.approx(1e-5)
+    assert reloaded[0].deep_se_floor == pytest.approx(0.0)
+    x4 = _synth_periodic_4lead_strip(n=2, invert_lead_i=False)
+    lg_a, _ = infer_ensemble_logits_and_sqi([m_legacy], x4, device=torch.device("cpu"))
+    lg_b, _ = infer_ensemble_logits_and_sqi(reloaded, x4, device=torch.device("cpu"))
+    assert np.allclose(lg_a, lg_b, atol=1e-6)
+
 
 
 

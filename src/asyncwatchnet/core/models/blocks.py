@@ -95,9 +95,18 @@ class _ResBlock1D(nn.Module):
 class InceptionBlock1DAntiAliased(nn.Module):
     """Multi-scale 1D Inception block with anti-aliased `AvgPool1d(2)` skip connections."""
 
-    def __init__(self, c_in: int, c_out: int, stride: int = 1, drop: float = 0.10):
+    def __init__(
+        self,
+        c_in: int,
+        c_out: int,
+        stride: int = 1,
+        drop: float = 0.10,
+        short_bn_eps: float = 1e-5,
+        se_floor: float = 0.0,
+    ):
         super().__init__()
         self.stride = int(stride)
+        self.se_floor = float(se_floor)
         b = c_out // 4
         self.bot = nn.Conv1d(c_in, b, 1, bias=False) if c_in > 1 else nn.Identity()
         cb = b if c_in > 1 else c_in
@@ -113,14 +122,15 @@ class InceptionBlock1DAntiAliased(nn.Module):
         if stride != 1 or c_in != c_out:
             self.short = nn.Sequential(
                 nn.Conv1d(c_in, c_out, 1, stride=1, bias=False),
-                nn.BatchNorm1d(c_out),
+                nn.BatchNorm1d(c_out, eps=float(short_bn_eps)),
             )
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:
         z = self.bot(x)
         h = torch.cat([self.b1(z), self.b2(z), self.b3(z), self.b4(z)], dim=1)
         h = F.silu(self.bn(h))
-        w = torch.sigmoid(self.se2(F.silu(self.se1(h.mean(-1))))).unsqueeze(-1)
+        se_raw = torch.sigmoid(self.se2(F.silu(self.se1(h.mean(-1)))))
+        w = (self.se_floor + (1.0 - self.se_floor) * se_raw if self.se_floor > 0.0 else se_raw).unsqueeze(-1)
         h = self.drop(h * w)
         xs = x
         if self.stride > 1:
@@ -132,15 +142,22 @@ class InceptionBlock1DAntiAliased(nn.Module):
         return F.silu(h + xs)
 
 
-def make_single_lead_tower() -> nn.Sequential:
-    """Single-lead tower keeping 4x `stride=2` stages (`832 -> 52` frames = `64 ms/frame`)."""
+def make_single_lead_tower(
+    stem_short_bn_eps: float = 3e-3,
+    deep_se_floor: float = 0.25,
+) -> nn.Sequential:
+    """Single-lead tower keeping 4x `stride=2` stages (`832 -> 52` frames = `64 ms/frame`).
+
+    Uses a variance floor (`stem_short_bn_eps`) on the stem skip-BN to prevent stopband variance collapse
+    and bounds deep SE gates (`blocks 2..5`) to `[deep_se_floor, 1.0]` to prevent noise-driven over-modulation.
+    """
     return nn.Sequential(
-        InceptionBlock1DAntiAliased(1, 48, stride=2, drop=0.05),
-        InceptionBlock1DAntiAliased(48, 64, stride=2, drop=0.08),
-        InceptionBlock1DAntiAliased(64, 96, stride=2, drop=0.10),
-        InceptionBlock1DAntiAliased(96, 128, stride=2, drop=0.10),
-        InceptionBlock1DAntiAliased(128, 192, stride=1, drop=0.12),
-        InceptionBlock1DAntiAliased(192, 192, stride=1, drop=0.12),
+        InceptionBlock1DAntiAliased(1, 48, stride=2, drop=0.05, short_bn_eps=stem_short_bn_eps, se_floor=0.0),
+        InceptionBlock1DAntiAliased(48, 64, stride=2, drop=0.08, se_floor=0.0),
+        InceptionBlock1DAntiAliased(64, 96, stride=2, drop=0.10, se_floor=deep_se_floor),
+        InceptionBlock1DAntiAliased(96, 128, stride=2, drop=0.10, se_floor=deep_se_floor),
+        InceptionBlock1DAntiAliased(128, 192, stride=1, drop=0.12, se_floor=deep_se_floor),
+        InceptionBlock1DAntiAliased(192, 192, stride=1, drop=0.12, se_floor=deep_se_floor),
     )
 
 

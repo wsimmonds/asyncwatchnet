@@ -402,6 +402,136 @@ def _load_member_resume_state(
         return defaults
 
 
+def _build_stopband_energy_matrix(
+    kernel_size: int,
+    cutoff_hz: float = TRUNK_LPF_CUTOFF_HZ,
+    fs: float = FS,
+    device: Optional[torch.device] = None,
+) -> torch.Tensor:
+    """Exact PSD Toeplitz matrix S where h^T S h is continuous-frequency stopband energy in [cutoff_hz, fs/2]."""
+    idx = np.arange(kernel_size, dtype=np.float64)
+    diff = idx[:, None] - idx[None, :]
+    pass_frac = float(2.0 * cutoff_hz / fs)
+    s_np = np.eye(kernel_size, dtype=np.float64) - pass_frac * np.sinc(pass_frac * diff)
+    s_np = 0.5 * (s_np + s_np.T)
+    return torch.tensor(s_np, dtype=torch.float32, device=device)
+
+
+def _stem_stopband_penalty(
+    model: torch.nn.Module,
+    stopband_by_k: Dict[int, torch.Tensor],
+) -> torch.Tensor:
+    """Scale-invariant mean >42 Hz stopband energy fraction across stem b1 (k=5) and b2 (k=11) kernels."""
+    terms: List[torch.Tensor] = []
+    for tower_name in ("t0", "t1", "t2", "t3"):
+        tower = getattr(model, tower_name, None)
+        if not isinstance(tower, torch.nn.Sequential) or len(tower) == 0:
+            continue
+        stem = tower[0]
+        for branch_name in ("b1", "b2"):
+            conv = getattr(stem, branch_name, None)
+            if not isinstance(conv, torch.nn.Conv1d):
+                continue
+            s_mat = stopband_by_k.get(int(conv.weight.shape[-1]))
+            if s_mat is None:
+                continue
+            w = conv.weight.float().reshape(-1, conv.weight.shape[-1])
+            s_dev = s_mat.to(device=w.device, dtype=torch.float32)
+            stop_e = torch.clamp(((w @ s_dev) * w).sum(dim=-1), min=0.0)
+            tot_e = (w * w).sum(dim=-1) + 1e-8
+            terms.append((stop_e / tot_e).mean())
+    if not terms:
+        param = next(model.parameters(), None)
+        dev = param.device if param is not None else torch.device("cpu")
+        return torch.zeros((), dtype=torch.float32, device=dev)
+    return torch.stack(terms).mean()
+
+
+def _refresh_ema_bn_stats(
+    ema_model: torch.nn.Module,
+    *,
+    ep_idx_t: torch.Tensor,
+    eff_bsz: int,
+    x_pool_t: torch.Tensor,
+    nst_em_t: torch.Tensor,
+    nst_ma_t: torch.Tensor,
+    nst_bw_t: torch.Tensor,
+    hpf_bank_3l: Any,
+    hpf_bank_4l: Any,
+    lpf_bank: Any,
+    frontend_lpf_kern: torch.Tensor,
+    device: torch.device,
+    dev_gen: torch.Generator,
+    best_starts_t: Optional[torch.Tensor],
+    best_sqi_train_prob: float,
+    hpf_prob: float,
+    lead_gain_range: Tuple[float, float],
+    dry_wander_prob: float,
+    use_bf16: bool,
+    n_batches: int = 16,
+) -> None:
+    """Recompute exact cumulative EMA BatchNorm stats on augmented 4L/3L batches (Dropout & Slab-dropout OFF)."""
+    bn_modules = [m for m in ema_model.modules() if isinstance(m, torch.nn.modules.batchnorm._BatchNorm)]
+    if not bn_modules or len(ep_idx_t) < eff_bsz or eff_bsz < 2:
+        return
+    saved_state = [
+        (
+            bn,
+            bn.momentum,
+            bn.running_mean.detach().clone() if bn.running_mean is not None else None,
+            bn.running_var.detach().clone() if bn.running_var is not None else None,
+            bn.num_batches_tracked.detach().clone() if bn.num_batches_tracked is not None else None,
+        )
+        for bn in bn_modules
+    ]
+    ema_model.eval()
+    for bn in bn_modules:
+        bn.train()
+        bn.momentum = None
+        bn.reset_running_stats()
+    completed = False
+    try:
+        max_batches = min(n_batches, len(ep_idx_t) // eff_bsz)
+        with torch.no_grad():
+            for b_i in range(max_batches):
+                b_st = b_i * eff_bsz
+                idx_b = ep_idx_t[b_st : b_st + eff_bsz]
+                is_pure_4l = (b_i % 8) not in (2, 5, 7)
+                if is_pure_4l:
+                    bank, seg_len, lead4_prob = hpf_bank_4l, SEG_LEN_4LEAD, 1.0
+                else:
+                    bank, seg_len, lead4_prob = hpf_bank_3l, SEG_LEN, 0.0
+                xb, hlb = augment_clinical_batch_on_device(
+                    x_pool_t, idx_b, nst_em_t, nst_ma_t, nst_bw_t, bank, lpf_bank,
+                    device, dev_gen, seg_len=seg_len, lead4_prob=lead4_prob, hpf_prob=hpf_prob,
+                    best_starts_t=best_starts_t, best_sqi_prob=best_sqi_train_prob,
+                    lead_gain_lo=lead_gain_range[0], lead_gain_hi=lead_gain_range[1],
+                    dry_wander_prob=dry_wander_prob,
+                )
+                xb_harm = apply_linear_phase_fir_gpu(xb, frontend_lpf_kern)
+                xb_harm = xb_harm - xb_harm.mean(dim=-1, keepdim=True)
+                xb_harm[:, 3, :] = xb_harm[:, 3, :] * hlb.unsqueeze(-1)
+                b10, lsqi, phi = extract_beats_and_features_gpu(xb_harm, has_lead4=hlb)
+                if use_bf16:
+                    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+                        _ = ema_model(xb, hlb, b10, lsqi, phi, all_lead4_mode=is_pure_4l)
+                else:
+                    _ = ema_model(xb, hlb, b10, lsqi, phi, all_lead4_mode=is_pure_4l)
+        completed = True
+    finally:
+        for bn, orig_mom, orig_mean, orig_var, orig_num in saved_state:
+            bn.momentum = orig_mom
+            if not completed:
+                if bn.running_mean is not None and orig_mean is not None:
+                    bn.running_mean.copy_(orig_mean)
+                if bn.running_var is not None and orig_var is not None:
+                    bn.running_var.copy_(orig_var)
+                if bn.num_batches_tracked is not None and orig_num is not None:
+                    bn.num_batches_tracked.copy_(orig_num)
+            bn.eval()
+        ema_model.eval()
+
+
 def _train_single_clinical_member(
     *,
     member_num: int,
@@ -451,6 +581,8 @@ def _train_single_clinical_member(
     lead_gain_range: Tuple[float, float],
     dry_wander_prob: float,
     loss_kwargs: Dict[str, float],
+    M_sel: Optional[np.ndarray] = None,
+    stem_stopband_weight: float = 0.02,
     n_heads: int = 6,
     on_checkpoint_saved: Optional[Callable[[], None]] = None,
 ) -> Tuple[Dict[str, torch.Tensor], AsyncWatchNetClinical, Dict[str, Any]]:
@@ -530,6 +662,14 @@ def _train_single_clinical_member(
         )
         rng_dev = device if device.type == "cuda" else torch.device("cpu")
         dev_gen = torch.Generator(device=rng_dev).manual_seed(seed * 10009 + start_ep * 37)
+        stopband_by_k = (
+            {
+                5: _build_stopband_energy_matrix(5, device=device),
+                11: _build_stopband_energy_matrix(11, device=device),
+            }
+            if stem_stopband_weight > 0.0
+            else {}
+        )
         stopped_ep = max_epochs
         warmup_eps = 3
 
@@ -587,6 +727,8 @@ def _train_single_clinical_member(
                 loss = masked_domain_weighted_clinical_loss(
                     logits, yb, mb, wb, pos_weights_t, head_weights_t, **loss_kwargs
                 )
+                if stem_stopband_weight > 0.0:
+                    loss = loss + float(stem_stopband_weight) * _stem_stopband_penalty(raw_model, stopband_by_k)
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(raw_model.parameters(), 2.0)
                 optimizer.step()
@@ -595,11 +737,33 @@ def _train_single_clinical_member(
                 running_loss += float(loss.detach().item())
                 n_batches += 1
 
+            if ep >= 3:
+                _refresh_ema_bn_stats(
+                    ema_model,
+                    ep_idx_t=ep_idx_t,
+                    eff_bsz=eff_bsz,
+                    x_pool_t=x_pool_t,
+                    nst_em_t=nst_em_t,
+                    nst_ma_t=nst_ma_t,
+                    nst_bw_t=nst_bw_t,
+                    hpf_bank_3l=hpf_bank_3l,
+                    hpf_bank_4l=hpf_bank_4l,
+                    lpf_bank=lpf_bank,
+                    frontend_lpf_kern=frontend_lpf_kern,
+                    device=device,
+                    dev_gen=dev_gen,
+                    best_starts_t=best_starts_t,
+                    best_sqi_train_prob=best_sqi_train_prob,
+                    hpf_prob=hpf_prob,
+                    lead_gain_range=lead_gain_range,
+                    dry_wander_prob=dry_wander_prob,
+                    use_bf16=use_bf16,
+                )
             eval_cand = ema_model if ep >= 3 else raw_model
             p_sel_4 = infer_ensemble([eval_cand], x_sel_4l, device=device, batch_size=infer_bsz)
             p_sel_3 = infer_ensemble([eval_cand], x_sel_3l, device=device, batch_size=infer_bsz)
-            m4 = compute_dev_select_metrics(Y_sel, p_sel_4)
-            m3 = compute_dev_select_metrics(Y_sel, p_sel_3)
+            m4 = compute_dev_select_metrics(Y_sel, p_sel_4, M_sel)
+            m3 = compute_dev_select_metrics(Y_sel, p_sel_3, M_sel)
             sel_score = 0.60 * m4["composite"] + 0.40 * m3["composite"]
 
             marker = ""
@@ -1080,6 +1244,7 @@ def _train_clinical_from_scratch_impl(
     ste_scar_contrast_weight: float = 0.12,
     logit_l2_weight: float = 1.5e-4,
     slab_ab_drop_prob: float = 0.15,
+    stem_stopband_weight: float = 0.02,
     resume: bool = True,
     on_checkpoint_saved: Optional[Callable[[], None]] = None,
     best_sqi_mode: bool = False,
@@ -1297,11 +1462,13 @@ def _train_clinical_from_scratch_impl(
             x_sel_4l=x_sel_4l,
             x_sel_3l=x_sel_3l,
             Y_sel=Y_sel,
+            M_sel=M_sel,
             hpf_prob=hpf_prob,
             best_sqi_train_prob=best_sqi_train_prob,
             lead_gain_range=lead_gain_range,
             dry_wander_prob=dry_wander_prob,
             loss_kwargs=loss_kwargs,
+            stem_stopband_weight=stem_stopband_weight,
             n_heads=n_heads,
             on_checkpoint_saved=on_checkpoint_saved,
         )
@@ -1427,6 +1594,9 @@ def _train_clinical_from_scratch_impl(
         "beat_anchor": BEAT_ANCHOR,
         "phys_dim": TOTAL_PHYS_DIM,
         "trunk_lpf_cutoff_hz": TRUNK_LPF_CUTOFF_HZ,
+        "stem_short_bn_eps": float(trained_models[0].stem_short_bn_eps) if trained_models else 3e-3,
+        "deep_se_floor": float(trained_models[0].deep_se_floor) if trained_models else 0.25,
+        "stem_stopband_weight": float(stem_stopband_weight),
         "head_names": list(active_head_names),
         "runtime_cfg": runtime_cfg,
         "state_dicts": trained_sds,
@@ -1730,7 +1900,7 @@ def train_clinical_model(
         dry_wander_prob=dry_wander_prob,
         train_polarity_guard=train_polarity_guard,
         split_confounder_head=split_confounder_head,
-        version_str="4.4.0-deterministic-mimic-clean-7head" if split_confounder_head else "4.4.0-deterministic-mimic-clean",
+        version_str="4.5.0-deterministic-mimic-clean-7head" if split_confounder_head else "4.5.0-deterministic-mimic-clean",
         output_tag="",
     )
 

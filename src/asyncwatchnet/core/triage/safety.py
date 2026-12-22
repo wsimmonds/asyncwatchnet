@@ -157,17 +157,29 @@ def compute_per_lead_sqis_np(x_arr: np.ndarray) -> np.ndarray:
     return out
 
 
-def compute_dev_select_metrics(y_true_6: np.ndarray, probs_6: np.ndarray) -> Dict[str, float]:
-    """Compute 6-head DEV-SELECT discrimination metrics cleanly separating BER from Acute Pericarditis."""
+def compute_dev_select_metrics(
+    y_true_6: np.ndarray,
+    probs_6: np.ndarray,
+    m_true_6: Optional[np.ndarray] = None,
+) -> Dict[str, float]:
+    """Compute DEV-SELECT discrimination metrics, honoring label-validity masks when provided."""
     y = np.asarray(y_true_6, dtype=np.float32)
     p = np.asarray(probs_6, dtype=np.float32)
+    m = np.ones_like(y, dtype=np.float32) if m_true_6 is None else np.asarray(m_true_6, dtype=np.float32)
     n_h = int(y.shape[1])
-    aucs = [calc_auroc((y[:, h] == 1.0).astype(np.int64), p[:, h]) for h in range(n_h)]
+    aucs: list[float] = []
+    for h in range(n_h):
+        keep_h = m[:, h] > 0.5
+        if int(keep_h.sum()) < 2:
+            aucs.append(float("nan"))
+        else:
+            aucs.append(calc_auroc((y[keep_h, h] == 1.0).astype(np.int64), p[keep_h, h]))
 
-    m_ste = y[:, 0] == 1.0
-    m_ber = (y[:, 4] == 1.0) & (y[:, 0] == 0.0)
-    m_peric = (y[:, 5] == 1.0) & (y[:, 0] == 0.0)
-    m_old = (y[:, 2] == 1.0) & (y[:, 0] == 0.0) & (y[:, 1] == 0.0)
+    v0 = m[:, 0] > 0.5
+    m_ste = v0 & (y[:, 0] == 1.0)
+    m_ber = v0 & (m[:, 4] > 0.5) & (y[:, 4] == 1.0) & (y[:, 0] == 0.0)
+    m_peric = v0 & (m[:, 5] > 0.5) & (y[:, 5] == 1.0) & (y[:, 0] == 0.0)
+    m_old = v0 & (m[:, 1] > 0.5) & (m[:, 2] > 0.5) & (y[:, 2] == 1.0) & (y[:, 0] == 0.0) & (y[:, 1] == 0.0)
 
     def _pair_auc(pos_m: np.ndarray, neg_m: np.ndarray) -> float:
         keep = pos_m | neg_m
@@ -300,7 +312,7 @@ def fit_multihead_logit_combiner_on_dev_select(
     lg = np.asarray(raw_logits_dev_select, dtype=np.float64)
     n_h = int(lg.shape[1]) if lg.ndim == 2 else 6
     p_base = _sigmoid_np(lg).astype(np.float32)
-    base_m = compute_dev_select_metrics(y_dev_select, p_base)
+    base_m = compute_dev_select_metrics(y_dev_select, p_base, m_dev_select)
 
     default_cfg: Dict[str, Any] = {
         "fitted_partition": "DEV-SELECT (frozen prior to CONFORMAL-CAL)",
@@ -379,7 +391,7 @@ def fit_multihead_logit_combiner_on_dev_select(
         cand_cfg = copy.deepcopy(best_cfg)
         cand_cfg["w_head0"] = [round(float(v), 5) for v in w0]
         cand_cfg["b_head0"] = round(float(b0), 5)
-        cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg))
+        cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg), m_dev_select)
         no_deg = (
             (np.isnan(base_m["acute_ste"]) or cm["acute_ste"] >= base_m["acute_ste"] - 0.0005)
             and (np.isnan(base_m["ste_vs_ber"]) or cm["ste_vs_ber"] >= base_m["ste_vs_ber"] - 0.0005)
@@ -393,7 +405,7 @@ def fit_multihead_logit_combiner_on_dev_select(
         cand_cfg = copy.deepcopy(best_cfg)
         cand_cfg["w_head1"] = [round(float(v), 5) for v in w1]
         cand_cfg["b_head1"] = round(float(b1), 5)
-        cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg))
+        cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg), m_dev_select)
         no_deg = np.isnan(base_m["active_isch"]) or cm["active_isch"] >= base_m["active_isch"] - 0.0003
         if no_deg and cm["composite"] > best_score + 1e-4:
             best_score, best_m, best_cfg = cm["composite"], cm, cand_cfg
@@ -418,7 +430,7 @@ def fit_multihead_logit_combiner_on_dev_select(
             cand_cfg = copy.deepcopy(lin_base_cfg)
             cand_cfg["gamma_ste_ber"] = float(g0)
             cand_cfg["gamma_isch_ber"] = float(g1)
-            cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg))
+            cm = compute_dev_select_metrics(y_dev_select, apply_logit_combiner(lg, cand_cfg), m_dev_select)
             if np.isnan(cm["acute_ste"]) or np.isnan(cm["active_isch"]):
                 continue
             no_deg = (

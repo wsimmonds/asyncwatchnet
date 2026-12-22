@@ -74,7 +74,7 @@ def recalibrate_best_sqi(
     alpha_union_ste_4l: float = DEFAULT_ALPHA_UNION_STE_4L,
     alpha_union_isch_4l: float = DEFAULT_ALPHA_UNION_ISCH_4L,
     batch_size: int = 512,
-    out_ckpt_name: str = "asyncwatchnet_v4_bestsqi_clinical.pt",
+    out_ckpt_name: str = "asyncwatchnet_bestsqi_clinical.pt",
     on_checkpoint_saved: Optional[Any] = None,
 ) -> Dict[str, Any]:
     """Zero-retraining conformal recalibration of frozen `AsyncWatchNet-v4` for `best_sqi_2.5s_fb_5s` capture.
@@ -254,6 +254,8 @@ def recalibrate_best_sqi(
     new_ckpt["version"] = "4.0.1-best-sqi-calibrated"
     new_ckpt["capture_mode"] = "best_sqi_2.5s_fb_5s"
     new_ckpt["sqi_fallback_thr"] = float(sqi_fallback_thr)
+    new_ckpt["sqi_fallback_mean_thr_4l"] = float(sqi_fallback_mean_thr_4l)
+    new_ckpt["sqi_fallback_mean_thr_3l"] = float(sqi_fallback_mean_thr_3l)
     new_ckpt["source_v4_sha256"] = old_sha
     new_ckpt["logit_combiner_4lead"] = combiner_4l
     new_ckpt["logit_combiner_3lead"] = combiner_3l
@@ -329,7 +331,7 @@ def recalibrate_best_sqi(
         "test_vault_status": "SEALED (PTB-XL Fold 10, US Georgia G12EC, MIMIC Fold 9, Chapman 45k untouched)",
         "elapsed_seconds": round(time.time() - t0, 2),
     }
-    json_name = "asyncwatchnet_v4_bestsqi_recal_deveval_report.json"
+    json_name = "asyncwatchnet_bestsqi_recal_deveval_report.json"
     json_path = os.path.join(out_artifacts_dir, json_name)
     tmp_j = f"{json_path}.tmp.{os.getpid()}"
     with open(tmp_j, "w", encoding="utf-8") as fh:
